@@ -31,9 +31,13 @@ class HomeGreeting extends StatelessWidget {
               children: [
                 AppAvatar(initials: account?.initials ?? '', size: 36),
                 const SizedBox(width: AppSpacing.s3),
-                Text(
-                  context.l10n.homeGreeting(account?.firstName ?? ''),
-                  style: context.text.title,
+                Flexible(
+                  child: Text(
+                    context.l10n.homeGreeting(account?.firstName ?? ''),
+                    style: context.text.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

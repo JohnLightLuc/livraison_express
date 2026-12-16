@@ -59,6 +59,7 @@ class AppMap extends HookWidget {
 
   static const double _singlePointZoom = 14.5;
   static const int _lineWidth = 5;
+  static const int _casingExtra = 3;
   static const int _steps = 60;
   static const Duration _fitDelay = Duration(milliseconds: 400);
 
@@ -111,7 +112,8 @@ class AppMap extends HookWidget {
         },
         polylines: {
           ...polylines,
-          if (route.length > 1) ..._routeLines(tokens.brand, drawing.value),
+          if (route.length > 1)
+            ..._routeLines(tokens.brand, tokens.surface200, drawing.value),
         },
         padding: padding,
         zoomControlsEnabled: false,
@@ -130,14 +132,23 @@ class AppMap extends HookWidget {
     );
   }
 
-  Set<Polyline> _routeLines(Color color, double t) {
+  Set<Polyline> _routeLines(Color color, Color casing, double t) {
     final progress =
         (AppCurves.emphasized.transform(t) * _steps).round() / _steps;
     return {
       Polyline(
+        polylineId: const PolylineId('route-casing'),
+        points: route,
+        color: casing,
+        width: _lineWidth + _casingExtra,
+        jointType: JointType.round,
+        startCap: Cap.roundCap,
+        endCap: Cap.roundCap,
+      ),
+      Polyline(
         polylineId: const PolylineId('route-base'),
         points: route,
-        color: color.withValues(alpha: 0.22),
+        color: color.withValues(alpha: 0.3),
         width: _lineWidth,
         jointType: JointType.round,
         startCap: Cap.roundCap,

@@ -5,7 +5,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../presentation/common/theme_preference_x.dart';
 import '../presentation/session/bloc/session_bloc.dart';
+import '../presentation/settings/bloc/theme_bloc.dart';
+import '../presentation/settings/bloc/theme_state.dart';
 import 'router/app_router.dart';
 
 /// Racine de l'application : thème Express (clair/sombre), i18n et routeur.
@@ -17,17 +20,24 @@ class App extends HookWidget {
   Widget build(BuildContext context) {
     final session = getIt<SessionBloc>();
     final router = useMemoized(() => createAppRouter(session), [session]);
-    return BlocProvider<SessionBloc>.value(
-      value: session,
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => AppGlassScope(child: child!),
-        routerConfig: router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SessionBloc>.value(value: session),
+        BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
+      ],
+      child: BlocBuilder<ThemeBloc, ThemeState>(
+        buildWhen: (p, n) => p.preference != n.preference,
+        builder: (context, theme) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+          themeMode: theme.preference.mode,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => AppGlassScope(child: child!),
+          routerConfig: router,
+        ),
       ),
     );
   }

@@ -10,5 +10,5 @@ export 'get_it_instance.dart';
 /// Le backend n'étant pas opérationnel, tous les environnements utilisent les simulacres.
 @InjectableInit()
 Future<void> configureDependencies(String env) async {
-  getIt.init(environment: env);
+  await getIt.init(environment: env);
 }

@@ -256,5 +256,9 @@
       }
     }
   },
-  "rideFinish": "Terminer"
+  "rideFinish": "Terminer",
+  "settingsAppearance": "Apparence",
+  "themeSystem": "Automatique",
+  "themeLight": "Clair",
+  "themeDark": "Sombre"
 }

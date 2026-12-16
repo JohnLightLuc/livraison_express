@@ -286,5 +286,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsAppearance": "Apparence",
+  "themeSystem": "Automatique",
+  "themeLight": "Clair",
+  "themeDark": "Sombre"
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import '../context/app_context_x.dart';
 import '../tokens/app_radii.dart';
 
-/// Surface en verre liquide (réfraction, reflet, liseré), façon iOS 26.
+/// Surface en verre liquide (réfraction, reflet, liseré) à fond presque opaque.
 ///
-/// [overMap] doit être vrai quand le fond est une carte (vue native) : le verre
-/// retombe alors sur un flou classique, seul rendu possible sur une vue native.
+/// Le fond opaque garde le texte lisible en plein soleil : le verre ne se voit
+/// que sur le contour et le reflet. [overMap] doit être vrai quand le fond est
+/// une carte (vue native) : le verre retombe alors sur un flou classique.
 class AppGlass extends StatelessWidget {
   /// Crée une surface en verre.
   const AppGlass({
@@ -29,12 +31,20 @@ class AppGlass extends StatelessWidget {
   /// Marge intérieure.
   final EdgeInsetsGeometry? padding;
 
+  /// Opacité du fond : assez haute pour un contraste franc sur n'importe quelle carte.
+  static const double bodyOpacity = 0.93;
+
   @override
   Widget build(BuildContext context) => GlassContainer(
     useOwnLayer: true,
-    padding: padding,
     platformViewBackdrop: overMap,
     shape: LiquidRoundedSuperellipse(borderRadius: borderRadius.topLeft.x),
-    child: child,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.tokens.surface100.withValues(alpha: bodyOpacity),
+        borderRadius: borderRadius,
+      ),
+      child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
+    ),
   );
 }

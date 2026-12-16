@@ -10,6 +10,7 @@ import '../../common/vehicle_kind_label_x.dart';
 import '../../session/bloc/session_bloc.dart';
 import '../../session/bloc/session_event.dart';
 import '../../session/bloc/session_state.dart';
+import '../../settings/widgets/theme_preference_section.dart';
 
 /// Compte du livreur : identité et déconnexion.
 class AccountPage extends StatelessWidget {
@@ -69,6 +70,8 @@ class AccountPage extends StatelessWidget {
                     l10n.accountZoneLine(account?.zone?.label(l10n) ?? ''),
                     style: context.text.bodyMuted,
                   ),
+                  const SizedBox(height: AppSpacing.s6),
+                  const ThemePreferenceSection(),
                   const SizedBox(height: AppSpacing.s6),
                   AppButton(
                     label: l10n.signOut,

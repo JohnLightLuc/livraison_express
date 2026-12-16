@@ -8,6 +8,7 @@ import '../../../l10n/l10n_x.dart';
 import '../../session/bloc/session_bloc.dart';
 import '../../session/bloc/session_event.dart';
 import '../../session/bloc/session_state.dart';
+import '../../settings/widgets/theme_preference_section.dart';
 
 /// Compte du client : identité et déconnexion.
 class AccountPage extends StatelessWidget {
@@ -56,6 +57,8 @@ class AccountPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.s6),
+                  const ThemePreferenceSection(),
                   const SizedBox(height: AppSpacing.s6),
                   AppButton(
                     label: l10n.signOut,

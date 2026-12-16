@@ -9,7 +9,7 @@ abstract final class AppPalette {
   static const Color sandLine = Color(0xFFDDD7CA);
   static const Color stone = Color(0xFF7A7567);
   static const Color forestInk = Color(0xFF0E1A15);
-  static const Color forestMuted = Color(0xFF55524A);
+  static const Color forestMuted = Color(0xFF3B3932);
   static const Color emerald = Color(0xFF0A3D2E);
   static const Color emeraldTint = Color(0xFFDDE9E2);
   static const Color gold = Color(0xFFC8962E);
@@ -28,7 +28,7 @@ abstract final class AppPalette {
   static const Color nightLine = Color(0xFF263830);
   static const Color nightStone = Color(0xFF7F9A8C);
   static const Color nightInk = Color(0xFFF2EFE8);
-  static const Color nightMuted = Color(0xFFA8B3AB);
+  static const Color nightMuted = Color(0xFFC6D0C9);
   static const Color mint = Color(0xFF86D1AE);
   static const Color mintOn = Color(0xFF06150F);
   static const Color mintTint = Color(0xFF16322A);

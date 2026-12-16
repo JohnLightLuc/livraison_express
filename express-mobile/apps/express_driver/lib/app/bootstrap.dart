@@ -7,6 +7,8 @@ import '../domain/usecases/auth/verify_otp_params.dart';
 import '../domain/usecases/auth/verify_otp_use_case.dart';
 import '../presentation/session/bloc/session_bloc.dart';
 import '../presentation/session/bloc/session_event.dart';
+import '../presentation/settings/bloc/theme_bloc.dart';
+import '../presentation/settings/bloc/theme_event.dart';
 import 'app.dart';
 
 /// Démarre l'application pour l'environnement [environment] (`dev` ou `prod`).
@@ -28,6 +30,9 @@ Future<void> bootstrap({required String environment}) async {
       const VerifyOtpParams(phone: mockPhone, code: '1234'),
     );
   }
+  // L'apparence est lue avant le premier écran : pas de flash clair puis sombre.
+  final theme = getIt<ThemeBloc>()..add(const ThemeStarted());
+  await theme.stream.firstWhere((state) => state.loaded);
   getIt<SessionBloc>().add(const SessionStarted());
   runApp(const App());
 }

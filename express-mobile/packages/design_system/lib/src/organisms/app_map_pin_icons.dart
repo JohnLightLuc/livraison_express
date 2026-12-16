@@ -10,6 +10,7 @@ import 'app_pin_kind.dart';
 /// Dessine les icônes de repères aux couleurs du thème (ombre douce incluse).
 abstract final class AppMapPinIcons {
   static const double _ratio = 3;
+  static const double _scale = 1;
   static const double _width = 40;
   static const double _height = 52;
 
@@ -19,7 +20,7 @@ abstract final class AppMapPinIcons {
     AppTokens tokens,
   ) async {
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(_ratio);
+    final canvas = Canvas(recorder)..scale(_ratio * _scale);
     final shadow = Paint()
       ..color = const Color(0x40000000)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
@@ -71,8 +72,8 @@ abstract final class AppMapPinIcons {
           );
     }
     final image = await recorder.endRecording().toImage(
-      (_width * _ratio).round(),
-      (_height * _ratio).round(),
+      (_width * _ratio * _scale).round(),
+      (_height * _ratio * _scale).round(),
     );
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     return BitmapDescriptor.bytes(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import '../atoms/app_glass.dart';
 import '../context/app_context_x.dart';
 import 'app_nav_item.dart';
 
@@ -71,7 +72,10 @@ class AppGlassNavBar extends StatelessWidget {
         unselectedIconColor: tokens.inkMuted,
         selectedLabelColor: tokens.brand,
         unselectedLabelColor: tokens.inkMuted,
-        indicatorColor: tokens.brand.withValues(alpha: 0.14),
+        indicatorColor: tokens.brand.withValues(alpha: 0.2),
+        settings: LiquidGlassSettings(
+          glassColor: tokens.surface100.withValues(alpha: AppGlass.bodyOpacity),
+        ),
         platformViewBackdrop: overMap,
         // Lentille d'interaction désactivée : sur Android elle retourne icônes et libellés.
         indicatorLens: IndicatorLensOptics.disabled,

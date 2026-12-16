@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../context/app_context_x.dart';
 import '../tokens/app_sizes.dart';
-import 'app_glass.dart';
 import 'app_pressable.dart';
 
-/// Bouton rond en verre portant une icône (retour, actions de barre).
+/// Bouton rond à fond plein et contour net (retour, −, +) : lisible sur une carte
+/// comme sur un panneau, au soleil comme de nuit.
 class AppRoundButton extends StatelessWidget {
   /// Crée un bouton rond ; [semanticLabel] est obligatoire (accessibilité).
   const AppRoundButton({
@@ -24,15 +24,29 @@ class AppRoundButton extends StatelessWidget {
   /// Libellé d'accessibilité.
   final String semanticLabel;
 
+  static const double _borderWidth = 1.5;
+
   @override
-  Widget build(BuildContext context) => AppPressable(
-    onPressed: onPressed,
-    semanticLabel: semanticLabel,
-    child: SizedBox.square(
-      dimension: AppSizes.roundButton,
-      child: AppGlass(
-        child: Icon(icon, size: AppSizes.icon, color: context.tokens.ink),
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final enabled = onPressed != null;
+    return AppPressable(
+      onPressed: onPressed,
+      semanticLabel: semanticLabel,
+      child: Container(
+        width: AppSizes.roundButton,
+        height: AppSizes.roundButton,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: tokens.surface200,
+          border: Border.all(color: tokens.lineStrong, width: _borderWidth),
+        ),
+        child: Icon(
+          icon,
+          size: AppSizes.icon,
+          color: enabled ? tokens.ink : tokens.inkMuted.withValues(alpha: 0.45),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
