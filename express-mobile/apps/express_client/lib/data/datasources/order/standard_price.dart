@@ -14,17 +14,34 @@ abstract final class StandardPrice {
   static const int _step = 50;
   static const double _earthRadiusKm = 6371;
 
+  /// Distance à vol d'oiseau entre deux positions, en mètres.
+  static int straightMeters(
+    double fromLat,
+    double fromLng,
+    double toLat,
+    double toLng,
+  ) => (_haversineKm(fromLat, fromLng, toLat, toLng) * 1000).round();
+
   /// Distance routière estimée entre deux lieux, en km.
-  static double roadKm(PlaceModel a, PlaceModel b) {
+  static double roadKm(PlaceModel a, PlaceModel b) =>
+      _haversineKm(a.latitude, a.longitude, b.latitude, b.longitude) *
+      _roadFactor;
+
+  static double _haversineKm(
+    double fromLat,
+    double fromLng,
+    double toLat,
+    double toLng,
+  ) {
     double rad(double deg) => deg * math.pi / 180;
-    final dLat = rad(b.latitude - a.latitude);
-    final dLng = rad(b.longitude - a.longitude);
+    final dLat = rad(toLat - fromLat);
+    final dLng = rad(toLng - fromLng);
     final h =
         math.pow(math.sin(dLat / 2), 2) +
-        math.cos(rad(a.latitude)) *
-            math.cos(rad(b.latitude)) *
+        math.cos(rad(fromLat)) *
+            math.cos(rad(toLat)) *
             math.pow(math.sin(dLng / 2), 2);
-    return 2 * _earthRadiusKm * math.asin(math.sqrt(h)) * _roadFactor;
+    return 2 * _earthRadiusKm * math.asin(math.sqrt(h));
   }
 
   /// Prix standard d'une distance de [km], en FCFA.

@@ -5,6 +5,7 @@ import '../../models/order/place_model.dart';
 import '../../models/order/place_suggestion_model.dart';
 import '../../models/order/placed_order_model.dart';
 import '../../models/order/quote_model.dart';
+import '../../models/order/text_match_model.dart';
 import '../auth/mock_latency.dart';
 import 'order_remote_data_source.dart';
 import 'popular_places.dart';
@@ -17,16 +18,41 @@ import 'standard_price.dart';
 @lazySingleton
 class MockOrderRemoteDataSource implements OrderRemoteDataSource {
   @override
-  Future<List<PlaceSuggestionModel>> searchPlaces(String query) async {
-    await Future<void>.delayed(kMockLatency ~/ 3);
+  Future<List<PlaceSuggestionModel>> searchPlaces(
+    String query, {
+    GeoPointModel? origin,
+  }) async {
     final q = query.trim().toLowerCase();
+    if (q.isNotEmpty) await Future<void>.delayed(kMockLatency ~/ 3);
     return [
       for (final p in PopularPlaces.all)
         if (q.isEmpty ||
             p.name.toLowerCase().contains(q) ||
             p.area.toLowerCase().contains(q))
-          PlaceSuggestionModel(id: p.id, title: p.name, subtitle: p.area),
+          PlaceSuggestionModel(
+            id: p.id,
+            title: p.name,
+            subtitle: p.area,
+            kindCode: 'area',
+            distanceMeters: origin == null
+                ? null
+                : StandardPrice.straightMeters(
+                    origin.latitude,
+                    origin.longitude,
+                    p.latitude,
+                    p.longitude,
+                  ),
+            matches: _matches(p.name, q),
+          ),
     ];
+  }
+
+  List<TextMatchModel> _matches(String title, String query) {
+    if (query.isEmpty) return const [];
+    final at = title.toLowerCase().indexOf(query);
+    return at < 0
+        ? const []
+        : [TextMatchModel(offset: at, length: query.length)];
   }
 
   @override

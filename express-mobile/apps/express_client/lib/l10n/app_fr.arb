@@ -109,7 +109,7 @@
   "orderPickupLabel": "Départ",
   "orderPickupHint": "Lieu de retrait",
   "orderDropoffLabel": "Destination",
-  "orderDropoffHint": "Quartier, carrefour, repère",
+  "orderDropoffHint": "Où livrer ?",
   "orderSuggestionsTitle": "Lieux proposés",
   "orderContinue": "Continuer",
   "orderErrorRouteIncomplete": "Choisissez un départ et une destination.",
@@ -330,5 +330,26 @@
   "privacyS5Title": "Vos droits",
   "privacyS5Body": "Vous pouvez demander l'accès à vos données, leur correction, leur suppression ou vous opposer à leur usage, conformément à la loi ivoirienne sur la protection des données à caractère personnel. Écrivez au support pour exercer ces droits.",
   "privacyS6Title": "Sécurité",
-  "privacyS6Body": "Vos données sont transmises de façon chiffrée et l'accès est limité aux personnes qui en ont besoin."
+  "privacyS6Body": "Vos données sont transmises de façon chiffrée et l'accès est limité aux personnes qui en ont besoin.",
+  "orderMyPosition": "Ma position",
+  "orderClearField": "Effacer",
+  "orderNoResults": "Aucun résultat pour cette recherche.",
+  "orderPopularTitle": "Lieux populaires",
+  "orderSearchResultsTitle": "Résultats",
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceMeters": "{meters} m",
+  "@distanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  }
 }

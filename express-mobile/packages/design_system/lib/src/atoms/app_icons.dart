@@ -107,4 +107,25 @@ abstract final class AppIcons {
 
   /// Courriel.
   static const IconData mail = LucideIcons.mail;
+
+  /// Commerce.
+  static const IconData shop = LucideIcons.store;
+
+  /// Restauration.
+  static const IconData food = LucideIcons.utensils;
+
+  /// Santé.
+  static const IconData health = LucideIcons.pill;
+
+  /// Transport.
+  static const IconData transport = LucideIcons.bus;
+
+  /// Quartier ou rue.
+  static const IconData area = LucideIcons.signpost;
+
+  /// Position actuelle.
+  static const IconData locate = LucideIcons.locateFixed;
+
+  /// Arrivée.
+  static const IconData flag = LucideIcons.flag;
 }

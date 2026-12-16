@@ -9,10 +9,12 @@ import 'package:express_client/domain/entities/order/place_suggestion.dart';
 import 'package:express_client/domain/entities/order/placed_order.dart';
 import 'package:express_client/domain/entities/order/route_quote.dart';
 import 'package:express_client/domain/usecases/order/compute_price_range_use_case.dart';
+import 'package:express_client/domain/usecases/order/get_current_place_use_case.dart';
 import 'package:express_client/domain/usecases/order/get_quote_params.dart';
 import 'package:express_client/domain/usecases/order/get_quote_use_case.dart';
 import 'package:express_client/domain/usecases/order/place_order_use_case.dart';
 import 'package:express_client/domain/usecases/order/resolve_place_use_case.dart';
+import 'package:express_client/domain/usecases/order/search_places_params.dart';
 import 'package:express_client/domain/usecases/order/search_places_use_case.dart';
 import 'package:express_client/domain/usecases/order/validate_order_use_case.dart';
 import 'package:express_client/presentation/order/bloc/order_bloc.dart';
@@ -23,6 +25,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockSearch extends Mock implements SearchPlacesUseCase {}
+
+class MockCurrent extends Mock implements GetCurrentPlaceUseCase {}
 
 class MockResolve extends Mock implements ResolvePlaceUseCase {}
 
@@ -54,12 +58,15 @@ const quote = RouteQuote(
 
 void main() {
   late MockSearch search;
+  late MockCurrent current;
   late MockResolve resolve;
   late MockQuote getQuote;
   late MockPlace placeOrder;
 
   setUpAll(() {
     registerFallbackValue(sa);
+    registerFallbackValue(const SearchPlacesParams(query: ''));
+    registerFallbackValue(const NoParams());
     registerFallbackValue(const GetQuoteParams(pickup: a, dropoff: b));
     registerFallbackValue(
       const OrderDraft(
@@ -74,7 +81,9 @@ void main() {
   });
   setUp(() {
     search = MockSearch();
+    current = MockCurrent();
     resolve = MockResolve();
+    when(() => current(any())).thenAnswer((_) async => const Success(null));
     getQuote = MockQuote();
     placeOrder = MockPlace();
     when(() => search(any())).thenAnswer((_) async => const Success([sa, sb]));
@@ -85,6 +94,7 @@ void main() {
 
   OrderBloc build() => OrderBloc(
     search,
+    current,
     resolve,
     getQuote,
     placeOrder,
@@ -217,6 +227,61 @@ void main() {
     verify: (b) {
       expect(b.state.status, OrderStatus.failure);
       expect(b.state.failure, const NetworkFailure());
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'au démarrage, la position actuelle devient le lieu de retrait',
+    build: () {
+      when(() => current(any())).thenAnswer((_) async => const Success(a));
+      return build();
+    },
+    act: (b) => b.add(const OrderStarted()),
+    wait: const Duration(milliseconds: 30),
+    verify: (bloc) {
+      expect(bloc.state.pickup, a);
+      expect(bloc.state.pickupIsCurrent, isTrue);
+      expect(bloc.state.currentPlace, a);
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'taper dans le champ efface le départ « ma position »',
+    build: () {
+      when(() => current(any())).thenAnswer((_) async => const Success(a));
+      return build();
+    },
+    act: (b) async {
+      b.add(const OrderStarted());
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      b.add(const OrderQueryChanged(field: OrderField.pickup, text: 'Rue'));
+    },
+    wait: const Duration(milliseconds: 500),
+    verify: (bloc) {
+      expect(bloc.state.pickup, isNull);
+      expect(bloc.state.pickupIsCurrent, isFalse);
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'recherche : moins de 3 caractères = aucun appel ; rafale de frappes = un seul appel',
+    build: build,
+    act: (b) async {
+      b
+        ..add(const OrderQueryChanged(field: OrderField.dropoff, text: 'ab'))
+        ..add(const OrderQueryChanged(field: OrderField.dropoff, text: 'pla'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      b
+        ..add(const OrderQueryChanged(field: OrderField.dropoff, text: 'plat'))
+        ..add(
+          const OrderQueryChanged(field: OrderField.dropoff, text: 'plate'),
+        );
+    },
+    wait: const Duration(milliseconds: 700),
+    verify: (_) {
+      verify(() => search(const SearchPlacesParams(query: 'plate'))).called(1);
+      verifyNever(() => search(const SearchPlacesParams(query: 'pla')));
+      verifyNever(() => search(const SearchPlacesParams(query: 'plat')));
     },
   );
 }

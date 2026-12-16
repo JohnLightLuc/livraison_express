@@ -3,13 +3,16 @@ import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../domain/entities/order/geo_point.dart';
 import '../../../domain/entities/order/order_draft.dart';
 import '../../../domain/entities/order/order_field.dart';
 import '../../../domain/usecases/order/compute_price_range_use_case.dart';
+import '../../../domain/usecases/order/get_current_place_use_case.dart';
 import '../../../domain/usecases/order/get_quote_params.dart';
 import '../../../domain/usecases/order/get_quote_use_case.dart';
 import '../../../domain/usecases/order/place_order_use_case.dart';
 import '../../../domain/usecases/order/resolve_place_use_case.dart';
+import '../../../domain/usecases/order/search_places_params.dart';
 import '../../../domain/usecases/order/search_places_use_case.dart';
 import '../../../domain/usecases/order/validate_order_use_case.dart';
 import 'order_event.dart';
@@ -25,6 +28,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   /// Crée le BLoC ; ne reçoit que des use cases.
   OrderBloc(
     this._searchPlaces,
+    this._getCurrentPlace,
     this._resolvePlace,
     this._getQuote,
     this._placeOrder,
@@ -33,6 +37,14 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   ) : super(const OrderState()) {
     on<OrderStarted>(_onStarted, transformer: restartable());
     on<OrderQueryChanged>(_onQueryChanged, transformer: restartable());
+    on<OrderFieldFocused>(
+      (e, emit) => emit(state.copyWith(activeField: e.field)),
+      transformer: sequential(),
+    );
+    on<OrderCurrentPlaceChosen>(
+      _onCurrentPlaceChosen,
+      transformer: sequential(),
+    );
     on<OrderPlaceSelected>(_onPlaceSelected, transformer: sequential());
     on<OrderRouteSubmitted>(_onRouteSubmitted, transformer: droppable());
     on<OrderModeSelected>(_onModeSelected, transformer: sequential());
@@ -50,15 +62,32 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     on<OrderSubmitted>(_onSubmitted, transformer: droppable());
   }
 
+  static const Duration _debounce = Duration(milliseconds: 350);
+  static const int _minQueryLength = 3;
+
   final SearchPlacesUseCase _searchPlaces;
+  final GetCurrentPlaceUseCase _getCurrentPlace;
   final ResolvePlaceUseCase _resolvePlace;
   final GetQuoteUseCase _getQuote;
   final PlaceOrderUseCase _placeOrder;
   final ComputePriceRangeUseCase _computeRange;
   final ValidateOrderUseCase _validate;
 
-  Future<void> _onStarted(OrderStarted event, Emitter<OrderState> emit) =>
-      _search('', emit);
+  Future<void> _onStarted(OrderStarted event, Emitter<OrderState> emit) async {
+    // Lieux populaires affichés tout de suite (local, sans requête facturée).
+    await _search('', emit);
+    final result = await _getCurrentPlace(const NoParams());
+    if (emit.isDone) return;
+    if (result case Success(:final value) when value != null) {
+      emit(
+        state.copyWith(
+          currentPlace: value,
+          pickup: state.pickup == null ? value : null,
+          pickupIsCurrent: state.pickup == null ? true : null,
+        ),
+      );
+    }
+  }
 
   Future<void> _onQueryChanged(
     OrderQueryChanged event,
@@ -74,14 +103,50 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         errors: const {},
       ),
     );
-    await _search(event.text, emit);
+    final text = event.text.trim();
+    if (text.length < _minQueryLength) {
+      await _search('', emit);
+      return;
+    }
+    emit(state.copyWith(isSearching: true));
+    // Anti-rebond : seule la dernière frappe d'une rafale lance une requête.
+    await Future<void>.delayed(_debounce);
+    if (emit.isDone) return;
+    await _search(text, emit);
   }
 
   Future<void> _search(String query, Emitter<OrderState> emit) async {
-    final result = await _searchPlaces(query);
+    final origin = state.currentPlace ?? state.pickup;
+    final result = await _searchPlaces(
+      SearchPlacesParams(
+        query: query,
+        origin: origin == null
+            ? null
+            : GeoPoint(origin.latitude, origin.longitude),
+      ),
+    );
+    if (emit.isDone) return;
     if (result case Success(:final value)) {
-      emit(state.copyWith(suggestions: value));
+      emit(state.copyWith(suggestions: value, isSearching: false));
+    } else {
+      emit(state.copyWith(isSearching: false));
     }
+  }
+
+  void _onCurrentPlaceChosen(
+    OrderCurrentPlaceChosen event,
+    Emitter<OrderState> emit,
+  ) {
+    final current = state.currentPlace;
+    if (current == null) return;
+    emit(
+      state.copyWith(
+        pickup: current,
+        pickupIsCurrent: true,
+        activeField: OrderField.dropoff,
+        errors: const {},
+      ),
+    );
   }
 
   Future<void> _onPlaceSelected(

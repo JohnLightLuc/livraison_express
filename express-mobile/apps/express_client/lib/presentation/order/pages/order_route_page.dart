@@ -12,12 +12,15 @@ import '../bloc/order_bloc.dart';
 import '../bloc/order_event.dart';
 import '../bloc/order_state.dart';
 import '../bloc/order_status.dart';
+import '../widgets/order_current_place_tile.dart';
 import '../widgets/order_place_tile.dart';
 import '../widgets/order_route_map.dart';
 import 'order_details_page.dart';
 
-/// Étape 1 : départ et destination, sur la carte, avec lieux proposés.
+/// Étape 1 : départ (position actuelle par défaut) et destination.
 ///
+/// Une feuille qui se tire vers le haut porte les deux champs d'adresse et la
+/// liste des lieux ; toucher un champ la déploie en grand pour chercher.
 /// Le `BlocProvider<OrderBloc>` est fourni par le routeur pour tout le parcours.
 class OrderRoutePage extends HookWidget {
   /// Chemin de la route.
@@ -26,8 +29,9 @@ class OrderRoutePage extends HookWidget {
   /// Crée l'écran.
   const OrderRoutePage({super.key});
 
-  static const double _panelMaxHeightRatio = 0.62;
-  static const double _mapBottomRatio = 0.45;
+  static const double _collapsed = 0.3;
+  static const double _resting = 0.46;
+  static const double _expanded = 0.94;
 
   @override
   Widget build(BuildContext context) {
@@ -35,15 +39,48 @@ class OrderRoutePage extends HookWidget {
     final bloc = context.read<OrderBloc>();
     final pickupCtl = useTextEditingController();
     final dropoffCtl = useTextEditingController();
+    final sheet = useMemoized(DraggableScrollableController.new);
+    useEffect(() => sheet.dispose, [sheet]);
     final size = MediaQuery.sizeOf(context);
+    final insets = MediaQuery.viewInsetsOf(context).bottom;
+    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
+
+    void openSheet() {
+      if (!sheet.isAttached) return;
+      sheet.animateTo(
+        _expanded,
+        duration: AppDurations.base,
+        curve: AppCurves.emphasized,
+      );
+    }
+
+    void restSheet() {
+      FocusManager.instance.primaryFocus?.unfocus();
+      if (!sheet.isAttached) return;
+      sheet.animateTo(
+        _resting,
+        duration: AppDurations.base,
+        curve: AppCurves.emphasized,
+      );
+    }
+
     return BlocConsumer<OrderBloc, OrderState>(
       listenWhen: (p, n) =>
           p.status != n.status ||
           p.pickup != n.pickup ||
           p.dropoff != n.dropoff,
       listener: (context, state) {
-        if (state.pickup != null && pickupCtl.text != state.pickup!.name) {
-          pickupCtl.text = state.pickup!.name;
+        final pickup = state.pickup;
+        if (pickup == null) {
+          if (!state.pickupIsCurrent &&
+              pickupCtl.text == l10n.orderMyPosition) {
+            pickupCtl.clear();
+          }
+        } else {
+          final label = pickup.name.isEmpty
+              ? l10n.orderMyPosition
+              : pickup.name;
+          if (pickupCtl.text != label) pickupCtl.text = label;
         }
         if (state.dropoff != null && dropoffCtl.text != state.dropoff!.name) {
           dropoffCtl.text = state.dropoff!.name;
@@ -66,17 +103,26 @@ class OrderRoutePage extends HookWidget {
             : state.errors.contains(OrderFormError.routeIncomplete)
             ? l10n.orderErrorRouteIncomplete
             : null;
+        final ready = state.pickup != null && state.dropoff != null;
+        final query =
+            (state.activeField == OrderField.pickup
+                    ? pickupCtl.text
+                    : dropoffCtl.text)
+                .trim();
+        final showCurrent =
+            state.activeField == OrderField.pickup &&
+            state.currentPlace != null &&
+            !state.pickupIsCurrent;
         return Scaffold(
           backgroundColor: context.tokens.surface100,
+          resizeToAvoidBottomInset: false,
           body: Stack(
             children: [
               Positioned.fill(
                 child: OrderRouteMap(
                   pickup: state.pickup,
                   dropoff: state.dropoff,
-                  padding: EdgeInsets.only(
-                    bottom: size.height * _mapBottomRatio,
-                  ),
+                  padding: EdgeInsets.only(bottom: size.height * _resting),
                 ),
               ),
               Positioned(
@@ -87,94 +133,142 @@ class OrderRoutePage extends HookWidget {
                   onPressed: () => context.pop(),
                 ),
               ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.s3,
-                    AppSpacing.s3,
-                    AppSpacing.s3,
-                    AppSpacing.s3 + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: size.height * _panelMaxHeightRatio,
-                    ),
-                    child: AppGlass(
-                      overMap: true,
-                      borderRadius: AppRadii.sheet,
-                      padding: const EdgeInsets.all(AppSpacing.s5),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.orderRouteTitle,
-                            style: context.text.heading,
+              DraggableScrollableSheet(
+                controller: sheet,
+                initialChildSize: _resting,
+                minChildSize: _collapsed,
+                maxChildSize: _expanded,
+                snap: true,
+                snapSizes: const [_resting],
+                builder: (context, scroll) => AppSheetSurface(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          controller: scroll,
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.gutter,
+                            AppSpacing.s4,
+                            AppSpacing.gutter,
+                            AppSpacing.s4,
                           ),
-                          const SizedBox(height: AppSpacing.s4),
-                          AppTextField(
-                            label: l10n.orderPickupLabel,
-                            hintText: l10n.orderPickupHint,
-                            controller: pickupCtl,
-                            textInputAction: TextInputAction.next,
-                            onFocused: () => bloc.add(
-                              OrderQueryChanged(
-                                field: OrderField.pickup,
-                                text: pickupCtl.text,
-                              ),
+                          children: [
+                            Text(
+                              l10n.orderRouteTitle,
+                              style: context.text.heading,
                             ),
-                            onChanged: (v) => bloc.add(
-                              OrderQueryChanged(
-                                field: OrderField.pickup,
-                                text: v,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.s3),
-                          AppTextField(
-                            label: l10n.orderDropoffLabel,
-                            hintText: l10n.orderDropoffHint,
-                            controller: dropoffCtl,
-                            errorText: error,
-                            onFocused: () => bloc.add(
-                              OrderQueryChanged(
-                                field: OrderField.dropoff,
-                                text: dropoffCtl.text,
-                              ),
-                            ),
-                            onChanged: (v) => bloc.add(
-                              OrderQueryChanged(
-                                field: OrderField.dropoff,
-                                text: v,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.s3),
-                          Flexible(
-                            child: ListView(
-                              shrinkWrap: true,
-                              padding: EdgeInsets.zero,
+                            const SizedBox(height: AppSpacing.s3),
+                            AppMenuGroup(
                               children: [
-                                for (final place in state.suggestions)
-                                  OrderPlaceTile(
-                                    place: place,
-                                    onPressed: () =>
-                                        bloc.add(OrderPlaceSelected(place)),
+                                AppAddressField(
+                                  controller: pickupCtl,
+                                  icon: state.pickupIsCurrent
+                                      ? AppIcons.locate
+                                      : AppIcons.circle,
+                                  iconColor: context.tokens.brand,
+                                  hintText: l10n.orderPickupHint,
+                                  clearLabel: l10n.orderClearField,
+                                  onFocused: () {
+                                    bloc.add(
+                                      const OrderFieldFocused(
+                                        OrderField.pickup,
+                                      ),
+                                    );
+                                    openSheet();
+                                  },
+                                  onChanged: (v) => bloc.add(
+                                    OrderQueryChanged(
+                                      field: OrderField.pickup,
+                                      text: v,
+                                    ),
                                   ),
+                                ),
+                                AppAddressField(
+                                  controller: dropoffCtl,
+                                  icon: AppIcons.flag,
+                                  iconColor: context.tokens.accentInk,
+                                  hintText: l10n.orderDropoffHint,
+                                  clearLabel: l10n.orderClearField,
+                                  onFocused: () {
+                                    bloc.add(
+                                      const OrderFieldFocused(
+                                        OrderField.dropoff,
+                                      ),
+                                    );
+                                    openSheet();
+                                  },
+                                  onChanged: (v) => bloc.add(
+                                    OrderQueryChanged(
+                                      field: OrderField.dropoff,
+                                      text: v,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
+                            if (error != null) ...[
+                              const SizedBox(height: AppSpacing.s2),
+                              Text(
+                                error,
+                                style: context.text.bodySm.copyWith(
+                                  color: context.tokens.danger,
+                                ),
+                              ),
+                            ],
+                            if (state.isSearching)
+                              const Padding(
+                                padding: EdgeInsets.only(top: AppSpacing.s3),
+                                child: LinearProgressIndicator(minHeight: 2),
+                              ),
+                            const SizedBox(height: AppSpacing.s3),
+                            if (showCurrent)
+                              OrderCurrentPlaceTile(
+                                address: state.currentPlace!.name,
+                                onPressed: () {
+                                  bloc.add(const OrderCurrentPlaceChosen());
+                                  restSheet();
+                                },
+                              ),
+                            if (state.suggestions.isEmpty &&
+                                query.length >= 3 &&
+                                !state.isSearching)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s4,
+                                ),
+                                child: Text(
+                                  l10n.orderNoResults,
+                                  style: context.text.bodyMuted,
+                                ),
+                              ),
+                            for (final place in state.suggestions)
+                              OrderPlaceTile(
+                                place: place,
+                                onPressed: () {
+                                  bloc.add(OrderPlaceSelected(place));
+                                  restSheet();
+                                },
+                              ),
+                            SizedBox(height: insets + safeBottom),
+                          ],
+                        ),
+                      ),
+                      if (ready && insets == 0)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.gutter,
+                            AppSpacing.s2,
+                            AppSpacing.gutter,
+                            AppSpacing.s3 + safeBottom,
                           ),
-                          const SizedBox(height: AppSpacing.s3),
-                          AppButton(
+                          child: AppButton(
                             label: l10n.orderContinue,
                             isLoading: state.status == OrderStatus.quoting,
                             onPressed: () =>
                                 bloc.add(const OrderRouteSubmitted()),
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),
