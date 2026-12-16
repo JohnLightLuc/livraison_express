@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Delivery;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Demande vue par un livreur avant le choix du client : aucune donnée personnelle.
+ *
+ * @mixin Delivery
+ */
+class DriverRequestResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'pickup' => ['lat' => $this->pickup_lat, 'lng' => $this->pickup_lng, 'address' => $this->pickup_address],
+            'dropoff' => ['lat' => $this->dropoff_lat, 'lng' => $this->dropoff_lng, 'address' => $this->dropoff_address],
+            'pickup_distance_m' => $this->pickup_distance_m,
+            'distance_m' => $this->distance_m,
+            'duration_s' => $this->duration_s,
+            'mode' => ['key' => $this->mode, 'label' => $this->mode_label, 'minutes' => $this->mode_minutes],
+            'price' => $this->proposed_price,
+            'recommended_price' => $this->recommended_price,
+            'min_price' => $this->min_price,
+            'max_price' => $this->max_price,
+            'price_step' => $this->price_step,
+            'counters_left' => $this->counters_left,
+            'my_offer' => $this->my_offer,
+            'respond_until' => $this->respond_until->toIso8601String(),
+        ];
+    }
+}

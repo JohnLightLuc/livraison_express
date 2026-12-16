@@ -41,6 +41,18 @@ class User extends Authenticatable
         return $this->hasMany(DriverDocument::class)->orderBy('id');
     }
 
+    /** @return HasMany<CreditTransaction, $this> */
+    public function creditTransactions(): HasMany
+    {
+        return $this->hasMany(CreditTransaction::class, 'driver_id');
+    }
+
+    /** @return HasMany<Delivery, $this> */
+    public function drivenDeliveries(): HasMany
+    {
+        return $this->hasMany(Delivery::class, 'driver_id');
+    }
+
     public function isBlocked(): bool
     {
         return $this->status === AccountStatus::Blocked;

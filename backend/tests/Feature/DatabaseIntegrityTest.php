@@ -5,8 +5,12 @@ namespace Tests\Feature;
 use App\Enums\AccountStatus;
 use App\Enums\AccountType;
 use App\Enums\BlockReason;
+use App\Enums\CancelledBy;
+use App\Enums\CreditType;
+use App\Enums\DeliveryStatus;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
+use App\Enums\OfferStatus;
 use App\Enums\Vehicle;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -45,6 +49,12 @@ class DatabaseIntegrityTest extends TestCase
             'driver_profiles.vehicle' => ['driver_profiles', 'vehicle', Vehicle::class],
             'driver_documents.type' => ['driver_documents', 'type', DocumentType::class],
             'driver_documents.status' => ['driver_documents', 'status', DocumentStatus::class],
+            'deliveries.vehicle' => ['deliveries', 'vehicle', Vehicle::class],
+            'deliveries.status' => ['deliveries', 'status', DeliveryStatus::class],
+            'deliveries.cancelled_by' => ['deliveries', 'cancelled_by', CancelledBy::class],
+            'delivery_status_changes.status' => ['delivery_status_changes', 'status', DeliveryStatus::class],
+            'offers.status' => ['offers', 'status', OfferStatus::class],
+            'credit_transactions.type' => ['credit_transactions', 'type', CreditType::class],
             'quotes.vehicle' => ['quotes', 'vehicle', Vehicle::class],
             'otp_codes.account_type' => ['otp_codes', 'account_type', AccountType::class],
         ];

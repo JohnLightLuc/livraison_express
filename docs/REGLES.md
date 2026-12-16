@@ -228,7 +228,9 @@ La fourchette de négociation (70 % à 150 %) s'applique au prix du mode choisi,
 | Pas d'ajustement | 50 F **[réglable]** |
 | Durée d'une offre | 90 secondes **[réglable]** |
 | Contre-offres par livreur et par course | 3 **[réglable]** |
-| Rayon de diffusion initial | 2 km, élargi si personne ne répond **[réglable]** |
+| Délai de choix du client après la fin de l'offre | 60 secondes, s'il a reçu au moins une réponse **[réglable]** **[à valider]** |
+| Rayon de diffusion initial | 2 km, élargi de 1 km par vague jusqu'à 5 km **[réglable]** |
+| Vagues de diffusion | 5 livreurs les plus proches, puis les suivants toutes les 20 secondes **[réglable]**. En mode urgent, tous ceux du rayon d'un coup |
 
 Déroulement :
 
@@ -239,6 +241,14 @@ Déroulement :
 5. Le client voit les réponses avec le prix, le délai d'arrivée, la note, le nombre de courses et le véhicule, puis choisit.
 6. Le prix choisi devient le prix final. Il ne change plus.
 
+Précisions :
+
+- Accepter le prix du client n'est pas compté comme une contre-offre. Une nouvelle contre-offre remplace la précédente.
+- La diffusion s'arrête tant qu'une réponse attend le client, et reprend si elle est retirée.
+- Un livreur choisi sur une course est retiré des autres négociations.
+- Les numéros de téléphone et le nom du destinataire ne sont donnés au livreur qu'une fois choisi.
+- Après expiration, le client peut relancer avec un autre prix tant que son devis est valable.
+
 Le serveur refuse toute offre ou contre-offre hors fourchette, quelle que soit la requête envoyée par l'application.
 
 ---
@@ -248,10 +258,11 @@ Le serveur refuse toute offre ou contre-offre hors fourchette, quelle que soit l
 Un livreur reçoit une demande seulement si **tout** est vrai :
 
 - il est en ligne et son compte est actif (documents validés, non suspendu) ;
+- sa position date de moins de 2 minutes **[réglable]** ;
 - son crédit est supérieur ou égal au crédit minimum ;
 - il est dans le rayon de diffusion ;
-- il n'a pas atteint le nombre maximum de courses simultanées ;
-- son véhicule convient à la taille du colis.
+- il n'a pas atteint le nombre maximum de courses simultanées (**une seule** tant que les courses groupées de la section 7 ne sont pas construites) ;
+- son véhicule est celui demandé par le client.
 
 Les demandes sont affichées au livreur triées par distance puis par prix. Il voit : trajet, distance jusqu'au retrait, prix proposé, écart avec le prix recommandé.
 
@@ -426,6 +437,10 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `offer_duration_s` | 90 s | Tarification |
 | `max_counters` | 3 | Tarification |
 | `radius_km` | 2 km | Tarification |
+| `radius_step_km`, `radius_max_km` | 1 km, 5 km | Tarification |
+| `wave_size`, `wave_interval_s` | 5, 20 s | Tarification |
+| `choice_duration_s` | 60 s | Tarification |
+| `location_ttl_s` | 120 s | Tarification |
 | `fee_pct` | 12 % | Tarification |
 | `min_credit` | 500 F | Tarification |
 | `bonus_pct` | 10 % | Tarification |

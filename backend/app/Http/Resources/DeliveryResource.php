@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Enums\DeliveryStatus;
+use App\Models\Delivery;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Course vue par le client ou par le livreur choisi.
+ *
+ * @mixin Delivery
+ */
+class DeliveryResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $isClient = $request->user()->id === $this->client_id;
+
+        return [
+            'id' => $this->id,
+            'status' => $this->status,
+            'mode' => $this->mode,
+            'mode_label' => $this->mode_label,
+            'vehicle' => $this->vehicle,
+            'pickup' => ['lat' => $this->pickup_lat, 'lng' => $this->pickup_lng, 'address' => $this->pickup_address],
+            'dropoff' => ['lat' => $this->dropoff_lat, 'lng' => $this->dropoff_lng, 'address' => $this->dropoff_address],
+            'recipient' => ['name' => $this->recipient_name, 'phone' => $this->recipient_phone],
+            'note' => $this->note,
+            'distance_m' => $this->distance_m,
+            'duration_s' => $this->duration_s,
+            'recommended_price' => $this->recommended_price,
+            'proposed_price' => $this->proposed_price,
+            'final_price' => $this->final_price,
+            'respond_until' => $this->respond_until->toIso8601String(),
+            'expires_at' => $this->expires_at->toIso8601String(),
+            'accepted_at' => $this->accepted_at?->toIso8601String(),
+            'deliver_before' => $this->accepted_at?->addMinutes($this->mode_minutes)->toIso8601String(),
+            'cancelled_by' => $this->cancelled_by,
+            'cancel_reason' => $this->cancel_reason,
+            'offers' => $this->when($isClient, fn () => OfferResource::collection($this->pendingOffers)),
+            'driver' => $this->when($isClient, fn () => $this->contact($this->driver)),
+            'client' => $this->when(! $isClient, fn () => $this->contact($this->client)),
+        ];
+    }
+
+    /** Les numéros ne sont partagés que pendant la course. */
+    private function contact(?User $user): ?array
+    {
+        return $user === null ? null : [
+            'first_name' => $user->first_name,
+            'phone' => $this->status === DeliveryStatus::Accepted ? $user->phone : null,
+        ];
+    }
+}
