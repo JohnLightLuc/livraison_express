@@ -1,12 +1,9 @@
-import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../l10n/l10n_x.dart';
-
-/// Scène 3 : espèces encaissées, frais déduits du crédit prépayé.
+/// Scène 3 : un portefeuille, des pièces et une courbe de gains.
 class WalletScene extends StatelessWidget {
-  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe).
+  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe verticale).
   const WalletScene({required this.delta, super.key});
 
   /// Écart de la page au centre (`index - page`).
@@ -14,56 +11,62 @@ class WalletScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final tokens = context.tokens;
+    final brand = tokens.brand;
+    final accent = tokens.accent;
+    final progress = (1 - delta.abs() * 1.1).clamp(0.0, 1.0);
+    Rect box(Size s, double x, double y, double w, double h) =>
+        Rect.fromLTWH(s.width * x, s.height * y, s.width * w, s.height * h);
+    final main = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.wallet(box(s, 0.2, 0.3, 0.6, 0.3)),
+        color: brand,
+        width: 4,
+        end: 0.6,
+      ),
+    ];
+    final highlight = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.chart(box(s, 0.24, 0.68, 0.52, 0.2)),
+        color: accent,
+        width: 4,
+        start: 0.4,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.coin(
+          Offset(s.width * 0.3, s.height * 0.2),
+          s.width * 0.06,
+        ),
+        color: accent,
+        start: 0.5,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.coin(
+          Offset(s.width * 0.72, s.height * 0.18),
+          s.width * 0.07,
+        ),
+        color: accent,
+        start: 0.65,
+      ),
+    ];
     return Stack(
       children: [
         AppParallaxLayer(
           delta: delta,
-          depth: 0.3,
-          child: const SizedBox.expand(child: AppSceneCoins()),
+          depth: 0.35,
+          axis: Axis.vertical,
+          child: const AppFlowLines(),
         ),
         AppParallaxLayer(
           delta: delta,
-          depth: 0,
-          child: Center(
-            child: AppFloating(
-              child: AppIllustration(
-                kind: AppIllustrationKind.earnings,
-                label: l10n.earningsBalanceLabel,
-                width: 240,
-              ),
-            ),
-          ),
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: main, progress: progress),
         ),
         AppParallaxLayer(
           delta: delta,
-          depth: -0.3,
-          child: Align(
-            alignment: const Alignment(-0.9, -0.55),
-            child: AppFloating(
-              phase: 0.2,
-              child: AppSceneCard(
-                caption: l10n.sceneFees,
-                value: '- ${formatFcfa(200)} ${l10n.currencyFcfa}',
-                icon: AppIcons.wallet,
-              ),
-            ),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: -0.5,
-          child: Align(
-            alignment: const Alignment(0.9, 0.6),
-            child: AppFloating(
-              phase: 0.6,
-              child: AppSceneCard(
-                caption: l10n.sceneNetGain,
-                value: '${formatFcfa(1900)} ${l10n.currencyFcfa}',
-                highlight: true,
-              ),
-            ),
-          ),
+          depth: -0.25,
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: highlight, progress: progress),
         ),
       ],
     );

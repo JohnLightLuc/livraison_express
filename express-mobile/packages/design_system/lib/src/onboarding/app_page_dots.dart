@@ -6,13 +6,21 @@ import '../tokens/app_radii.dart';
 /// Repères de pagination qui s'étirent en continu pendant le glissement.
 class AppPageDots extends StatelessWidget {
   /// Crée les repères ; [page] est la position fractionnaire du défilement.
-  const AppPageDots({required this.count, required this.page, super.key});
+  const AppPageDots({
+    required this.count,
+    required this.page,
+    this.axis = Axis.horizontal,
+    super.key,
+  });
 
   /// Nombre de pages.
   final int count;
 
   /// Page courante, fractionnaire (1,5 = à mi-chemin entre la 2e et la 3e).
   final double page;
+
+  /// Sens de l'alignement des repères (vertical pour une introduction verticale).
+  final Axis axis;
 
   static const double _dot = 8;
   static const double _stretch = 22;
@@ -21,17 +29,21 @@ class AppPageDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Row(
+    final vertical = axis == Axis.vertical;
+    return Flex(
+      direction: axis,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < count; i++) ...[
-          if (i > 0) const SizedBox(width: _gap),
+          if (i > 0)
+            SizedBox(width: vertical ? 0 : _gap, height: vertical ? _gap : 0),
           Builder(
             builder: (context) {
               final near = (1 - (page - i).abs()).clamp(0.0, 1.0);
+              final length = _dot + _stretch * near;
               return Container(
-                width: _dot + _stretch * near,
-                height: _dot,
+                width: vertical ? _dot : length,
+                height: vertical ? length : _dot,
                 decoration: BoxDecoration(
                   borderRadius: AppRadii.pill,
                   color: Color.lerp(tokens.lineStrong, tokens.brand, near),

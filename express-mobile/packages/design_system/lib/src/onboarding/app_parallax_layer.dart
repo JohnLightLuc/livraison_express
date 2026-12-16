@@ -12,6 +12,7 @@ class AppParallaxLayer extends StatelessWidget {
     required this.child,
     this.depth = 0,
     this.fade = false,
+    this.axis = Axis.horizontal,
     super.key,
   });
 
@@ -24,14 +25,19 @@ class AppParallaxLayer extends StatelessWidget {
   /// Vrai pour estomper le calque quand la page s'éloigne.
   final bool fade;
 
+  /// Sens du défilement de la page.
+  final Axis axis;
+
   /// Contenu du calque.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
+    final size = MediaQuery.sizeOf(context);
+    final shift =
+        delta * depth * (axis == Axis.vertical ? size.height : size.width);
     final moved = Transform.translate(
-      offset: Offset(delta * width * depth, 0),
+      offset: axis == Axis.vertical ? Offset(0, shift) : Offset(shift, 0),
       child: child,
     );
     if (!fade) return moved;

@@ -1,11 +1,9 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../l10n/l10n_x.dart';
-
-/// Scène 1 : radar de courses autour du livreur.
+/// Scène 1 : un radar de courses autour d'une moto.
 class RadarScene extends StatelessWidget {
-  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe).
+  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe verticale).
   const RadarScene({required this.delta, super.key});
 
   /// Écart de la page au centre (`index - page`).
@@ -13,68 +11,68 @@ class RadarScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final tokens = context.tokens;
+    final brand = tokens.brand;
+    final accent = tokens.accent;
+    final progress = (1 - delta.abs() * 1.1).clamp(0.0, 1.0);
+    Rect box(Size s, double x, double y, double w, double h) =>
+        Rect.fromLTWH(s.width * x, s.height * y, s.width * w, s.height * h);
+    final main = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.moto(box(s, 0.34, 0.42, 0.32, 0.2)),
+        color: brand,
+        width: 4,
+        end: 0.7,
+      ),
+    ];
+    final highlight = <LineStroke>[
+      LineStroke(
+        build: (s, phase) => LineArtShapes.radar(
+          Offset(s.width * 0.5, s.height * 0.52),
+          s.width * 0.42,
+          phase,
+        ),
+        color: accent,
+        width: 3.5,
+        end: 0.5,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.pin(
+          Offset(s.width * 0.18, s.height * 0.3),
+          s.height * 0.14,
+        ),
+        color: accent,
+        width: 4,
+        start: 0.5,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.pin(
+          Offset(s.width * 0.82, s.height * 0.8),
+          s.height * 0.14,
+        ),
+        color: accent,
+        width: 4,
+        start: 0.65,
+      ),
+    ];
     return Stack(
       children: [
         AppParallaxLayer(
           delta: delta,
-          depth: 0.5,
-          child: const Align(
-            alignment: Alignment(0.8, -0.85),
-            child: AppSceneSun(size: 90),
-          ),
+          depth: 0.35,
+          axis: Axis.vertical,
+          child: const AppFlowLines(),
         ),
         AppParallaxLayer(
           delta: delta,
-          depth: 0.3,
-          child: const Align(
-            alignment: Alignment.bottomCenter,
-            child: AppSceneSkyline(height: 130),
-          ),
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: main, progress: progress),
         ),
         AppParallaxLayer(
           delta: delta,
-          depth: 0.05,
-          child: Center(
-            child: AppSceneRadar(
-              size: 300,
-              child: AppVehicleIllustration(
-                kind: AppVehicleKind.moto,
-                label: l10n.vehicleMoto,
-                width: 96,
-              ),
-            ),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: -0.3,
-          child: Align(
-            alignment: const Alignment(-0.9, -0.65),
-            child: AppFloating(
-              child: AppSceneCard(
-                caption: l10n.sceneNewRide,
-                value: l10n.sceneRouteAngrePlateau,
-                icon: AppIcons.mapPin,
-              ),
-            ),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: -0.5,
-          child: Align(
-            alignment: const Alignment(0.9, 0.55),
-            child: AppFloating(
-              phase: 0.5,
-              child: AppSceneCard(
-                caption: l10n.sceneNewRide,
-                value: l10n.sceneRouteRivieraMarcory,
-                icon: AppIcons.mapPin,
-                highlight: true,
-              ),
-            ),
-          ),
+          depth: -0.25,
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: highlight, progress: progress),
         ),
       ],
     );

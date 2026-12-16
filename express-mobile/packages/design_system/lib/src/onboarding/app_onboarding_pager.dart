@@ -12,7 +12,7 @@ import '../tokens/app_spacing.dart';
 import 'app_onboarding_slide.dart';
 import 'app_page_dots.dart';
 
-/// Introduction en pages : défilement horizontal, scène à parallaxe, texte qui
+/// Introduction en pages : défilement vertical, scène à parallaxe, texte qui
 /// s'estompe, repères qui s'étirent et fond qui change de teinte.
 class AppOnboardingPager extends HookWidget {
   /// Crée l'introduction ; [onFinished] est appelé par « Commencer » et « Passer ».
@@ -42,13 +42,13 @@ class AppOnboardingPager extends HookWidget {
 
   static const double _sceneFlex = 11;
   static const double _textFlex = 7;
-  static const double _textShift = 0.3;
+  static const double _textShift = 0.12;
 
   @override
   Widget build(BuildContext context) {
     final controller = usePageController();
     final tokens = context.tokens;
-    final width = MediaQuery.sizeOf(context).width;
+    final height = MediaQuery.sizeOf(context).height;
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
@@ -87,13 +87,30 @@ class AppOnboardingPager extends HookWidget {
                 ),
                 Expanded(
                   flex: _sceneFlex.round(),
-                  child: PageView.builder(
-                    controller: controller,
-                    itemCount: slides.length,
-                    onPageChanged: (_) => AppHaptics.select(),
-                    itemBuilder: (context, i) => ClipRect(
-                      child: slides[i].sceneBuilder(context, i - page),
-                    ),
+                  child: Stack(
+                    children: [
+                      PageView.builder(
+                        controller: controller,
+                        scrollDirection: Axis.vertical,
+                        itemCount: slides.length,
+                        onPageChanged: (_) => AppHaptics.select(),
+                        itemBuilder: (context, i) => ClipRect(
+                          child: slides[i].sceneBuilder(context, i - page),
+                        ),
+                      ),
+                      Positioned(
+                        right: AppSpacing.gutter,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: AppPageDots(
+                            count: slides.length,
+                            page: page,
+                            axis: Axis.vertical,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -110,8 +127,8 @@ class AppOnboardingPager extends HookWidget {
                               ),
                               child: Transform.translate(
                                 offset: Offset(
-                                  (i - page) * width * _textShift,
                                   0,
+                                  (i - page) * height * _textShift,
                                 ),
                                 child: Padding(
                                   padding: const EdgeInsets.fromLTRB(
@@ -151,7 +168,6 @@ class AppOnboardingPager extends HookWidget {
                   ),
                   child: Row(
                     children: [
-                      AppPageDots(count: slides.length, page: page),
                       const Spacer(),
                       AppButton(
                         label: last ? startLabel : nextLabel,
