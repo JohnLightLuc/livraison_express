@@ -18,7 +18,7 @@ class DriverOnboardingTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PROFILE = ['last_name' => 'Kouassi', 'first_name' => 'Yao', 'zone' => 'cocody', 'vehicle' => 'motorcycle'];
+    private const PROFILE = ['last_name' => 'Kouassi', 'first_name' => 'Yao', 'zone' => 'cocody', 'vehicle' => 'moto'];
 
     protected function setUp(): void
     {
@@ -39,7 +39,7 @@ class DriverOnboardingTest extends TestCase
     {
         $this->getJson('/api/v1/driver/options')->assertOk()
             ->assertJsonFragment(['value' => 'cocody', 'label' => 'Cocody'])
-            ->assertJsonPath('vehicles.*.value', ['motorcycle', 'tricycle', 'car'])
+            ->assertJsonPath('vehicles.*.value', ['moto', 'tricycle', 'car'])
             ->assertJsonPath('documents.*.value', ['identity', 'driving_license', 'vehicle_registration', 'insurance', 'profile_photo']);
     }
 
@@ -50,7 +50,7 @@ class DriverOnboardingTest extends TestCase
         $response = $this->putJson('/api/v1/driver/profile', self::PROFILE)->assertOk()
             ->assertJsonPath('data.status', 'onboarding')
             ->assertJsonPath('data.driver.zone', 'cocody')
-            ->assertJsonPath('data.driver.vehicle', 'motorcycle');
+            ->assertJsonPath('data.driver.vehicle', 'moto');
 
         $this->assertMatchesRegularExpression('/^KY-\d{4}$/', $response->json('data.driver.code'));
     }
