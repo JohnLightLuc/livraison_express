@@ -64,18 +64,18 @@ Un code oblige le destinataire à être joignable et à comprendre le processus.
 
 | Preuve | Rôle | Défaut possible |
 |---|---|---|
-| Photo du colis remis | Preuve visuelle pour les litiges | Peut être prise sans remettre vraiment |
+| Photo du colis remis (**écartée**, décision du 16 décembre 2026) | Preuve visuelle pour les litiges | Peut être prise sans remettre vraiment, ralentit le livreur |
 | Position GPS du livreur à 150 m maximum de la destination | Empêche de confirmer à distance | Imprécise en ville dense |
 | SMS au destinataire avec lien de suivi et bouton « Reçu » / « Problème » | Le destinataire confirme sans code à retenir | Tous n'ont pas de smartphone |
 | Confirmation du client dans l'application | Preuve de l'expéditeur | Le client peut oublier |
 | Code de remise, en option | Utile pour les colis de valeur | Frein pour les autres |
 
-Décision proposée pour la version 1 : **aucun code par défaut**. Le livreur confirme la livraison avec une photo, à moins de 150 m de la destination. Le destinataire reçoit un SMS de suivi. Le code reste un réglage activable dans le back-office (Tarification, « Preuve de livraison »).
+Décision pour la version 1 : **aucun code par défaut et aucune photo**. Le livreur confirme la livraison à moins de 150 m de la destination. Le destinataire reçoit un SMS de suivi. Le code reste un réglage activable dans le back-office (Tarification, « Preuve de livraison »).
 
 ## 6. Risques liés à l'absence de code
 
-- **Livraison confirmée sans livraison** : contrôle de la position, photo, signalement du client.
-- **Livreur qui retarde sa confirmation pour éviter les frais** : les frais sont déduits à la confirmation, et le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; confirmation automatique si le livreur reste 5 minutes à destination avec une photo.
+- **Livraison confirmée sans livraison** : contrôle de la position, réponse « Reçu » ou « Problème » du destinataire, signalement du client. Sans photo, il n'y a plus de preuve visuelle en cas de litige.
+- **Livreur qui retarde sa confirmation pour éviter les frais** : les frais sont déduits à la confirmation, et le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; confirmation automatique si le livreur reste 5 minutes à moins de 150 m de la destination.
 - **Cash non remis par le destinataire** : litige ouvert depuis la course, traité par le support.
 
 ## 7. Ce qu'il faudrait mesurer
@@ -94,7 +94,7 @@ Test conseillé : lancer à Cocody avec 20 livreurs, mode A et B seulement, et c
 ## 8. Décisions à prendre
 
 1. Confirmer sur le terrain ce que fait réellement Yango (code, ordre de ramassage).
-2. Valider « sans code par défaut » avec une photo et un contrôle de position.
+2. Valider sur le terrain « sans code et sans photo », avec le seul contrôle de position.
 3. Fixer le maximum de courses simultanées (2 au lancement) et le détour maximum (10 minutes).
 4. Décider si le chaînage (mode C) entre dans la version 1 ou 1.5.
 5. Choisir la carte qui fournit les durées de trajet et le trafic.

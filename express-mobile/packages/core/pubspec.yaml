@@ -1,0 +1,15 @@
+name: core
+publish_to: none
+description: Primitives Dart pures — Result, Failure, UseCase, formats FCFA et téléphone.
+
+environment:
+  sdk: ^3.12.2
+
+resolution: workspace
+
+dependencies:
+  equatable: ^2.0.7
+
+dev_dependencies:
+  test: any
+  lints: ^6.0.0

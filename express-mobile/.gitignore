@@ -1,0 +1,20 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.DS_Store
+pubspec.lock
+**/Pods/
+**/.symlinks/
+**/ephemeral/
+**/*.g.dart
+**/*.config.dart
+**/l10n/generated/
+
+# Secrets locaux (clé Google Maps)
+env/secrets.json
+env/secrets.properties
+env/secrets.xcconfig

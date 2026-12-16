@@ -100,7 +100,7 @@ Le bonus de recharge est un coût marketing : Express encaisse 10 000 F mais cr�
 | Frais par course | 12 % du prix final **[réglable]**. Le montant est figé quand le client choisit le livreur |
 | Crédit minimum pour recevoir des courses | 500 F **[réglable]** |
 | Bonus de recharge | 10 % dès 10 000 F rechargés **[réglable]** |
-| Moment de la déduction | À la livraison confirmée par la preuve de livraison (photo et position) |
+| Moment de la déduction | À la livraison confirmée par le livreur, position GPS vérifiée (section 10) |
 | Course annulée | Aucun frais pour le moment, quel que soit le moment et la personne qui annule |
 | Crédit insuffisant | Le livreur passe hors ligne et est invité à recharger |
 | Remboursement du crédit non utilisé | Non défini **[à valider]** |
@@ -261,7 +261,8 @@ Un livreur reçoit une demande seulement si **tout** est vrai :
 - son crédit est supérieur ou égal au crédit minimum ;
 - il est dans le rayon de diffusion ;
 - il n'a pas atteint le nombre maximum de courses simultanées (**une seule** tant que les courses groupées de la section 7 ne sont pas construites) ;
-- son véhicule est celui demandé par le client.
+- son véhicule est celui demandé par le client ;
+- il a déclaré un sac isotherme, si le client a coché « Cette livraison nécessite un sac isotherme ».
 
 Les demandes sont affichées au livreur triées par distance puis par prix. Il voit : trajet, distance jusqu'au retrait, prix proposé, écart avec le prix recommandé.
 
@@ -384,13 +385,12 @@ Chaque changement de statut est horodaté et conservé.
 Aucun code n'est demandé au destinataire par défaut. Le livreur prouve la remise :
 
 1. Il est à moins de 150 m de la destination **[réglable]**.
-2. Il prend une photo du colis remis (obligatoire par défaut **[réglable]**).
-3. Il confirme la livraison. Le destinataire a reçu un SMS avec un lien de suivi au départ du livreur ; il en reçoit un second à la livraison et peut répondre « Reçu » ou « Problème ». Le lien expire 7 jours après la fin de la course.
-4. Le livreur encaisse le prix négocié en espèces auprès du destinataire (ou du client).
+2. Il confirme la livraison. **Aucune photo n'est demandée.** Le destinataire a reçu un SMS avec un lien de suivi au départ du livreur ; il en reçoit un second à la livraison et peut répondre « Reçu » ou « Problème ». Le lien expire 7 jours après la fin de la course.
+3. Le livreur encaisse le prix négocié en espèces auprès du destinataire (ou du client).
 
 Un **code de remise** à 4 chiffres reste disponible comme option, activable dans le back-office pour les colis de valeur **[réglable]**.
 
-Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; la livraison se confirme automatiquement si le livreur reste 5 minutes à destination avec une photo **[à valider, pas encore construit]**. Un compte bloqué en pleine course peut la terminer, mais pas en commencer une autre.
+Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; la livraison se confirme automatiquement si le livreur reste 5 minutes à moins de 150 m de la destination **[à valider, pas encore construit]**. Un compte bloqué en pleine course peut la terminer, mais pas en commencer une autre.
 
 Express ne manipule pas l'argent des courses. En cas de désaccord (cash non remis, colis non reçu, supplément demandé), un **litige** est ouvert depuis la course et traité par le support. Il peut être ouvert par le client, le livreur ou le destinataire, jusqu'à 72 heures après la livraison **[réglable]** **[à valider]**.
 
@@ -452,7 +452,6 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `max_detour_min` | 10 min | Tarification |
 | `max_detour_pct` | 30 % | Tarification |
 | `max_client_delay_min` | 10 min | Tarification |
-| `proof_photo` | oui | Tarification |
 | `proof_code` | non | Tarification |
 | `geofence_m` | 150 m | Tarification |
 | `dispute_window_h` | 72 h | Tarification |

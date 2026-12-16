@@ -1,0 +1,30 @@
+# Base partagée du monorepo. Les apps et packages l'incluent.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.config.dart"
+    - "**/*.mocks.dart"
+    - "**/l10n/generated/**"
+    - "build/**"
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - avoid_print
+    - avoid_unnecessary_containers
+    - directives_ordering
+    - prefer_const_constructors
+    - prefer_const_constructors_in_immutables
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - prefer_final_fields
+    - prefer_final_locals
+    - unawaited_futures
+    - use_build_context_synchronously
