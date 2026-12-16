@@ -12,6 +12,7 @@ class SharedPreferencesSettingsStore implements SettingsStore {
   final SharedPreferences _preferences;
 
   static const String _themeKey = 'theme_preference';
+  static const String _onboardingKey = 'onboarding_seen';
 
   @override
   String? readThemeCode() => _preferences.getString(_themeKey);
@@ -19,4 +20,11 @@ class SharedPreferencesSettingsStore implements SettingsStore {
   @override
   Future<void> writeThemeCode(String code) =>
       _preferences.setString(_themeKey, code);
+
+  @override
+  bool readOnboardingSeen() => _preferences.getBool(_onboardingKey) ?? false;
+
+  @override
+  Future<void> writeOnboardingSeen({required bool seen}) =>
+      _preferences.setBool(_onboardingKey, seen);
 }

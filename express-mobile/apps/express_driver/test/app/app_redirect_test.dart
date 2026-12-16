@@ -69,4 +69,18 @@ void main() {
     const s = SessionState(status: SessionStatus.signedIn, account: active);
     expect(redirect(s, AppRoutes.pending), AppRoutes.home);
   });
+
+  test('première ouverture : introduction avant tout, puis accueil', () {
+    const out = SessionState(status: SessionStatus.signedOut);
+    String? at(String path, {required bool seen}) => appRedirect(
+      session: out,
+      location: Uri.parse(path),
+      onboardingSeen: seen,
+    );
+    expect(at(AppRoutes.welcome, seen: false), AppRoutes.onboarding);
+    expect(at(AppRoutes.phone, seen: false), AppRoutes.onboarding);
+    expect(at(AppRoutes.onboarding, seen: false), isNull);
+    expect(at(AppRoutes.onboarding, seen: true), AppRoutes.welcome);
+    expect(at(AppRoutes.welcome, seen: true), isNull);
+  });
 }

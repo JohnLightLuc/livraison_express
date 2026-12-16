@@ -2,20 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-/// [Listenable] qui notifie go_router à chaque émission de [stream]
-/// (utilisé avec `SessionBloc.stream` pour ré-évaluer le `redirect`).
+/// [Listenable] qui notifie go_router à chaque émission d'un des flux [streams]
+/// (session, introduction…) pour ré-évaluer le `redirect`.
 class RouterRefreshStream implements Listenable {
   /// Crée un [RouterRefreshStream].
-  RouterRefreshStream(Stream<dynamic> stream) {
-    _subscription = stream.listen((_) {
-      for (final listener in List<VoidCallback>.of(_listeners)) {
-        listener();
-      }
-    });
+  RouterRefreshStream(Iterable<Stream<dynamic>> streams) {
+    for (final stream in streams) {
+      _subscriptions.add(
+        stream.listen((_) {
+          for (final listener in List<VoidCallback>.of(_listeners)) {
+            listener();
+          }
+        }),
+      );
+    }
   }
 
   final List<VoidCallback> _listeners = <VoidCallback>[];
-  late final StreamSubscription<dynamic> _subscription;
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   @override
   void addListener(VoidCallback listener) => _listeners.add(listener);
@@ -23,6 +27,10 @@ class RouterRefreshStream implements Listenable {
   @override
   void removeListener(VoidCallback listener) => _listeners.remove(listener);
 
-  /// Arrête l'écoute du flux.
-  void dispose() => unawaited(_subscription.cancel());
+  /// Arrête l'écoute des flux.
+  void dispose() {
+    for (final subscription in _subscriptions) {
+      unawaited(subscription.cancel());
+    }
+  }
 }

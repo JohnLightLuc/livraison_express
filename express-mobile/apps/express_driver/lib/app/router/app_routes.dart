@@ -14,12 +14,16 @@ import '../../presentation/home/pages/account_page.dart';
 import '../../presentation/home/pages/earnings_page.dart';
 import '../../presentation/home/pages/home_page.dart';
 import '../../presentation/home/pages/orders_page.dart';
+import '../../presentation/onboarding/pages/onboarding_page.dart';
 import '../../presentation/splash/pages/splash_page.dart';
 
 /// Chemins du routeur et leur visibilité.
 abstract final class AppRoutes {
   /// Démarrage.
   static const splash = SplashPage.path;
+
+  /// Introduction du premier lancement.
+  static const onboarding = OnboardingPage.path;
 
   /// Accueil non connecté.
   static const welcome = WelcomePage.path;

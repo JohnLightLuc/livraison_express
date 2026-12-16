@@ -5,4 +5,10 @@ abstract interface class SettingsStore {
 
   /// Enregistre le code de l'apparence.
   Future<void> writeThemeCode(String code);
+
+  /// Vrai si l'introduction a déjà été vue.
+  bool readOnboardingSeen();
+
+  /// Enregistre que l'introduction a été vue.
+  Future<void> writeOnboardingSeen({required bool seen});
 }

@@ -12,6 +12,15 @@ class FakeStore implements SettingsStore {
 
   @override
   Future<void> writeThemeCode(String value) async => code = value;
+
+  bool seen = false;
+
+  @override
+  bool readOnboardingSeen() => seen;
+
+  @override
+  Future<void> writeOnboardingSeen({required bool seen}) async =>
+      this.seen = seen;
 }
 
 void main() {
@@ -36,5 +45,13 @@ void main() {
       await repo.readTheme(),
       const Success<ThemePreference>(ThemePreference.dark),
     );
+  });
+
+  test("l'introduction est marquée comme vue", () async {
+    final store = FakeStore();
+    final repo = SettingsRepositoryImpl(store);
+    expect(await repo.readOnboardingSeen(), const Success<bool>(false));
+    await repo.markOnboardingSeen();
+    expect(await repo.readOnboardingSeen(), const Success<bool>(true));
   });
 }

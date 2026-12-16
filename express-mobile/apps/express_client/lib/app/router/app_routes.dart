@@ -12,6 +12,7 @@ import '../../presentation/auth/pages/welcome_page.dart';
 import '../../presentation/home/pages/account_page.dart';
 import '../../presentation/home/pages/home_page.dart';
 import '../../presentation/home/pages/orders_page.dart';
+import '../../presentation/onboarding/pages/onboarding_page.dart';
 import '../../presentation/order/pages/order_details_page.dart';
 import '../../presentation/order/pages/order_price_page.dart';
 import '../../presentation/order/pages/order_route_page.dart';
@@ -23,6 +24,9 @@ import '../../presentation/splash/pages/splash_page.dart';
 abstract final class AppRoutes {
   /// Démarrage.
   static const splash = SplashPage.path;
+
+  /// Introduction du premier lancement.
+  static const onboarding = OnboardingPage.path;
 
   /// Accueil non connecté.
   static const welcome = WelcomePage.path;

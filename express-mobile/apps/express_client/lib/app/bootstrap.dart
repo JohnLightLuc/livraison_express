@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import '../di/injection.dart';
 import '../domain/usecases/auth/verify_otp_params.dart';
 import '../domain/usecases/auth/verify_otp_use_case.dart';
+import '../presentation/onboarding/bloc/onboarding_bloc.dart';
+import '../presentation/onboarding/bloc/onboarding_event.dart';
 import '../presentation/session/bloc/session_bloc.dart';
 import '../presentation/session/bloc/session_event.dart';
 import '../presentation/settings/bloc/theme_bloc.dart';
@@ -33,6 +35,8 @@ Future<void> bootstrap({required String environment}) async {
   // L'apparence est lue avant le premier écran : pas de flash clair puis sombre.
   final theme = getIt<ThemeBloc>()..add(const ThemeStarted());
   await theme.stream.firstWhere((state) => state.loaded);
+  final onboarding = getIt<OnboardingBloc>()..add(const OnboardingStarted());
+  await onboarding.stream.firstWhere((state) => state.loaded);
   getIt<SessionBloc>().add(const SessionStarted());
   runApp(const App());
 }

@@ -34,4 +34,23 @@ class SettingsRepositoryImpl implements SettingsRepository {
       return const ErrorResult(UnknownFailure());
     }
   }
+
+  @override
+  Future<Result<bool>> readOnboardingSeen() async {
+    try {
+      return Success(_store.readOnboardingSeen());
+    } catch (_) {
+      return const ErrorResult(UnknownFailure());
+    }
+  }
+
+  @override
+  Future<Result<void>> markOnboardingSeen() async {
+    try {
+      await _store.writeOnboardingSeen(seen: true);
+      return const Success(null);
+    } catch (_) {
+      return const ErrorResult(UnknownFailure());
+    }
+  }
 }

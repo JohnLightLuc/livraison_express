@@ -4,15 +4,25 @@ import '../../presentation/session/bloc/session_state.dart';
 import '../../presentation/session/bloc/session_status.dart';
 import 'app_routes.dart';
 
-/// Redirection pure pilotée par la session ; `null` = pas de redirection.
+/// Redirection pure pilotée par la session et l'introduction ; `null` = pas de redirection.
+///
+/// Hors session, l'introduction passe avant tout tant qu'elle n'a pas été vue.
 ///
 /// Ordre de priorité d'un compte connecté : bloqué, profil à compléter, actif.
-String? appRedirect({required SessionState session, required Uri location}) {
+String? appRedirect({
+  required SessionState session,
+  required Uri location,
+  bool onboardingSeen = true,
+}) {
   final path = location.path;
   switch (session.status) {
     case SessionStatus.unknown:
       return path == AppRoutes.splash ? null : AppRoutes.splash;
     case SessionStatus.signedOut:
+      if (!onboardingSeen) {
+        return path == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+      }
+      if (path == AppRoutes.onboarding) return AppRoutes.welcome;
       return AppRoutes.isPublic(path) ? null : AppRoutes.welcome;
     case SessionStatus.signedIn:
       final account = session.account;

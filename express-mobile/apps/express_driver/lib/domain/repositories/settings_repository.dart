@@ -9,4 +9,10 @@ abstract interface class SettingsRepository {
 
   /// Enregistre l'apparence choisie.
   Future<Result<void>> saveTheme(ThemePreference preference);
+
+  /// Vrai si l'introduction a déjà été vue.
+  Future<Result<bool>> readOnboardingSeen();
+
+  /// Enregistre que l'introduction a été vue.
+  Future<Result<void>> markOnboardingSeen();
 }

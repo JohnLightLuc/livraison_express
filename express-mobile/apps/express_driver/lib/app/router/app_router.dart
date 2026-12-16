@@ -27,6 +27,8 @@ import '../../presentation/home/pages/account_page.dart';
 import '../../presentation/home/pages/earnings_page.dart';
 import '../../presentation/home/pages/home_page.dart';
 import '../../presentation/home/pages/orders_page.dart';
+import '../../presentation/onboarding/bloc/onboarding_bloc.dart';
+import '../../presentation/onboarding/pages/onboarding_page.dart';
 import '../../presentation/session/bloc/session_bloc.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/splash/pages/splash_page.dart';
@@ -42,17 +44,31 @@ import 'router_refresh_stream.dart';
 ///
 /// Les quatre onglets vivent dans un `StatefulShellRoute.indexedStack` (l'état de
 /// chaque branche est conservé). Les `BlocProvider` des écrans sont créés ici.
-GoRouter createAppRouter(SessionBloc sessionBloc) => GoRouter(
+GoRouter createAppRouter(
+  SessionBloc sessionBloc,
+  OnboardingBloc onboardingBloc,
+) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: AppRoutes.splash,
-  redirect: (context, state) =>
-      appRedirect(session: sessionBloc.state, location: state.uri),
-  refreshListenable: RouterRefreshStream(sessionBloc.stream),
+  redirect: (context, state) => appRedirect(
+    session: sessionBloc.state,
+    location: state.uri,
+    onboardingSeen: onboardingBloc.state.seen,
+  ),
+  refreshListenable: RouterRefreshStream([
+    sessionBloc.stream,
+    onboardingBloc.stream,
+  ]),
   routes: [
     GoRoute(
       path: SplashPage.path,
       pageBuilder: (context, state) =>
           buildAppPage(state: state, child: const SplashPage()),
+    ),
+    GoRoute(
+      path: OnboardingPage.path,
+      pageBuilder: (context, state) =>
+          buildAppPage(state: state, child: const OnboardingPage()),
     ),
     GoRoute(
       path: WelcomePage.path,

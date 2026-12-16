@@ -32,4 +32,7 @@ abstract final class AppDurations {
 
   /// Tracé d'un itinéraire qui se dessine sur la carte.
   static const Duration routeDraw = Duration(milliseconds: 1800);
+
+  /// Boucle d'une scène d'introduction (anneaux, trajet, pièces).
+  static const Duration sceneLoop = Duration(milliseconds: 3600);
 }

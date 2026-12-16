@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import '../di/injection.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../presentation/common/theme_preference_x.dart';
+import '../presentation/onboarding/bloc/onboarding_bloc.dart';
 import '../presentation/session/bloc/session_bloc.dart';
 import '../presentation/settings/bloc/theme_bloc.dart';
 import '../presentation/settings/bloc/theme_state.dart';
@@ -20,11 +21,15 @@ class App extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final session = getIt<SessionBloc>();
-    final router = useMemoized(() => createAppRouter(session), [session]);
+    final router = useMemoized(
+      () => createAppRouter(session, getIt<OnboardingBloc>()),
+      [session],
+    );
     return MultiBlocProvider(
       providers: [
         BlocProvider<SessionBloc>.value(value: session),
         BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
+        BlocProvider<OnboardingBloc>.value(value: getIt<OnboardingBloc>()),
         BlocProvider<SupportBloc>(create: (_) => getIt<SupportBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
