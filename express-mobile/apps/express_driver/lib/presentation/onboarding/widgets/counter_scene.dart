@@ -77,12 +77,6 @@ class CounterScene extends StatelessWidget {
       children: [
         AppParallaxLayer(
           delta: delta,
-          depth: 0.35,
-          axis: Axis.vertical,
-          child: const AppFlowLines(),
-        ),
-        AppParallaxLayer(
-          delta: delta,
           axis: Axis.vertical,
           child: AppLineDrawing(strokes: main, progress: progress),
         ),

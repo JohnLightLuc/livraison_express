@@ -40,7 +40,6 @@ export 'src/molecules/app_screen.dart';
 export 'src/molecules/app_step_progress.dart';
 export 'src/motion/app_motion_x.dart';
 export 'src/motion/app_page_transitions.dart';
-export 'src/onboarding/app_flow_lines.dart';
 export 'src/onboarding/app_line_drawing.dart';
 export 'src/onboarding/app_onboarding_pager.dart';
 export 'src/onboarding/app_onboarding_slide.dart';
