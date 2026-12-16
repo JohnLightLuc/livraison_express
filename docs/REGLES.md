@@ -100,7 +100,7 @@ Le bonus de recharge est un coût marketing : Express encaisse 10 000 F mais cr�
 | Frais par course | 12 % du prix final **[réglable]** |
 | Crédit minimum pour recevoir des courses | 500 F **[réglable]** |
 | Bonus de recharge | 10 % dès 10 000 F rechargés **[réglable]** |
-| Moment de la déduction | À la livraison confirmée par la preuve de livraison (photo et position) |
+| Moment de la déduction | À la livraison confirmée par le livreur, position GPS vérifiée (section 10) |
 | Course annulée avant le retrait | Aucun frais |
 | Course annulée après le retrait | Frais dus **[à valider]** |
 | Crédit insuffisant | Le livreur passe hors ligne et est invité à recharger |
@@ -235,7 +235,7 @@ Un livreur reçoit une demande seulement si **tout** est vrai :
 - son crédit est supérieur ou égal au crédit minimum ;
 - il est dans le rayon de diffusion ;
 - il n'a pas atteint le nombre maximum de courses simultanées ;
-- son véhicule convient à la taille du colis.
+- il a déclaré un sac isotherme, si le client a coché « Cette livraison nécessite un sac isotherme ».
 
 Les demandes sont affichées au livreur triées par distance puis par prix. Il voit : trajet, distance jusqu'au retrait, prix proposé, écart avec le prix recommandé.
 
@@ -358,13 +358,12 @@ Chaque changement de statut est horodaté et conservé.
 Aucun code n'est demandé au destinataire par défaut. Le livreur prouve la remise :
 
 1. Il est à moins de 150 m de la destination **[réglable]**.
-2. Il prend une photo du colis remis (obligatoire par défaut **[réglable]**).
-3. Il confirme la livraison. Le destinataire reçoit un SMS avec un lien de suivi et peut répondre « Reçu » ou « Problème ».
-4. Le livreur encaisse le prix négocié en espèces auprès du destinataire (ou du client).
+2. Il confirme la livraison. **Aucune photo n'est demandée.** Le destinataire reçoit un SMS avec un lien de suivi et peut répondre « Reçu » ou « Problème ».
+3. Le livreur encaisse le prix négocié en espèces auprès du destinataire (ou du client).
 
 Un **code de remise** à 4 chiffres reste disponible comme option, activable dans le back-office pour les colis de valeur **[réglable]**.
 
-Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; la livraison se confirme automatiquement si le livreur reste 5 minutes à destination avec une photo **[à valider]**.
+Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; la livraison se confirme automatiquement si le livreur reste 5 minutes à moins de 150 m de la destination **[à valider]**.
 
 Express ne manipule pas l'argent des courses. En cas de désaccord (cash non remis, colis non reçu, supplément demandé), un **litige** est ouvert depuis la course et traité par le support.
 
@@ -414,7 +413,6 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `max_detour_min` | 10 min | Tarification |
 | `max_detour_pct` | 30 % | Tarification |
 | `max_client_delay_min` | 10 min | Tarification |
-| `proof_photo` | oui | Tarification |
 | `proof_code` | non | Tarification |
 | `geofence_m` | 150 m | Tarification |
 
