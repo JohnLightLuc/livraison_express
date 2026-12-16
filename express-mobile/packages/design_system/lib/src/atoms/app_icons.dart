@@ -83,4 +83,28 @@ abstract final class AppIcons {
 
   /// Colis.
   static const IconData parcel = LucideIcons.package;
+
+  /// Flèche « suivant ».
+  static const IconData next = LucideIcons.chevronRight;
+
+  /// Fiche d'identité.
+  static const IconData profile = LucideIcons.contactRound;
+
+  /// Apparence.
+  static const IconData appearance = LucideIcons.sunMoon;
+
+  /// Aide.
+  static const IconData help = LucideIcons.lifeBuoy;
+
+  /// Conditions d'utilisation.
+  static const IconData terms = LucideIcons.fileText;
+
+  /// Confidentialité.
+  static const IconData privacy = LucideIcons.shieldCheck;
+
+  /// À propos.
+  static const IconData about = LucideIcons.badgeInfo;
+
+  /// Courriel.
+  static const IconData mail = LucideIcons.mail;
 }

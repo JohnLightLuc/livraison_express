@@ -1,13 +1,13 @@
 /// Apparence choisie par l'utilisateur.
 enum ThemePreference {
-  /// Suit le réglage du téléphone.
-  system('system'),
-
-  /// Toujours clair (le plus lisible en plein soleil).
+  /// Toujours clair : apparence par défaut, la plus lisible en plein soleil.
   light('light'),
 
   /// Toujours sombre.
-  dark('dark');
+  dark('dark'),
+
+  /// Suit le réglage du téléphone.
+  system('system');
 
   const ThemePreference(this.code);
 

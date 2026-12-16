@@ -9,6 +9,7 @@ import '../presentation/common/theme_preference_x.dart';
 import '../presentation/session/bloc/session_bloc.dart';
 import '../presentation/settings/bloc/theme_bloc.dart';
 import '../presentation/settings/bloc/theme_state.dart';
+import '../presentation/support/bloc/support_bloc.dart';
 import 'router/app_router.dart';
 
 /// Racine de l'application : thème Express (clair/sombre), i18n et routeur.
@@ -24,6 +25,7 @@ class App extends HookWidget {
       providers: [
         BlocProvider<SessionBloc>.value(value: session),
         BlocProvider<ThemeBloc>.value(value: getIt<ThemeBloc>()),
+        BlocProvider<SupportBloc>(create: (_) => getIt<SupportBloc>()),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
         buildWhen: (p, n) => p.preference != n.preference,

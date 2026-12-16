@@ -1,3 +1,9 @@
+import '../../presentation/account/pages/about_page.dart';
+import '../../presentation/account/pages/appearance_page.dart';
+import '../../presentation/account/pages/help_page.dart';
+import '../../presentation/account/pages/privacy_page.dart';
+import '../../presentation/account/pages/profile_page.dart';
+import '../../presentation/account/pages/terms_page.dart';
 import '../../presentation/auth/pages/blocked_page.dart';
 import '../../presentation/auth/pages/otp_page.dart';
 import '../../presentation/auth/pages/pending_page.dart';
@@ -45,6 +51,12 @@ abstract final class AppRoutes {
     OrdersPage.path,
     EarningsPage.path,
     AccountPage.path,
+    ProfilePage.path,
+    AppearancePage.path,
+    HelpPage.path,
+    TermsPage.path,
+    PrivacyPage.path,
+    AboutPage.path,
   };
 
   /// Vrai si [path] est accessible sans session.

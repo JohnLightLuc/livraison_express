@@ -4,7 +4,7 @@ import '../entities/settings/theme_preference.dart';
 
 /// Réglages de l'application stockés sur l'appareil.
 abstract interface class SettingsRepository {
-  /// Apparence enregistrée ([ThemePreference.system] par défaut).
+  /// Apparence enregistrée ([ThemePreference.light] par défaut).
   Future<Result<ThemePreference>> readTheme();
 
   /// Enregistre l'apparence choisie.

@@ -18,7 +18,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     try {
       return Success(
         ThemePreference.fromCode(_store.readThemeCode()) ??
-            ThemePreference.system,
+            ThemePreference.light,
       );
     } catch (_) {
       return const ErrorResult(UnknownFailure());

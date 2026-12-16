@@ -15,17 +15,17 @@ class FakeStore implements SettingsStore {
 }
 
 void main() {
-  test('par défaut ou code inconnu : apparence automatique', () async {
+  test('par défaut ou code inconnu : apparence claire', () async {
     final store = FakeStore();
     final repo = SettingsRepositoryImpl(store);
     expect(
       await repo.readTheme(),
-      const Success<ThemePreference>(ThemePreference.system),
+      const Success<ThemePreference>(ThemePreference.light),
     );
     store.code = 'inconnu';
     expect(
       await repo.readTheme(),
-      const Success<ThemePreference>(ThemePreference.system),
+      const Success<ThemePreference>(ThemePreference.light),
     );
   });
 

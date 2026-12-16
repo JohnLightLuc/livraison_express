@@ -6,7 +6,7 @@ import '../../../domain/entities/settings/theme_preference.dart';
 final class ThemeState extends Equatable {
   /// Crée un état.
   const ThemeState({
-    this.preference = ThemePreference.system,
+    this.preference = ThemePreference.light,
     this.loaded = false,
   });
 

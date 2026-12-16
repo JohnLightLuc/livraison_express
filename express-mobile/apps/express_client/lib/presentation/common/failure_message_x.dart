@@ -14,8 +14,8 @@ extension FailureMessageX on Failure {
     UnauthorizedFailure() => l10n.failureUnauthorized,
     ForbiddenFailure() ||
     InsufficientCreditFailure() ||
-    NotFoundFailure() ||
-    ValidationFailure() ||
-    UnknownFailure() => l10n.failureUnknown,
+    NotFoundFailure() => l10n.failureNotFound,
+
+    ValidationFailure() || UnknownFailure() => l10n.failureUnknown,
   };
 }

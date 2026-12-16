@@ -19,7 +19,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
-    registerFallbackValue(ThemePreference.system);
+    registerFallbackValue(ThemePreference.light);
   });
   setUp(() {
     read = MockRead();
@@ -42,7 +42,7 @@ void main() {
   );
 
   blocTest<ThemeBloc, ThemeState>(
-    "échec de lecture : retombe sur l'apparence automatique",
+    "échec de lecture : retombe sur l'apparence claire",
     build: () {
       when(
         () => read(any()),

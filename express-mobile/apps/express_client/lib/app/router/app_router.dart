@@ -2,6 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../di/injection.dart';
+import '../../presentation/account/bloc/app_info_bloc.dart';
+import '../../presentation/account/bloc/app_info_event.dart';
+import '../../presentation/account/pages/about_page.dart';
+import '../../presentation/account/pages/appearance_page.dart';
+import '../../presentation/account/pages/help_page.dart';
+import '../../presentation/account/pages/privacy_page.dart';
+import '../../presentation/account/pages/profile_page.dart';
+import '../../presentation/account/pages/terms_page.dart';
 import '../../presentation/auth/bloc/otp_args.dart';
 import '../../presentation/auth/bloc/otp_bloc.dart';
 import '../../presentation/auth/bloc/otp_event.dart';
@@ -139,6 +147,48 @@ GoRouter createAppRouter(SessionBloc sessionBloc) => GoRouter(
               buildAppPage(state: state, child: const OrderSearchingPage()),
         ),
       ],
+    ),
+    // Menus du compte : écrans plein écran au-dessus des onglets.
+    GoRoute(
+      path: ProfilePage.path,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) =>
+          buildAppPage(state: state, child: const ProfilePage()),
+    ),
+    GoRoute(
+      path: AppearancePage.path,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) =>
+          buildAppPage(state: state, child: const AppearancePage()),
+    ),
+    GoRoute(
+      path: HelpPage.path,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) =>
+          buildAppPage(state: state, child: const HelpPage()),
+    ),
+    GoRoute(
+      path: TermsPage.path,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) =>
+          buildAppPage(state: state, child: const TermsPage()),
+    ),
+    GoRoute(
+      path: PrivacyPage.path,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) =>
+          buildAppPage(state: state, child: const PrivacyPage()),
+    ),
+    GoRoute(
+      path: AboutPage.path,
+      parentNavigatorKey: rootNavigatorKey,
+      pageBuilder: (context, state) => buildAppPage(
+        state: state,
+        child: BlocProvider<AppInfoBloc>(
+          create: (_) => getIt<AppInfoBloc>()..add(const AppInfoStarted()),
+          child: const AboutPage(),
+        ),
+      ),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>

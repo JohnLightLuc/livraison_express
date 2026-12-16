@@ -25,7 +25,7 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeState> {
     final result = await _read(const NoParams());
     final preference = switch (result) {
       Success(:final value) => value,
-      ErrorResult() => ThemePreference.system,
+      ErrorResult() => ThemePreference.light,
     };
     emit(ThemeState(preference: preference, loaded: true));
   }
