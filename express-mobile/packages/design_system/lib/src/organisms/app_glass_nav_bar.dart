@@ -35,15 +35,28 @@ class AppGlassNavBar extends StatelessWidget {
   static const double _iconSize = 24;
   static const double _labelSize = 11;
 
+  /// Remontée de la barre au-dessus du bord de l'écran : près de l'indicateur
+  /// d'accueil sur iOS, au-dessus de la barre système sur Android.
+  static double _lift(BuildContext context) {
+    // Lu sur la vue elle-même : le MediaQuery du corps d'un Scaffold est modifié.
+    final view = View.of(context);
+    final safeBottom = view.viewPadding.bottom / view.devicePixelRatio;
+    return defaultTargetPlatform == TargetPlatform.iOS
+        ? safeBottom * _iosHomeIndicatorShare
+        : safeBottom;
+  }
+
+  /// Hauteur occupée par la barre depuis le bord bas de l'écran : à utiliser
+  /// pour poser un panneau flottant juste au-dessus.
+  static double occupiedHeight(BuildContext context) =>
+      _barHeight + 2 * _verticalPadding + _lift(context);
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     // iOS : la barre se loge près de l'indicateur d'accueil. Android : elle doit
     // passer entièrement au-dessus de la barre de navigation système.
-    final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final lift = defaultTargetPlatform == TargetPlatform.iOS
-        ? safeBottom * _iosHomeIndicatorShare
-        : safeBottom;
+    final lift = _lift(context);
     return Padding(
       padding: EdgeInsets.only(bottom: lift),
       child: GlassTabBar.bottom(

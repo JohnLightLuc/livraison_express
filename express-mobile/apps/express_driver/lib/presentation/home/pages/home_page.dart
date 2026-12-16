@@ -102,8 +102,8 @@ class HomePage extends StatelessWidget {
                 Positioned(
                   left: AppSpacing.s3,
                   right: AppSpacing.s3,
-                  // `padding.bottom` inclut déjà la hauteur de la barre d'onglets flottante.
-                  bottom: media.padding.bottom + AppSpacing.s3,
+                  bottom:
+                      AppGlassNavBar.occupiedHeight(context) + AppSpacing.s3,
                   child: AnimatedSwitcher(
                     duration: context.motion(AppDurations.base),
                     switchInCurve: AppCurves.emphasized,

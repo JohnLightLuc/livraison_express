@@ -60,7 +60,9 @@ class AppPriceStepper extends StatelessWidget {
           child: Text(
             label,
             key: ValueKey(price),
-            style: context.text.display.copyWith(color: context.tokens.priceInk),
+            style: context.text.display.copyWith(
+              color: context.tokens.priceInk,
+            ),
           ),
         ),
         AppRoundButton(

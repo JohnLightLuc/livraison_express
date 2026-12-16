@@ -27,7 +27,9 @@ class HomePage extends StatelessWidget {
               child: AppMap(
                 center: Abidjan.center,
                 zoom: Abidjan.cityZoom,
-                padding: EdgeInsets.only(bottom: media.padding.bottom),
+                padding: EdgeInsets.only(
+                  bottom: AppGlassNavBar.occupiedHeight(context),
+                ),
               ),
             ),
             Positioned(
@@ -39,8 +41,7 @@ class HomePage extends StatelessWidget {
             Positioned(
               left: AppSpacing.gutter,
               right: AppSpacing.gutter,
-              // `padding.bottom` inclut déjà la hauteur de la barre d'onglets flottante.
-              bottom: media.padding.bottom + AppSpacing.s3,
+              bottom: AppGlassNavBar.occupiedHeight(context) + AppSpacing.s3,
               child: const HomeWhereCard(),
             ),
           ],
