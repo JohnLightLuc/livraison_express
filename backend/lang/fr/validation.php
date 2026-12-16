@@ -25,7 +25,10 @@ return [
 
     'attributes' => [
         'account_type' => 'type de compte',
+        'category' => 'motif',
         'code' => 'code',
+        'description' => 'description',
+        'photo' => 'photo',
         'device_name' => "nom de l'appareil",
         'dropoff.lat' => 'latitude de livraison',
         'dropoff.lng' => 'longitude de livraison',

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\DriverMoved;
 use App\Exceptions\DomainException;
 use App\Models\User;
 use App\Support\Coordinates;
@@ -34,5 +35,10 @@ class DriverAvailability
     public function locate(User $driver, Coordinates $position): void
     {
         $driver->driverProfile->update(['lat' => $position->lat, 'lng' => $position->lng, 'located_at' => now()]);
+
+        $delivery = $driver->ongoingDelivery();
+        if ($delivery !== null) {
+            DriverMoved::dispatch($delivery->id, $delivery->client_id, $position);
+        }
     }
 }

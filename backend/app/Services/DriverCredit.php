@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\CreditType;
 use App\Jobs\SendSms;
 use App\Models\AuditLog;
+use App\Models\Delivery;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -44,5 +45,22 @@ class DriverCredit
                     .". Votre crédit : {$format($this->balance($driver))}.",
             )->afterCommit();
         });
+    }
+
+    /** Prélève les frais de la course, puis met le livreur hors ligne si son crédit ne suffit plus. */
+    public function chargeFee(Delivery $delivery): void
+    {
+        $driver = $delivery->driver;
+        $driver->creditTransactions()->create([
+            'type' => CreditType::Fee,
+            'amount' => -$delivery->fee_amount,
+            'delivery_id' => $delivery->id,
+        ]);
+
+        $balance = $this->balance($driver);
+        if ($balance < $this->settings->get('min_credit')) {
+            $driver->driverProfile->update(['is_online' => false]);
+            SendSms::dispatch($driver->phone, "Express : votre crédit est de {$balance} F. Rechargez-le pour recevoir de nouvelles courses.")->afterCommit();
+        }
     }
 }

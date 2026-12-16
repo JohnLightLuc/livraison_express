@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\RouteProvider;
 use App\Contracts\SmsSender;
+use App\Models\Dispute;
 use App\Models\DriverDocument;
 use App\Models\User;
 use App\Services\Routing\EstimatedRouteProvider;
@@ -54,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'driver_document' => DriverDocument::class,
+            'dispute' => Dispute::class,
         ]);
 
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));

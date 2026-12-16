@@ -97,12 +97,11 @@ Le bonus de recharge est un coût marketing : Express encaisse 10 000 F mais cr�
 
 | Règle | Valeur par défaut |
 |---|---|
-| Frais par course | 12 % du prix final **[réglable]** |
+| Frais par course | 12 % du prix final **[réglable]**. Le montant est figé quand le client choisit le livreur |
 | Crédit minimum pour recevoir des courses | 500 F **[réglable]** |
 | Bonus de recharge | 10 % dès 10 000 F rechargés **[réglable]** |
 | Moment de la déduction | À la livraison confirmée par la preuve de livraison (photo et position) |
-| Course annulée avant le retrait | Aucun frais |
-| Course annulée après le retrait | Frais dus **[à valider]** |
+| Course annulée | Aucun frais pour le moment, quel que soit le moment et la personne qui annule |
 | Crédit insuffisant | Le livreur passe hors ligne et est invité à recharger |
 | Remboursement du crédit non utilisé | Non défini **[à valider]** |
 | Durée de validité du crédit | Illimitée **[à valider]** |
@@ -386,14 +385,14 @@ Aucun code n'est demandé au destinataire par défaut. Le livreur prouve la remi
 
 1. Il est à moins de 150 m de la destination **[réglable]**.
 2. Il prend une photo du colis remis (obligatoire par défaut **[réglable]**).
-3. Il confirme la livraison. Le destinataire reçoit un SMS avec un lien de suivi et peut répondre « Reçu » ou « Problème ».
+3. Il confirme la livraison. Le destinataire a reçu un SMS avec un lien de suivi au départ du livreur ; il en reçoit un second à la livraison et peut répondre « Reçu » ou « Problème ». Le lien expire 7 jours après la fin de la course.
 4. Le livreur encaisse le prix négocié en espèces auprès du destinataire (ou du client).
 
 Un **code de remise** à 4 chiffres reste disponible comme option, activable dans le back-office pour les colis de valeur **[réglable]**.
 
-Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; la livraison se confirme automatiquement si le livreur reste 5 minutes à destination avec une photo **[à valider]**.
+Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précédente n'est pas confirmée ; la livraison se confirme automatiquement si le livreur reste 5 minutes à destination avec une photo **[à valider, pas encore construit]**. Un compte bloqué en pleine course peut la terminer, mais pas en commencer une autre.
 
-Express ne manipule pas l'argent des courses. En cas de désaccord (cash non remis, colis non reçu, supplément demandé), un **litige** est ouvert depuis la course et traité par le support.
+Express ne manipule pas l'argent des courses. En cas de désaccord (cash non remis, colis non reçu, supplément demandé), un **litige** est ouvert depuis la course et traité par le support. Il peut être ouvert par le client, le livreur ou le destinataire, jusqu'à 72 heures après la livraison **[réglable]** **[à valider]**.
 
 Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce choix.
 
@@ -456,6 +455,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `proof_photo` | oui | Tarification |
 | `proof_code` | non | Tarification |
 | `geofence_m` | 150 m | Tarification |
+| `dispute_window_h` | 72 h | Tarification |
 
 ---
 
@@ -485,7 +485,7 @@ Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et éche
 ## 14. Questions ouvertes
 
 1. Le crédit non utilisé est-il remboursable ? Pendant combien de temps est-il valable ?
-2. Frais dus ou non si le client annule après le retrait du colis ?
+2. Faudra-t-il plus tard des frais en cas d'annulation après le retrait du colis ? Aucun pour le moment.
 3. Taux de frais final : 12 % est une hypothèse. Une enquête auprès de 30 à 50 livreurs doit le confirmer.
 4. Capacité par type de véhicule (moto, tricycle) pour les courses groupées.
 5. Source des données de météo et de trafic (carte, service météo) et leur coût.

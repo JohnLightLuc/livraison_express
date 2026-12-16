@@ -38,13 +38,20 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 | POST | `/client/deliveries` | `quote_id`, `mode`, `price`, `pickup_address`, `dropoff_address`, `recipient_name`, `recipient_phone`, `note` (facultatif) | Propose un prix aux livreurs |
 | GET | `/client/deliveries`, `/client/deliveries/{id}` | | Courses du client, avec les offres reçues |
 | POST | `/client/deliveries/{id}/offers/{offer}/accept` | | Choisit un livreur |
-| POST | `/client/deliveries/{id}/cancel` | `reason` (obligatoire après le choix) | Annule |
+| POST | `/client/deliveries/{id}/cancel` | `reason` (obligatoire après le choix) | Annule, jusqu'à la livraison |
+| GET | `/client/deliveries/{id}/photos/{pickup ou delivery}` | | Photo du retrait ou de la remise |
+| POST | `/client/deliveries/{id}/dispute` | `category`, `description` | Ouvre un litige après la livraison |
 | PUT | `/driver/availability` | `online`, `lat`, `lng` | Passe en ligne ou hors ligne |
 | PUT | `/driver/location` | `lat`, `lng` | À envoyer au moins une fois par minute en ligne |
 | GET | `/driver/requests` | | Demandes ouvertes reçues |
 | POST | `/driver/requests/{id}/offers` | `price` | Accepte (même prix) ou contre-propose |
 | GET | `/driver/deliveries` | | Courses du livreur |
-| POST | `/driver/deliveries/{id}/cancel` | `reason` | Annule |
+| POST | `/driver/deliveries/{id}/start` | | En route vers le retrait |
+| POST | `/driver/deliveries/{id}/pickup` (multipart) | `photo` (facultatif) | Colis récupéré |
+| POST | `/driver/deliveries/{id}/depart` | | En livraison, SMS au destinataire |
+| POST | `/driver/deliveries/{id}/deliver` (multipart) | `photo`, `lat`, `lng`, `code` (si `requires_code`) | Livre, à moins de 150 m, et prélève les frais |
+| POST | `/driver/deliveries/{id}/cancel` | `reason` | Annule, jusqu'à la livraison |
+| POST | `/driver/deliveries/{id}/dispute` | `category`, `description` | Ouvre un litige après la livraison |
 | GET | `/driver/options` (public) | | Zones, véhicules, documents demandés |
 | PUT | `/driver/profile` | `last_name`, `first_name`, `zone`, `vehicle` | Étape 1 |
 | POST | `/driver/documents/{type}` (multipart) | `file`, `expires_at` (permis et assurance) | Étape 2, ou renvoi d'un document refusé |
@@ -57,6 +64,7 @@ Se connecter à Reverb (protocole Pusher) avec `REVERB_APP_KEY`, puis s'abonner 
 | Événement | Destinataire | Contenu | À faire |
 |---|---|---|---|
 | `delivery.requested` | Livreur | `id` | Recharger `GET /driver/requests` |
+| `driver.moved` | Client, pendant la course | `id`, `lat`, `lng` | Déplacer le livreur sur la carte |
 | `delivery.updated` | Client et livreurs concernés | `id`, `status` | Recharger la course |
 
 Après une coupure, recharger les mêmes routes : les événements manqués ne sont pas renvoyés.
@@ -72,7 +80,7 @@ Après une coupure, recharger les mêmes routes : les événements manqués ne s
 
 ### Erreurs
 
-Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
 
 ## Distances, durées et communes
 
@@ -85,9 +93,15 @@ Une erreur métier renvoie un `code` stable et un `message` en français : `otp_
 ```sh
 php artisan express:review-driver KY-4408
 php artisan express:recharge KY-4408 5000
+php artisan express:disputes
+php artisan express:resolve-dispute 3 "Décision prise"
 php artisan express:block 12 fraud --note="Précision affichée à l'utilisateur"
 php artisan express:unblock 12
 ```
+
+## Suivi du destinataire
+
+Le destinataire reçoit par SMS un lien `APP_URL/suivi/{jeton}`, sans compte ni application. Sur un vrai téléphone, `APP_URL` doit donc être une adresse accessible.
 
 ## Avant la production
 

@@ -105,6 +105,6 @@ class Matching
                 ->where('located_at', '>', now()->subSeconds($this->settings->get('location_ttl_s'))))
             ->where($credit, '>=', $this->settings->get('min_credit'))
             // Une course à la fois, tant que les courses groupées (section 7) ne sont pas construites.
-            ->whereDoesntHave('drivenDeliveries', fn (Builder $delivery) => $delivery->where('status', DeliveryStatus::Accepted));
+            ->whereDoesntHave('drivenDeliveries', fn (Builder $delivery) => $delivery->whereIn('status', DeliveryStatus::ONGOING));
     }
 }

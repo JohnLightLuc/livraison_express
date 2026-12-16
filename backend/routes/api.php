@@ -26,21 +26,35 @@ Route::prefix('v1')->group(function () {
         Route::post('client/quotes', [QuoteController::class, 'store'])
             ->middleware(['account:client', 'active', 'throttle:quotes']);
 
-        Route::prefix('client/deliveries')->middleware(['account:client', 'active'])->group(function () {
+        // Un compte bloqué ne commence rien de nouveau, mais peut suivre et terminer ses courses en cours.
+        Route::prefix('client/deliveries')->middleware('account:client')->group(function () {
             Route::get('/', [ClientDeliveryController::class, 'index']);
-            Route::post('/', [ClientDeliveryController::class, 'store']);
             Route::get('{delivery}', [ClientDeliveryController::class, 'show']);
-            Route::post('{delivery}/offers/{offer}/accept', [ClientDeliveryController::class, 'choose'])->whereNumber('offer');
             Route::post('{delivery}/cancel', [ClientDeliveryController::class, 'cancel']);
+            Route::post('{delivery}/dispute', [ClientDeliveryController::class, 'dispute']);
+            Route::get('{delivery}/photos/{photo}', [ClientDeliveryController::class, 'photo'])->whereIn('photo', ['pickup', 'delivery']);
+
+            Route::middleware('active')->group(function () {
+                Route::post('/', [ClientDeliveryController::class, 'store']);
+                Route::post('{delivery}/offers/{offer}/accept', [ClientDeliveryController::class, 'choose'])->whereNumber('offer');
+            });
+        });
+
+        Route::prefix('driver/deliveries')->middleware('account:driver')->group(function () {
+            Route::get('/', [DriverDeliveryController::class, 'index']);
+            Route::post('{delivery}/start', [DriverDeliveryController::class, 'start']);
+            Route::post('{delivery}/pickup', [DriverDeliveryController::class, 'pickUp']);
+            Route::post('{delivery}/depart', [DriverDeliveryController::class, 'depart']);
+            Route::post('{delivery}/deliver', [DriverDeliveryController::class, 'deliver']);
+            Route::post('{delivery}/cancel', [DriverDeliveryController::class, 'cancel']);
+            Route::post('{delivery}/dispute', [DriverDeliveryController::class, 'dispute']);
         });
 
         Route::prefix('driver')->middleware(['account:driver', 'active'])->group(function () {
             Route::put('availability', [DriverDeliveryController::class, 'updateAvailability']);
-            Route::put('location', [DriverDeliveryController::class, 'updateLocation']);
+            Route::put('location', [DriverDeliveryController::class, 'updateLocation'])->withoutMiddleware('active');
             Route::get('requests', [DriverDeliveryController::class, 'requests']);
             Route::post('requests/{delivery}/offers', [DriverDeliveryController::class, 'offer']);
-            Route::get('deliveries', [DriverDeliveryController::class, 'index']);
-            Route::post('deliveries/{delivery}/cancel', [DriverDeliveryController::class, 'cancel']);
         });
 
         Route::prefix('driver')->middleware('account:driver')->group(function () {

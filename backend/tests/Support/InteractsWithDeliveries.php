@@ -2,11 +2,14 @@
 
 namespace Tests\Support;
 
+use App\Enums\DeliveryStatus;
 use App\Enums\DocumentStatus;
 use App\Models\Delivery;
 use App\Models\Quote;
 use App\Models\User;
 use App\Services\DriverCredit;
+use App\Services\Negotiation\Matching;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 
@@ -73,5 +76,37 @@ trait InteractsWithDeliveries
         Sanctum::actingAs($delivery->client);
 
         return $this->postJson("/api/v1/client/deliveries/{$delivery->id}/offers/{$offerId}/accept");
+    }
+
+    /** Course acceptée à 2 000 F, menée jusqu'au statut demandé. */
+    protected function deliveryAt(DeliveryStatus $status, ?User $driver = null): Delivery
+    {
+        $driver ??= $this->onlineDriver();
+        $delivery = $this->newDelivery();
+        app(Matching::class)->broadcast($delivery, 0);
+        $this->choose($delivery, $this->offer($driver, $delivery, 2000)->json('data.id'))->assertOk();
+
+        foreach (['start' => 'to_pickup', 'pickup' => 'picked_up', 'depart' => 'delivering', 'deliver' => 'delivered'] as $action => $reached) {
+            if ($delivery->refresh()->status === $status) {
+                break;
+            }
+            $this->act($delivery, $action, $action === 'deliver' ? $this->proof() : [])->assertOk()->assertJsonPath('data.status', $reached);
+        }
+
+        return $delivery->refresh();
+    }
+
+    /** Action du livreur de la course. */
+    protected function act(Delivery $delivery, string $action, array $data = []): TestResponse
+    {
+        Sanctum::actingAs($delivery->refresh()->driver);
+
+        return $this->post("/api/v1/driver/deliveries/{$delivery->id}/{$action}", $data, ['Accept' => 'application/json']);
+    }
+
+    /** Photo et position à une centaine de mètres de la destination. */
+    protected function proof(array $data = []): array
+    {
+        return ['photo' => UploadedFile::fake()->image('colis.jpg'), 'lat' => 5.3509, 'lng' => -3.9800, ...$data];
     }
 }

@@ -8,6 +8,8 @@ use App\Enums\BlockReason;
 use App\Enums\CancelledBy;
 use App\Enums\CreditType;
 use App\Enums\DeliveryStatus;
+use App\Enums\DisputeCategory;
+use App\Enums\DisputeParty;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\OfferStatus;
@@ -55,6 +57,8 @@ class DatabaseIntegrityTest extends TestCase
             'delivery_status_changes.status' => ['delivery_status_changes', 'status', DeliveryStatus::class],
             'offers.status' => ['offers', 'status', OfferStatus::class],
             'credit_transactions.type' => ['credit_transactions', 'type', CreditType::class],
+            'disputes.opened_by' => ['disputes', 'opened_by', DisputeParty::class],
+            'disputes.category' => ['disputes', 'category', DisputeCategory::class],
             'quotes.vehicle' => ['quotes', 'vehicle', Vehicle::class],
             'otp_codes.account_type' => ['otp_codes', 'account_type', AccountType::class],
         ];

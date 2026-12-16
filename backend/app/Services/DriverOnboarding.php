@@ -12,12 +12,12 @@ use App\Models\DriverProfile;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Throwable;
 
 class DriverOnboarding
 {
+    public function __construct(private PrivateFiles $files) {}
+
     /** @param array{last_name: string, first_name: string, zone: string, vehicle: string} $data */
     public function saveProfile(User $driver, array $data): void
     {
@@ -38,15 +38,10 @@ class DriverOnboarding
 
     public function storeDocument(User $driver, DocumentType $type, UploadedFile $file, ?string $expiresAt): DriverDocument
     {
-        $disk = Storage::disk(config('express.documents_disk'));
-        $path = $file->store("driver-documents/{$driver->id}", ['disk' => config('express.documents_disk')]);
-
-        if ($path === false) {
-            throw new DomainException('storage_failed', "Le document n'a pas pu être enregistré. Réessayez.", 503);
-        }
-
-        try {
-            [$document, $oldPath] = DB::transaction(function () use ($driver, $type, $path, $expiresAt) {
+        [$document, $oldPath] = $this->files->store(
+            $file,
+            "driver-documents/{$driver->id}",
+            fn (string $path) => DB::transaction(function () use ($driver, $type, $path, $expiresAt) {
                 $driver = $this->lock($driver);
                 $document = $driver->documents()->firstOrNew(['type' => $type]);
                 $this->ensureReplaceable($driver, $document);
@@ -62,15 +57,11 @@ class DriverOnboarding
                 ])->save();
 
                 return [$document, $oldPath];
-            });
-        } catch (Throwable $e) {
-            $disk->delete($path);
-
-            throw $e;
-        }
+            }),
+        );
 
         if ($oldPath !== null) {
-            $disk->delete($oldPath);
+            $this->files->disk()->delete($oldPath);
         }
 
         return $document;

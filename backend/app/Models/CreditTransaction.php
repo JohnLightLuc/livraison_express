@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /** Mouvement de crédit, jamais modifié après son enregistrement. */
-#[Fillable(['type', 'amount'])]
+#[Fillable(['type', 'amount', 'delivery_id'])]
 class CreditTransaction extends Model
 {
     public const UPDATED_AT = null;

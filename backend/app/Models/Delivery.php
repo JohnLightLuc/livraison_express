@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'distance_m', 'duration_s', 'recipient_name', 'recipient_phone', 'note',
     'recommended_price', 'min_price', 'max_price', 'price_step', 'proposed_price', 'final_price',
     'status', 'respond_until', 'expires_at', 'accepted_at', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+    'fee_amount', 'tracking_token', 'delivery_code', 'pickup_photo_path', 'delivery_photo_path', 'delivered_at', 'recipient_confirmed_at',
 ])]
 class Delivery extends Model
 {
@@ -38,6 +39,8 @@ class Delivery extends Model
             'expires_at' => 'datetime',
             'accepted_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'delivered_at' => 'datetime',
+            'recipient_confirmed_at' => 'datetime',
         ];
     }
 
@@ -77,9 +80,20 @@ class Delivery extends Model
         return $this->hasMany(DeliveryStatusChange::class)->orderBy('id');
     }
 
+    /** @return HasMany<Dispute, $this> */
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class)->orderBy('id');
+    }
+
     public function pickup(): Coordinates
     {
         return new Coordinates($this->pickup_lat, $this->pickup_lng);
+    }
+
+    public function dropoff(): Coordinates
+    {
+        return new Coordinates($this->dropoff_lat, $this->dropoff_lng);
     }
 
     /** Les livreurs peuvent encore répondre. */

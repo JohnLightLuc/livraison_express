@@ -125,6 +125,7 @@ return [
         'proof_photo' => true,
         'proof_code' => false,
         'geofence_m' => 150,
+        'dispute_window_h' => 72,
     ],
 
 ];

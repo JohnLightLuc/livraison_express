@@ -3,16 +3,22 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\CancelledBy;
+use App\Enums\DisputeParty;
 use App\Enums\OfferStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DisputeRequest;
 use App\Http\Resources\DeliveryResource;
 use App\Http\Resources\DriverRequestResource;
 use App\Http\Resources\UserResource;
 use App\Models\Delivery;
+use App\Models\User;
 use App\Services\DriverAvailability;
 use App\Services\Negotiation\Matching;
 use App\Services\Negotiation\Negotiation;
 use App\Services\Routing\EstimatedRouteProvider;
+use App\Services\Settings;
+use App\Services\Tracking\DeliveryProgress;
+use App\Services\Tracking\Disputes;
 use App\Support\Coordinates;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +27,8 @@ use Illuminate\Http\Response;
 
 class DriverDeliveryController extends Controller
 {
+    private const PHOTO_RULES = ['image', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
+
     public function __construct(
         private DriverAvailability $availability,
         private Matching $matching,
@@ -100,17 +108,70 @@ class DriverDeliveryController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         return DeliveryResource::collection(
-            Delivery::with('client')->where('driver_id', $request->user()->id)->latest('id')->paginate(20),
+            Delivery::with('client', 'disputes')->where('driver_id', $request->user()->id)->latest('id')->paginate(20),
         );
     }
 
     public function cancel(Request $request, string $delivery): DeliveryResource
     {
-        $delivery = Delivery::where('driver_id', $request->user()->id)->findOrFail($delivery);
+        $delivery = $this->find($request->user(), $delivery);
         $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
 
         return DeliveryResource::make(
             $this->negotiation->cancel($delivery, CancelledBy::Driver, $request->user(), $data['reason']),
         );
+    }
+
+    public function start(Request $request, string $delivery, DeliveryProgress $progress): DeliveryResource
+    {
+        return DeliveryResource::make($progress->start($request->user(), $this->find($request->user(), $delivery)));
+    }
+
+    public function pickUp(Request $request, string $delivery, DeliveryProgress $progress): DeliveryResource
+    {
+        $request->validate(['photo' => ['nullable', ...self::PHOTO_RULES]]);
+
+        return DeliveryResource::make(
+            $progress->pickUp($request->user(), $this->find($request->user(), $delivery), $request->file('photo')),
+        );
+    }
+
+    public function depart(Request $request, string $delivery, DeliveryProgress $progress): DeliveryResource
+    {
+        return DeliveryResource::make($progress->depart($request->user(), $this->find($request->user(), $delivery)));
+    }
+
+    public function deliver(Request $request, string $delivery, DeliveryProgress $progress, Settings $settings): DeliveryResource
+    {
+        $data = $request->validate([
+            'photo' => [$settings->get('proof_photo') ? 'required' : 'nullable', ...self::PHOTO_RULES],
+            'lat' => ['required', 'numeric', 'between:4,11'],
+            'lng' => ['required', 'numeric', 'between:-9,-2'],
+            'code' => ['nullable', 'string', 'digits:4'],
+        ]);
+
+        return DeliveryResource::make($progress->deliver(
+            $request->user(),
+            $this->find($request->user(), $delivery),
+            new Coordinates((float) $data['lat'], (float) $data['lng']),
+            $request->file('photo'),
+            $data['code'] ?? null,
+        ));
+    }
+
+    public function dispute(DisputeRequest $request, string $delivery, Disputes $disputes): DeliveryResource
+    {
+        return DeliveryResource::make($disputes->open(
+            $this->find($request->user(), $delivery),
+            DisputeParty::Driver,
+            $request->user(),
+            $request->category(),
+            $request->validated('description'),
+        ));
+    }
+
+    private function find(User $driver, string $id): Delivery
+    {
+        return Delivery::where('driver_id', $driver->id)->findOrFail($id);
     }
 }

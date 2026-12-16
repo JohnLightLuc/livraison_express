@@ -3,17 +3,21 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\CancelledBy;
-use App\Enums\DeliveryStatus;
+use App\Enums\DisputeParty;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeliveryRequest;
+use App\Http\Requests\DisputeRequest;
 use App\Http\Resources\DeliveryResource;
 use App\Models\Delivery;
 use App\Models\Quote;
 use App\Models\User;
 use App\Services\Negotiation\Negotiation;
+use App\Services\PrivateFiles;
+use App\Services\Tracking\Disputes;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ClientDeliveryController extends Controller
 {
@@ -22,7 +26,7 @@ class ClientDeliveryController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         return DeliveryResource::collection(
-            Delivery::with('pendingOffers.driver.driverProfile', 'driver')
+            Delivery::with('pendingOffers.driver.driverProfile', 'driver.driverProfile', 'disputes')
                 ->where('client_id', $request->user()->id)->latest('id')->paginate(20),
         );
     }
@@ -54,12 +58,31 @@ class ClientDeliveryController extends Controller
     {
         $delivery = $this->find($request->user(), $delivery);
         $data = $request->validate([
-            'reason' => [Rule::requiredIf($delivery->status === DeliveryStatus::Accepted), 'nullable', 'string', 'max:255'],
+            'reason' => [Rule::requiredIf($delivery->status->isOngoing()), 'nullable', 'string', 'max:255'],
         ]);
 
         return DeliveryResource::make(
             $this->negotiation->cancel($delivery, CancelledBy::Client, $request->user(), $data['reason'] ?? null),
         );
+    }
+
+    public function dispute(DisputeRequest $request, string $delivery, Disputes $disputes): DeliveryResource
+    {
+        return DeliveryResource::make($disputes->open(
+            $this->find($request->user(), $delivery),
+            DisputeParty::Client,
+            $request->user(),
+            $request->category(),
+            $request->validated('description'),
+        ));
+    }
+
+    public function photo(Request $request, string $delivery, string $photo, PrivateFiles $files): StreamedResponse
+    {
+        $path = $this->find($request->user(), $delivery)->{"{$photo}_photo_path"};
+        abort_if($path === null || ! $files->disk()->exists($path), 404);
+
+        return $files->disk()->response($path, headers: ['Cache-Control' => 'private, no-store']);
     }
 
     private function find(User $client, string $id): Delivery

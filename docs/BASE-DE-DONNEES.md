@@ -1,6 +1,6 @@
 # Express : base de données
 
-État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes, les devis, la **négociation** et le **crédit** (recharges). Le déroulement des courses après l'accord et les frais n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
+État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes, les devis, la négociation, le **suivi des courses**, les **litiges** et le **crédit** (recharges et frais). Le back-office, les courses groupées et les notes n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
 
 Les migrations de `backend/database/migrations` font foi. Toute migration doit mettre ce document à jour.
 
@@ -19,6 +19,8 @@ erDiagram
     deliveries ||--o{ delivery_broadcasts : "est diffusee"
     deliveries ||--o{ delivery_status_changes : "change de statut"
     users ||--o{ offers : "propose"
+    deliveries ||--o{ disputes : "donne lieu a"
+    deliveries ||--o{ credit_transactions : "coute des frais"
 
     users {
         bigint id PK
@@ -98,7 +100,8 @@ erDiagram
 | `offers` | Réponses des livreurs | Accord ou contre-offre |
 | `delivery_broadcasts` | Livreurs ayant reçu chaque demande | Vagues de diffusion |
 | `delivery_status_changes` | Historique des statuts | Chaque changement |
-| `credit_transactions` | Mouvements de crédit des livreurs | Recharges |
+| `credit_transactions` | Mouvements de crédit des livreurs | Recharges, frais de course |
+| `disputes` | Litiges | Client, livreur ou destinataire |
 | `otp_codes` | Codes de connexion envoyés par SMS | Demande de code |
 | `personal_access_tokens` | Jetons de connexion, un par appareil connecté | Code vérifié |
 | `settings` | Paramètres modifiés par rapport aux valeurs par défaut | Changement d'un paramètre |
@@ -111,7 +114,7 @@ Trois tables n'ont volontairement aucune clé étrangère. `otp_codes` existe av
 - **Dates** : `timestamp` sans fuseau, enregistré en UTC. Abidjan est à UTC+0 toute l'année, l'heure en base est donc l'heure locale.
 - **Téléphones** : format E.164, `+225` suivi de 10 chiffres (mobiles en 01, 05 et 07).
 - **Listes de valeurs** : stockées en texte et définies par les enums PHP de `backend/app/Enums`. Une contrainte `CHECK` (`<table>_<colonne>_check`) refuse toute autre valeur : ajouter une valeur à un enum demande aussi une migration, et un test le vérifie. Exception : `zone`, dont la liste est dans `config/express.php`.
-- **Relations polymorphes** : `*_type` contient un nom court (`user`, `driver_document`) déclaré dans `AppServiceProvider`, jamais un nom de classe PHP. Tout nouveau modèle lié de cette façon doit y être ajouté.
+- **Relations polymorphes** : `*_type` contient un nom court (`user`, `driver_document`, `dispute`) déclaré dans `AppServiceProvider`, jamais un nom de classe PHP. Tout nouveau modèle lié de cette façon doit y être ajouté.
 - **`created_at` et `updated_at`** : gérés par Laravel, présents sur toutes les tables métier. Les historiques (`audit_logs`, `credit_transactions`, `delivery_broadcasts`, `delivery_status_changes`) n'ont que `created_at`. Ils ne sont pas répétés ci-dessous.
 
 ## 3. Tables métier
@@ -206,7 +209,7 @@ Une demande, qui devient une course quand le client choisit un livreur. Le traje
 | `client_id` | bigint | non | Vers `users.id` |
 | `driver_id` | bigint | oui | Livreur choisi, vers `users.id` |
 | `quote_id` | character(26) | non | Vers `quotes.id` |
-| `status` | varchar(20) | non | `requested`, `negotiating`, `accepted`, `cancelled` |
+| `status` | varchar(20) | non | `requested`, `negotiating`, `accepted`, `to_pickup`, `picked_up`, `delivering`, `delivered`, `cancelled`, `disputed` |
 | `mode`, `mode_label` | varchar(30), varchar(50) | non | Clé et nom du mode au moment de la demande |
 | `mode_minutes` | integer | non | Délai annoncé |
 | `vehicle` | varchar(20) | non | `motorcycle`, `tricycle`, `car` |
@@ -226,8 +229,14 @@ Une demande, qui devient une course quand le client choisit un livreur. Le traje
 | `accepted_at`, `cancelled_at` | timestamp, timestamp | oui | Dates de l'accord et de l'annulation |
 | `cancelled_by` | varchar(20) | oui | `client`, `driver`, `expiration` |
 | `cancel_reason` | varchar(255) | oui | Obligatoire après l'accord |
+| `fee_amount` | integer | oui | Frais Express, figés à l'accord |
+| `tracking_token` | varchar(32) | oui | Lien de suivi du destinataire, unique |
+| `delivery_code` | varchar(4) | oui | Code de remise, seulement si `proof_code` est activé |
+| `pickup_photo_path`, `delivery_photo_path` | varchar(255), varchar(255) | oui | Photos sur le disque privé |
+| `delivered_at` | timestamp | oui | Date de la livraison |
+| `recipient_confirmed_at` | timestamp | oui | Le destinataire a répondu « Reçu » |
 
-- **Contraintes** : une course acceptée a un livreur et un prix final ; `cancelled_by` est renseigné si, et seulement si, la course est annulée.
+- **Contraintes** : à partir de `accepted`, une course a un livreur et un prix final ; `delivered_at` est renseigné si, et seulement si, la course est livrée ou en litige ; `cancelled_by` est renseigné si, et seulement si, la course est annulée.
 - **Unicité** : une seule demande non annulée par devis. **Index** : `status`, (`client_id`, `created_at`), (`driver_id`, `status`).
 - Un compte lié à une course ou à un mouvement de crédit ne peut pas être supprimé de la base : il faudra l'anonymiser.
 
@@ -277,13 +286,31 @@ Le crédit d'un livreur est la **somme** de ses mouvements. Un mouvement ne se m
 |---|---|---|---|
 | `id` | bigint | non | Clé primaire |
 | `driver_id` | bigint | non | Vers `users.id` |
-| `type` | varchar(20) | non | `recharge`, `bonus`. Les frais s'ajouteront avec la livraison |
+| `type` | varchar(20) | non | `recharge`, `bonus`, `fee` |
 | `amount` | integer | non | Francs CFA, négatif pour un débit |
+| `delivery_id` | character(26) | oui | Course concernée, obligatoire pour `fee` |
 | `created_at` | timestamp | non | Date du mouvement |
 
-- **Index** : (`driver_id`, `created_at`).
+- **Unicité** : un seul mouvement `fee` par course. **Index** : (`driver_id`, `created_at`).
+- Le solde peut passer légèrement sous zéro : 12 % d'une course chère dépassent le crédit minimum de 500 F.
 
-### 3.10 `settings`
+### 3.10 `disputes`
+
+| Colonne | Type | Null | Description |
+|---|---|---|---|
+| `id` | bigint | non | Clé primaire |
+| `delivery_id` | character(26) | non | Vers `deliveries.id` |
+| `opened_by` | varchar(20) | non | `client`, `driver`, `recipient` |
+| `user_id` | bigint | oui | Auteur, vide pour le destinataire qui n'a pas de compte |
+| `category` | varchar(20) | non | `not_received`, `damaged`, `extra_charge`, `unpaid`, `other` |
+| `description` | text | oui | Détails |
+| `resolution` | text | oui | Décision du support |
+| `resolved_at` | timestamp | oui | Vide tant que le litige est ouvert |
+
+- **Unicité** : un seul litige ouvert par course. **Index** : `delivery_id`.
+- À la résolution, la course revient à `delivered`.
+
+### 3.11 `settings`
 
 Ne contient que les valeurs **modifiées** : une table vide est normale. Les valeurs par défaut sont dans `backend/config/express.php` et leur liste dans [REGLES.md, section 11](REGLES.md#11-paramètres-réglables-dans-le-back-office).
 
@@ -294,7 +321,7 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 
 À modifier uniquement par `App\Services\Settings`, qui contrôle la valeur et remplit le journal. Une modification en SQL échappe à l'audit.
 
-### 3.11 `audit_logs`
+### 3.12 `audit_logs`
 
 | Colonne | Type | Null | Description |
 |---|---|---|---|
@@ -315,6 +342,7 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 | `account.activated` | Compte | |
 | `account.blocked` | Compte | `reason`, `note` |
 | `account.unblocked` | Compte | |
+| `dispute.resolved` | Litige | `resolution` |
 | `credit.recharged` | Compte | `amount`, `bonus` |
 | `setting.updated` | | `key`, `old`, `new` |
 
@@ -386,10 +414,8 @@ Noms et découpage **proposés**, à préciser au moment de construire chaque pa
 | Domaine | Tables envisagées | Règles |
 |---|---|---|
 | Back-office | `staff`, rôles et permissions | Section 12 |
-| Frais | Nouveau type dans `credit_transactions` | Section 3 |
-| Suivi de course | Nouveaux statuts et preuve de livraison dans `deliveries` | Sections 9 et 10 |
 | Itinéraires groupés | `route_stops` | Sections 7 et 8 |
-| Après la course | `ratings`, `disputes` | Sections 10 et 10 bis |
+| Après la course | `ratings` | Section 10 bis |
 
 Deux principes à tenir : les montants en **francs CFA entiers** (jamais de décimales), et un crédit calculé à partir d'un **historique de mouvements** jamais modifié, pour pouvoir justifier chaque solde.
 

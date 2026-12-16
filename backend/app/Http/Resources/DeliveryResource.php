@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\DeliveryStatus;
 use App\Models\Delivery;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -27,7 +26,9 @@ class DeliveryResource extends JsonResource
             'vehicle' => $this->vehicle,
             'pickup' => ['lat' => $this->pickup_lat, 'lng' => $this->pickup_lng, 'address' => $this->pickup_address],
             'dropoff' => ['lat' => $this->dropoff_lat, 'lng' => $this->dropoff_lng, 'address' => $this->dropoff_address],
-            'recipient' => ['name' => $this->recipient_name, 'phone' => $this->recipient_phone],
+            'recipient' => $isClient || $this->status->isOngoing()
+                ? ['name' => $this->recipient_name, 'phone' => $this->recipient_phone]
+                : null,
             'note' => $this->note,
             'distance_m' => $this->distance_m,
             'duration_s' => $this->duration_s,
@@ -40,18 +41,57 @@ class DeliveryResource extends JsonResource
             'deliver_before' => $this->accepted_at?->addMinutes($this->mode_minutes)->toIso8601String(),
             'cancelled_by' => $this->cancelled_by,
             'cancel_reason' => $this->cancel_reason,
+            'delivered_at' => $this->delivered_at?->toIso8601String(),
+            'recipient_confirmed_at' => $this->recipient_confirmed_at?->toIso8601String(),
+            'photos' => ['pickup' => $this->pickup_photo_path !== null, 'delivery' => $this->delivery_photo_path !== null],
+            'dispute' => $this->dispute(),
+            'delivery_code' => $this->when($isClient, $this->delivery_code),
+            'requires_code' => $this->delivery_code !== null,
+            'fee' => $this->when(! $isClient, $this->fee_amount),
             'offers' => $this->when($isClient, fn () => OfferResource::collection($this->pendingOffers)),
-            'driver' => $this->when($isClient, fn () => $this->contact($this->driver)),
+            'driver' => $this->when($isClient, fn () => $this->driver === null ? null : [
+                ...$this->contact($this->driver),
+                'position' => $this->driverPosition(),
+            ]),
             'client' => $this->when(! $isClient, fn () => $this->contact($this->client)),
         ];
     }
 
-    /** Les numéros ne sont partagés que pendant la course. */
-    private function contact(?User $user): ?array
+    /**
+     * Les numéros ne sont partagés que pendant la course.
+     *
+     * @return array{first_name: string|null, phone: string|null}
+     */
+    private function contact(User $user): array
     {
-        return $user === null ? null : [
+        return [
             'first_name' => $user->first_name,
-            'phone' => $this->status === DeliveryStatus::Accepted ? $user->phone : null,
+            'phone' => $this->status->isOngoing() ? $user->phone : null,
+        ];
+    }
+
+    /** @return array{lat: float, lng: float, at: string|null}|null */
+    private function driverPosition(): ?array
+    {
+        $profile = $this->driver->driverProfile;
+
+        return $this->status->isOngoing() && $profile->lat !== null
+            ? ['lat' => $profile->lat, 'lng' => $profile->lng, 'at' => $profile->located_at?->toIso8601String()]
+            : null;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function dispute(): ?array
+    {
+        $dispute = $this->disputes->last();
+
+        return $dispute === null ? null : [
+            'id' => $dispute->id,
+            'opened_by' => $dispute->opened_by,
+            'category' => $dispute->category,
+            'label' => $dispute->category->label(),
+            'description' => $dispute->description,
+            'resolution' => $dispute->resolution,
         ];
     }
 }

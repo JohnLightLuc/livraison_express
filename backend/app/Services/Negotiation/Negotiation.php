@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\Routing\EstimatedRouteProvider;
 use App\Services\Settings;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Négociation du prix (docs/REGLES.md, section 5).
@@ -140,7 +141,7 @@ class Negotiation
             $driver = User::whereKey($offer->driver_id)->lockForUpdate()->sole();
             $offer->refresh();
             $isFree = $driver->status === AccountStatus::Active
-                && $driver->drivenDeliveries()->where('status', DeliveryStatus::Accepted)->doesntExist();
+                && $driver->ongoingDelivery() === null;
 
             if ($offer->status !== OfferStatus::Pending || ! $isFree) {
                 throw new DomainException('offer_unavailable', "Cette offre n'est plus disponible.");
@@ -152,6 +153,10 @@ class Negotiation
                 'driver_id' => $driver->id,
                 'final_price' => $offer->price,
                 'accepted_at' => now(),
+                // Figés maintenant : un changement de réglage ne touche pas les courses en cours.
+                'fee_amount' => (int) round($offer->price * $this->settings->get('fee_pct') / 100),
+                'delivery_code' => $this->settings->get('proof_code') ? sprintf('%04d', random_int(0, 9999)) : null,
+                'tracking_token' => Str::random(32),
             ]);
             $this->withdrawOtherOffers($driver);
             $this->notify($delivery);
@@ -168,8 +173,11 @@ class Negotiation
             if ($delivery->status === DeliveryStatus::Cancelled) {
                 throw new DomainException('already_cancelled', 'Cette course est déjà annulée.');
             }
+            if (! $delivery->status->isOpen() && ! $delivery->status->isOngoing()) {
+                throw new DomainException('already_delivered', 'Cette course est déjà livrée. Signalez un problème si besoin.');
+            }
             // Le livreur a pu être choisi pendant que le client annulait sans motif.
-            if ($delivery->status === DeliveryStatus::Accepted && $reason === null) {
+            if ($delivery->status->isOngoing() && $reason === null) {
                 throw new DomainException('reason_required', 'Un motif est obligatoire pour annuler une course acceptée.', 422);
             }
 

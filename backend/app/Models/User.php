@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AccountStatus;
 use App\Enums\AccountType;
 use App\Enums\BlockReason;
+use App\Enums\DeliveryStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -51,6 +52,12 @@ class User extends Authenticatable
     public function drivenDeliveries(): HasMany
     {
         return $this->hasMany(Delivery::class, 'driver_id');
+    }
+
+    /** Course que le livreur est en train de faire. */
+    public function ongoingDelivery(): ?Delivery
+    {
+        return $this->drivenDeliveries()->whereIn('status', DeliveryStatus::ONGOING)->first();
     }
 
     public function isBlocked(): bool
