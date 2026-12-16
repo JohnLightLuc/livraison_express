@@ -284,4 +284,24 @@ void main() {
       verifyNever(() => search(const SearchPlacesParams(query: 'plat')));
     },
   );
+
+  blocTest<OrderBloc, OrderState>(
+    "changer la destination après une estimation l'invalide (pas d'ancien prix)",
+    build: build,
+    act: (b) async {
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(b.state.status, OrderStatus.quoted);
+      b
+        ..add(const OrderFieldFocused(OrderField.dropoff))
+        ..add(const OrderPlaceSelected(sb));
+    },
+    wait: const Duration(milliseconds: 60),
+    verify: (bloc) {
+      expect(bloc.state.status, OrderStatus.editing);
+      expect(bloc.state.quote, isNull);
+      expect(bloc.state.range, isNull);
+    },
+  );
 }

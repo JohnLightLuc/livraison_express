@@ -101,6 +101,8 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         clearPickup: isPickup && selected?.name != event.text,
         clearDropoff: !isPickup && selected?.name != event.text,
         errors: const {},
+        status: selected?.name != event.text ? OrderStatus.editing : null,
+        clearQuote: selected?.name != event.text,
       ),
     );
     final text = event.text.trim();
@@ -145,6 +147,8 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         pickupIsCurrent: true,
         activeField: OrderField.dropoff,
         errors: const {},
+        status: OrderStatus.editing,
+        clearQuote: true,
       ),
     );
   }
@@ -163,6 +167,9 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
             dropoff: isPickup ? null : value,
             activeField: isPickup ? OrderField.dropoff : OrderField.pickup,
             errors: const {},
+            // Un autre lieu rend l'ancienne estimation caduque.
+            status: OrderStatus.editing,
+            clearQuote: true,
           ),
         );
       case ErrorResult(:final failure):
