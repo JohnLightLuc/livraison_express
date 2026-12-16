@@ -49,7 +49,7 @@ class NegotiationTest extends TestCase
             ->assertJsonPath('data.status', 'negotiating')
             ->assertJsonPath('data.offers.0.price', 2000)
             ->assertJsonPath('data.offers.0.driver.first_name', $this->driver->first_name)
-            ->assertJsonPath('data.offers.0.driver.vehicle', 'motorcycle')
+            ->assertJsonPath('data.offers.0.driver.vehicle', 'moto')
             ->assertJsonStructure(['data' => ['offers' => [['id', 'pickup_distance_m', 'pickup_eta_s']]]])
             ->assertJsonMissingPath('data.offers.0.driver.phone');
     }

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'user_id', 'pickup_lat', 'pickup_lng', 'pickup_zone', 'dropoff_lat', 'dropoff_lng', 'vehicle',
-    'distance_m', 'duration_s', 'route_source', 'price_step', 'modes', 'breakdown', 'expires_at',
+    'distance_m', 'duration_s', 'route_source', 'polyline', 'price_step', 'modes', 'breakdown', 'expires_at',
 ])]
 class Quote extends Model
 {

@@ -21,7 +21,7 @@ class GoogleRouteProvider implements RouteProvider
         try {
             $route = Http::withHeaders([
                 'X-Goog-Api-Key' => $this->key,
-                'X-Goog-FieldMask' => 'routes.distanceMeters,routes.duration,routes.staticDuration',
+                'X-Goog-FieldMask' => 'routes.distanceMeters,routes.duration,routes.staticDuration,routes.polyline.encodedPolyline',
             ])->connectTimeout(2)->timeout(4)->post(self::URL, [
                 'origin' => $this->waypoint($from),
                 'destination' => $this->waypoint($to),
@@ -39,6 +39,7 @@ class GoogleRouteProvider implements RouteProvider
                 (int) $route['duration'],
                 (int) ($route['staticDuration'] ?? $route['duration']),
                 'google',
+                $route['polyline']['encodedPolyline'] ?? null,
             );
         } catch (Throwable $e) {
             Log::warning('Google Routes indisponible, distance estimée', ['error' => $e->getMessage()]);

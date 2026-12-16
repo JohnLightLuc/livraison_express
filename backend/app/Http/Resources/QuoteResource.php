@@ -20,6 +20,7 @@ class QuoteResource extends JsonResource
             'expires_at' => $this->expires_at->toIso8601String(),
             'distance_m' => $this->distance_m,
             'duration_s' => $this->duration_s,
+            'polyline' => $this->polyline,
             'vehicle' => $this->vehicle,
             'price_step' => $this->price_step,
             'modes' => $this->modes,

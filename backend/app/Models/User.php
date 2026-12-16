@@ -8,6 +8,8 @@ use App\Enums\BlockReason;
 use App\Enums\DeliveryStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -58,6 +60,33 @@ class User extends Authenticatable
     public function ongoingDelivery(): ?Delivery
     {
         return $this->drivenDeliveries()->whereIn('status', DeliveryStatus::ONGOING)->first();
+    }
+
+    /** Prénom et initiale du nom, montrés au client. */
+    public function shortName(): string
+    {
+        return trim($this->first_name.' '.($this->last_name ? mb_strtoupper(mb_substr($this->last_name, 0, 1)).'.' : ''));
+    }
+
+    /**
+     * Ajoute la note moyenne et le nombre de courses livrées d'un livreur.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function withReputation(Builder $query): void
+    {
+        $query->withAvg('drivenDeliveries as average_rating', 'rating')
+            ->withCount(['drivenDeliveries as deliveries_count' => fn (Builder $delivery) => $delivery->whereNotNull('delivered_at')]);
+    }
+
+    /** @return array{rating: float|null, deliveries_count: int} */
+    public function reputation(): array
+    {
+        return [
+            'rating' => $this->average_rating === null ? null : round((float) $this->average_rating, 1),
+            'deliveries_count' => $this->deliveries_count,
+        ];
     }
 
     public function isBlocked(): bool

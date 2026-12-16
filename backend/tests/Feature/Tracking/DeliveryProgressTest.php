@@ -13,6 +13,7 @@ use App\Services\Negotiation\Matching;
 use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -117,13 +118,13 @@ class DeliveryProgressTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles("deliveries/{$delivery->id}"));
     }
 
-    public function test_the_photo_is_required_unless_disabled(): void
+    public function test_the_photo_can_be_made_mandatory(): void
     {
+        app(Settings::class)->set('proof_photo', true);
         $delivery = $this->deliveryAt(DeliveryStatus::Delivering);
         $this->act($delivery, 'deliver', $this->proof(['photo' => null]))->assertJsonValidationErrors('photo');
 
-        app(Settings::class)->set('proof_photo', false);
-        $this->act($delivery, 'deliver', $this->proof(['photo' => null]))->assertOk();
+        $this->act($delivery, 'deliver', $this->proof())->assertOk();
     }
 
     public function test_only_the_client_can_see_the_photos(): void
@@ -238,7 +239,8 @@ class DeliveryProgressTest extends TestCase
         $this->putJson('/api/v1/driver/location', ['lat' => 5.34, 'lng' => -4.0])->assertNoContent();
 
         Event::assertDispatched(DriverMoved::class, fn ($event) => $event->broadcastOn()->name === "private-user.{$delivery->client_id}"
-            && $event->broadcastWith() === ['id' => $delivery->id, 'lat' => 5.34, 'lng' => -4.0]);
+            && Arr::except($event->broadcastWith(), 'eta_s') === ['id' => $delivery->id, 'lat' => 5.34, 'lng' => -4.0]
+            && $event->broadcastWith()['eta_s'] > 0);
         Sanctum::actingAs($delivery->client);
         $this->getJson("/api/v1/client/deliveries/{$delivery->id}")
             ->assertJsonPath('data.driver.position.lat', 5.34)->assertJsonPath('data.driver.phone', $delivery->driver->phone);

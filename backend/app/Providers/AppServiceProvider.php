@@ -59,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('places', fn (Request $request) => Limit::perMinute(90)->by($request->user()->id));
         RateLimiter::for('quotes', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
     }
 }

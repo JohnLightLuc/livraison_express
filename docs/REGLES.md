@@ -262,7 +262,7 @@ Un livreur reçoit une demande seulement si **tout** est vrai :
 - il est dans le rayon de diffusion ;
 - il n'a pas atteint le nombre maximum de courses simultanées (**une seule** tant que les courses groupées de la section 7 ne sont pas construites) ;
 - son véhicule est celui demandé par le client ;
-- il a déclaré un sac isotherme, si le client a coché « Cette livraison nécessite un sac isotherme ».
+- il a déclaré un sac isotherme, si le client a coché « Cette livraison nécessite un sac isotherme ». Il le déclare quand il passe en ligne **[à valider]**.
 
 Les demandes sont affichées au livreur triées par distance puis par prix. Il voit : trajet, distance jusqu'au retrait, prix proposé, écart avec le prix recommandé.
 
@@ -400,7 +400,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 
 ## 10 bis. Notation, sécurité, sanctions
 
-- Notation mutuelle de 1 à 5 après chaque course. Le client peut ajouter un pourboire en espèces (non géré par l'application).
+- Notation mutuelle de 1 à 5 après chaque course, une seule fois et sans modification possible **[à valider]**. Le livreur est déjà noté par le client ; l'inverse n'est pas encore construit. Le client peut ajouter un pourboire en espèces (non géré par l'application).
 - Les livreurs sont vérifiés avant activation : pièce d'identité, permis, carte grise, assurance. Un administrateur valide chaque document.
 - Une assurance expirée suspend automatiquement le livreur jusqu'à mise à jour.
 - Détection de fraude : annulations répétées, comptes multiples, position GPS falsifiée, supplément demandé hors application.

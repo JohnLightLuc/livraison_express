@@ -12,7 +12,7 @@ class DriverMoved implements ShouldBroadcast
 {
     use Dispatchable;
 
-    public function __construct(private string $deliveryId, private int $clientId, private Coordinates $position) {}
+    public function __construct(private string $deliveryId, private int $clientId, private Coordinates $position, private int $etaSeconds) {}
 
     public function broadcastOn(): PrivateChannel
     {
@@ -24,9 +24,9 @@ class DriverMoved implements ShouldBroadcast
         return 'driver.moved';
     }
 
-    /** @return array<string, string|float> */
+    /** @return array<string, string|float|int> */
     public function broadcastWith(): array
     {
-        return ['id' => $this->deliveryId, 'lat' => $this->position->lat, 'lng' => $this->position->lng];
+        return ['id' => $this->deliveryId, 'lat' => $this->position->lat, 'lng' => $this->position->lng, 'eta_s' => $this->etaSeconds];
     }
 }

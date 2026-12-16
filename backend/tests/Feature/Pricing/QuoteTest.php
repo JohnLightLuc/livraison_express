@@ -29,11 +29,11 @@ class QuoteTest extends TestCase
         Sanctum::actingAs($client = User::factory()->create());
 
         $response = $this->quote()->assertCreated()
-            ->assertJsonPath('data.modes.*.key', ['urgent', 'standard', 'economique'])
+            ->assertJsonPath('data.modes.*.key', ['urgent', 'standard', 'economy'])
             ->assertJsonPath('data.modes.0.label', 'Urgent')
             ->assertJsonPath('data.modes.0.minutes', 30)
             ->assertJsonPath('data.price_step', 50)
-            ->assertJsonPath('data.vehicle', 'motorcycle')
+            ->assertJsonPath('data.vehicle', 'moto')
             ->assertJsonPath('data.expires_at', '2026-12-16T12:10:00+00:00')
             ->assertJsonStructure(['data' => ['id', 'distance_m', 'duration_s', 'modes' => [['price', 'min', 'max']]]]);
 

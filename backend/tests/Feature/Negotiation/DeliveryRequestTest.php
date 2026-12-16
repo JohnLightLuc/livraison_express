@@ -71,7 +71,7 @@ class DeliveryRequestTest extends TestCase
     {
         $client = User::factory()->create();
 
-        $this->requestDelivery($client, $this->quoteFor($client), ['mode' => 'economique'])
+        $this->requestDelivery($client, $this->quoteFor($client), ['mode' => 'economy'])
             ->assertUnprocessable()->assertJsonPath('code', 'mode_unavailable');
     }
 

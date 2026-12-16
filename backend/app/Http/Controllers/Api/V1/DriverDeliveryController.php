@@ -42,7 +42,12 @@ class DriverDeliveryController extends Controller
             'online' => ['required', 'boolean'],
             'lat' => ['required_if_accepted:online', 'numeric', 'between:4,11'],
             'lng' => ['required_if_accepted:online', 'numeric', 'between:-9,-2'],
+            'insulated_bag' => ['sometimes', 'boolean'],
         ]);
+
+        if (isset($data['insulated_bag'])) {
+            $request->user()->driverProfile->update(['has_insulated_bag' => $request->boolean('insulated_bag')]);
+        }
 
         $request->boolean('online')
             ? $this->availability->goOnline($request->user(), new Coordinates((float) $data['lat'], (float) $data['lng']))
@@ -108,7 +113,7 @@ class DriverDeliveryController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         return DeliveryResource::collection(
-            Delivery::with('client', 'disputes')->where('driver_id', $request->user()->id)->latest('id')->paginate(20),
+            Delivery::with('client', 'disputes', 'quote')->where('driver_id', $request->user()->id)->latest('id')->paginate(20),
         );
     }
 

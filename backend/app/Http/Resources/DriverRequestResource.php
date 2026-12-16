@@ -23,6 +23,7 @@ class DriverRequestResource extends JsonResource
             'distance_m' => $this->distance_m,
             'duration_s' => $this->duration_s,
             'mode' => ['key' => $this->mode, 'label' => $this->mode_label, 'minutes' => $this->mode_minutes],
+            'needs_insulated_bag' => $this->needs_insulated_bag,
             'price' => $this->proposed_price,
             'recommended_price' => $this->recommended_price,
             'min_price' => $this->min_price,

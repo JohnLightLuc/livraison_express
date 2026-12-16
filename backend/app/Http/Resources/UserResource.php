@@ -30,6 +30,7 @@ class UserResource extends JsonResource
                 'code' => $this->driverProfile?->code,
                 'zone' => $this->driverProfile?->zone,
                 'vehicle' => $this->driverProfile?->vehicle,
+                'has_insulated_bag' => (bool) $this->driverProfile?->has_insulated_bag,
                 'submitted_at' => $this->driverProfile?->submitted_at?->toIso8601String(),
                 'is_online' => (bool) $this->driverProfile?->is_online,
                 'credit' => app(DriverCredit::class)->balance($this->resource),

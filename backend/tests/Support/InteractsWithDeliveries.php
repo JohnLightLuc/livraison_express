@@ -36,7 +36,7 @@ trait InteractsWithDeliveries
             'user_id' => $client->id,
             'pickup_lat' => 5.3230, 'pickup_lng' => -4.0180, 'pickup_zone' => 'plateau',
             'dropoff_lat' => 5.3500, 'dropoff_lng' => -3.9800,
-            'vehicle' => 'motorcycle', 'distance_m' => 8400, 'duration_s' => 1320, 'route_source' => 'estimate',
+            'vehicle' => 'moto', 'distance_m' => 8400, 'duration_s' => 1320, 'route_source' => 'estimate',
             'price_step' => 50,
             'modes' => [
                 ['key' => 'urgent', 'label' => 'Urgent', 'minutes' => 30, 'price' => 2850, 'min' => 2000, 'max' => 4250],

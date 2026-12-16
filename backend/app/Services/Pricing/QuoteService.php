@@ -38,6 +38,7 @@ class QuoteService
             'distance_m' => $route->distanceMeters,
             'duration_s' => $route->durationSeconds,
             'route_source' => $route->source,
+            'polyline' => $route->polyline,
             'price_step' => $this->settings->get('rounding_step'),
             'modes' => $result['modes'],
             'breakdown' => $result['breakdown'],

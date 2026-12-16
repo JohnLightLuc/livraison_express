@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Delivery;
 use App\Models\User;
+use App\Services\Routing\EstimatedRouteProvider;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,9 +30,11 @@ class DeliveryResource extends JsonResource
             'recipient' => $isClient || $this->status->isOngoing()
                 ? ['name' => $this->recipient_name, 'phone' => $this->recipient_phone]
                 : null,
+            'needs_insulated_bag' => $this->needs_insulated_bag,
             'note' => $this->note,
             'distance_m' => $this->distance_m,
             'duration_s' => $this->duration_s,
+            'polyline' => $this->quote->polyline,
             'recommended_price' => $this->recommended_price,
             'proposed_price' => $this->proposed_price,
             'final_price' => $this->final_price,
@@ -50,9 +53,14 @@ class DeliveryResource extends JsonResource
             'fee' => $this->when(! $isClient, $this->fee_amount),
             'offers' => $this->when($isClient, fn () => OfferResource::collection($this->pendingOffers)),
             'driver' => $this->when($isClient, fn () => $this->driver === null ? null : [
+                'name' => $this->driver->shortName(),
                 ...$this->contact($this->driver),
+                'vehicle' => $this->driver->driverProfile->vehicle,
+                ...$this->driver->reputation(),
                 'position' => $this->driverPosition(),
+                'eta_s' => $this->eta(),
             ]),
+            'my_rating' => $this->when($isClient, $this->rating),
             'client' => $this->when(! $isClient, fn () => $this->contact($this->client)),
         ];
     }
@@ -78,6 +86,13 @@ class DeliveryResource extends JsonResource
         return $this->status->isOngoing() && $profile->lat !== null
             ? ['lat' => $profile->lat, 'lng' => $profile->lng, 'at' => $profile->located_at?->toIso8601String()]
             : null;
+    }
+
+    /** Secondes estimées jusqu'au prochain arrêt : le retrait, puis la destination. */
+    private function eta(): ?int
+    {
+        return $this->driverPosition() === null ? null : app(EstimatedRouteProvider::class)
+            ->route($this->driver->driverProfile->position(), $this->resource->nextStop())->durationSeconds;
     }
 
     /** @return array<string, mixed>|null */

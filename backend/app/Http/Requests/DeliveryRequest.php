@@ -22,8 +22,9 @@ class DeliveryRequest extends FormRequest
             'price' => ['required', 'integer'],
             'pickup_address' => ['required', 'string', 'max:255'],
             'dropoff_address' => ['required', 'string', 'max:255'],
-            'recipient_name' => ['required', 'string', 'max:100'],
+            'recipient_name' => ['nullable', 'string', 'max:100'],
             'recipient_phone' => ['required', 'string', 'starts_with:+225'],
+            'needs_insulated_bag' => ['sometimes', 'boolean'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -36,6 +37,6 @@ class DeliveryRequest extends FormRequest
     /** @return array<string, mixed> */
     public function details(): array
     {
-        return $this->safe(['pickup_address', 'dropoff_address', 'recipient_name', 'recipient_phone', 'note']);
+        return $this->safe(['pickup_address', 'dropoff_address', 'recipient_name', 'recipient_phone', 'needs_insulated_bag', 'note']);
     }
 }

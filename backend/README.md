@@ -34,14 +34,19 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 | DELETE | `/auth/token` | | Déconnecte l'appareil |
 | GET | `/me` | | Compte, statut, motif de blocage, documents |
 | PUT | `/client/profile` | `last_name`, `first_name` | Active le client |
-| POST | `/client/quotes` | `pickup.lat`, `pickup.lng`, `dropoff.lat`, `dropoff.lng`, `vehicle` (facultatif, moto par défaut) | Prix et fourchette de chaque mode, valables 10 minutes |
-| POST | `/client/deliveries` | `quote_id`, `mode`, `price`, `pickup_address`, `dropoff_address`, `recipient_name`, `recipient_phone`, `note` (facultatif) | Propose un prix aux livreurs |
-| GET | `/client/deliveries`, `/client/deliveries/{id}` | | Courses du client, avec les offres reçues |
+| GET | `/client/config` (public) | | Contacts du support, modes, pas de prix |
+| GET | `/client/places` | `q`, `lat`, `lng`, `session` (tous facultatifs) | Recherche de lieux ; lieux populaires si `q` a moins de 3 lettres |
+| GET | `/client/places/{id}` | `session` (facultatif) | Position du lieu choisi |
+| GET | `/client/places/reverse` | `lat`, `lng` | Nom de la position actuelle |
+| POST | `/client/quotes` | `pickup.lat`, `pickup.lng`, `dropoff.lat`, `dropoff.lng`, `vehicle` (facultatif, moto par défaut) | Prix et fourchette de chaque mode, valables 10 minutes, et tracé (`polyline`, format Google) |
+| POST | `/client/deliveries` | `quote_id`, `mode`, `price`, `pickup_address`, `dropoff_address`, `recipient_phone`, `needs_insulated_bag`, `recipient_name` et `note` (ces trois derniers facultatifs) | Propose un prix aux livreurs |
+| GET | `/client/deliveries`, `/client/deliveries/{id}` | | Courses du client, avec les offres reçues. Liste par pages de 20, filtre `state` (`ongoing`, `finished`) |
 | POST | `/client/deliveries/{id}/offers/{offer}/accept` | | Choisit un livreur |
 | POST | `/client/deliveries/{id}/cancel` | `reason` (obligatoire après le choix) | Annule, jusqu'à la livraison |
 | GET | `/client/deliveries/{id}/photos/{pickup ou delivery}` | | Photo du retrait ou de la remise |
 | POST | `/client/deliveries/{id}/dispute` | `category`, `description` | Ouvre un litige après la livraison |
-| PUT | `/driver/availability` | `online`, `lat`, `lng` | Passe en ligne ou hors ligne |
+| POST | `/client/deliveries/{id}/rating` | `score` (1 à 5), `comment` (facultatif) | Note le livreur, une seule fois, après la livraison |
+| PUT | `/driver/availability` | `online`, `lat`, `lng`, `insulated_bag` (facultatif, mémorisé) | Passe en ligne ou hors ligne |
 | PUT | `/driver/location` | `lat`, `lng` | À envoyer au moins une fois par minute en ligne |
 | GET | `/driver/requests` | | Demandes ouvertes reçues |
 | POST | `/driver/requests/{id}/offers` | `price` | Accepte (même prix) ou contre-propose |
@@ -49,7 +54,7 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 | POST | `/driver/deliveries/{id}/start` | | En route vers le retrait |
 | POST | `/driver/deliveries/{id}/pickup` (multipart) | `photo` (facultatif) | Colis récupéré |
 | POST | `/driver/deliveries/{id}/depart` | | En livraison, SMS au destinataire |
-| POST | `/driver/deliveries/{id}/deliver` (multipart) | `photo`, `lat`, `lng`, `code` (si `requires_code`) | Livre, à moins de 150 m, et prélève les frais |
+| POST | `/driver/deliveries/{id}/deliver` (multipart) | `lat`, `lng`, `code` (si `requires_code`), `photo` (facultatif, sauf si `proof_photo` est activé) | Livre, à moins de 150 m, et prélève les frais |
 | POST | `/driver/deliveries/{id}/cancel` | `reason` | Annule, jusqu'à la livraison |
 | POST | `/driver/deliveries/{id}/dispute` | `category`, `description` | Ouvre un litige après la livraison |
 | GET | `/driver/options` (public) | | Zones, véhicules, documents demandés |
@@ -64,10 +69,32 @@ Se connecter à Reverb (protocole Pusher) avec `REVERB_APP_KEY`, puis s'abonner 
 | Événement | Destinataire | Contenu | À faire |
 |---|---|---|---|
 | `delivery.requested` | Livreur | `id` | Recharger `GET /driver/requests` |
-| `driver.moved` | Client, pendant la course | `id`, `lat`, `lng` | Déplacer le livreur sur la carte |
+| `driver.moved` | Client, pendant la course | `id`, `lat`, `lng`, `eta_s` (secondes jusqu'au prochain arrêt) | Déplacer le livreur sur la carte |
 | `delivery.updated` | Client et livreurs concernés | `id`, `status` | Recharger la course |
 
 Après une coupure, recharger les mêmes routes : les événements manqués ne sont pas renvoyés.
+
+### Brancher l'application client
+
+Correspondance avec les sources de données de `express-mobile/apps/express_client` :
+
+| Méthode de l'application | API |
+|---|---|
+| `requestOtp`, `verifyOtp` | `/auth/otp`, `/auth/otp/verify` avec `account_type: client`. Garder le `token` reçu |
+| `completeProfile` | `PUT /client/profile` |
+| `searchPlaces`, `resolvePlace` | `/client/places`, `/client/places/{id}` |
+| `quote` | `POST /client/quotes`. Garder `id` : la demande en a besoin |
+| `placeOrder` | `POST /client/deliveries` avec ce `quote_id`, et les adresses en texte au lieu des identifiants de lieux |
+| `watchOffers`, `watchTracking` | `GET /client/deliveries/{id}` (`offers`, `status`, `driver`), à recharger à chaque `delivery.updated` ; `driver.moved` pour la position |
+| `acceptOffer`, `cancel` | `/client/deliveries/{id}/offers/{offer}/accept`, `/client/deliveries/{id}/cancel` |
+
+À changer dans l'application :
+
+- **Prix** : afficher `price`, `min` et `max` de chaque mode du devis. Les calculer dans l'application donnerait d'autres montants, parfois sous le minimum de 700 F, et la demande serait refusée (`invalid_price`).
+- **Annulation** : demander un motif après le choix d'un livreur (`reason`).
+- **Statut `accepted`** : le livreur est choisi mais pas encore parti. L'application ne connaît pas cette étape ; l'afficher comme `to_pickup`.
+- **Note** : `rating` vaut `null` tant que le livreur n'a pas été noté.
+- **Clé Google** : la recherche passe par l'API, la clé de recherche n'a plus à être dans l'application.
 
 ### Écran à afficher selon `status`
 
@@ -80,12 +107,12 @@ Après une coupure, recharger les mêmes routes : les événements manqués ne s
 
 ### Erreurs
 
-Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
 
 ## Distances, durées et communes
 
 - `MAPS_DRIVER=estimate` (défaut) : vol d'oiseau × 1,3 à 23 km/h, sans compte ni coût.
-- `MAPS_DRIVER=google` avec `GOOGLE_MAPS_KEY` : Google Routes API, avec trafic. En cas de panne, l'estimation prend le relais.
+- `MAPS_DRIVER=google` avec `GOOGLE_MAPS_KEY` : Routes API (avec trafic), Places API (New) et Geocoding API, à activer toutes les trois. En cas de panne, l'estimation et les lieux populaires prennent le relais.
 - Les contours des communes (`resources/geo/communes.json`) viennent d'OpenStreetMap, sous licence ODbL : l'application doit afficher la mention « © les contributeurs OpenStreetMap ».
 
 ## Administration, en attendant le back-office

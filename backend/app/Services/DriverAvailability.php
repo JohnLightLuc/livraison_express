@@ -5,11 +5,12 @@ namespace App\Services;
 use App\Events\DriverMoved;
 use App\Exceptions\DomainException;
 use App\Models\User;
+use App\Services\Routing\EstimatedRouteProvider;
 use App\Support\Coordinates;
 
 class DriverAvailability
 {
-    public function __construct(private DriverCredit $credit, private Settings $settings) {}
+    public function __construct(private DriverCredit $credit, private Settings $settings, private EstimatedRouteProvider $estimate) {}
 
     public function goOnline(User $driver, Coordinates $position): void
     {
@@ -38,7 +39,7 @@ class DriverAvailability
 
         $delivery = $driver->ongoingDelivery();
         if ($delivery !== null) {
-            DriverMoved::dispatch($delivery->id, $delivery->client_id, $position);
+            DriverMoved::dispatch($delivery->id, $delivery->client_id, $position, $this->estimate->route($position, $delivery->nextStop())->durationSeconds);
         }
     }
 }

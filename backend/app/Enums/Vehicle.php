@@ -4,7 +4,7 @@ namespace App\Enums;
 
 enum Vehicle: string
 {
-    case Motorcycle = 'motorcycle';
+    case Motorcycle = 'moto';
     case Tricycle = 'tricycle';
     case Car = 'car';
 

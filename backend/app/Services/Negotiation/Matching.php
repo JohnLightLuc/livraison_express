@@ -81,6 +81,7 @@ class Matching
             ->with('driverProfile')
             ->whereHas('driverProfile', fn (Builder $profile) => $profile
                 ->where('vehicle', $delivery->vehicle)
+                ->when($delivery->needs_insulated_bag, fn (Builder $profile) => $profile->where('has_insulated_bag', true))
                 ->whereBetween('lat', [$pickup->lat - $margin, $pickup->lat + $margin])
                 ->whereBetween('lng', [$pickup->lng - $margin * 1.1, $pickup->lng + $margin * 1.1]))
             ->whereNotIn('id', $delivery->broadcasts()->select('driver_id'))

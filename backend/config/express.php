@@ -18,6 +18,7 @@ return [
 
     'support' => [
         'phone' => env('SUPPORT_PHONE'),
+        'whatsapp' => env('SUPPORT_WHATSAPP'), // Indicatif compris, sans « + » ni espaces
         'email' => env('SUPPORT_EMAIL'),
         'hours' => env('SUPPORT_HOURS'),
         'agency' => env('SUPPORT_AGENCY'),
@@ -31,7 +32,7 @@ return [
     'modes' => [
         'urgent' => 'Urgent',
         'standard' => 'Standard',
-        'economique' => 'Économique',
+        'economy' => 'Économique',
     ],
 
     // Zones de travail proposées aux livreurs [à valider]
@@ -49,6 +50,19 @@ return [
         'songon' => 'Songon',
         'treichville' => 'Treichville',
         'yopougon' => 'Yopougon',
+    ],
+
+    // Lieux proposés sans recherche, ou quand Google n'est pas disponible (les mêmes que dans l'application client)
+    'places' => [
+        'angre' => ['name' => 'Angré 8e tranche', 'area' => 'Cocody', 'lat' => 5.4067, 'lng' => -3.9936],
+        'riviera' => ['name' => 'Riviera Palmeraie', 'area' => 'Cocody', 'lat' => 5.3834, 'lng' => -3.9786],
+        'deux-plateaux' => ['name' => 'Deux-Plateaux Vallon', 'area' => 'Cocody', 'lat' => 5.3697, 'lng' => -4.0034],
+        'plateau' => ['name' => 'Plateau Cathédrale', 'area' => 'Plateau', 'lat' => 5.3239, 'lng' => -4.0194],
+        'treichville' => ['name' => 'Treichville Arras', 'area' => 'Treichville', 'lat' => 5.2979, 'lng' => -4.0095],
+        'marcory' => ['name' => 'Marcory Zone 4', 'area' => 'Marcory', 'lat' => 5.2933, 'lng' => -3.9833],
+        'yopougon' => ['name' => 'Yopougon Siporex', 'area' => 'Yopougon', 'lat' => 5.3417, 'lng' => -4.0889],
+        'abobo' => ['name' => 'Abobo Gare', 'area' => 'Abobo', 'lat' => 5.4167, 'lng' => -4.0167],
+        'bingerville' => ['name' => 'Bingerville Centre', 'area' => 'Bingerville', 'lat' => 5.3556, 'lng' => -3.8886],
     ],
 
     // Valeurs par défaut des paramètres réglables (docs/REGLES.md, section 11).
@@ -98,10 +112,10 @@ return [
         'mode.standard.price_pct' => 100,
         'mode.standard.batch' => true,
         'mode.standard.active' => true,
-        'mode.economique.minutes' => 120,
-        'mode.economique.price_pct' => 80,
-        'mode.economique.batch' => true,
-        'mode.economique.active' => true,
+        'mode.economy.minutes' => 120,
+        'mode.economy.price_pct' => 80,
+        'mode.economy.batch' => true,
+        'mode.economy.active' => true,
         'zone.abobo.price_pct' => 100,
         'zone.adjame.price_pct' => 100,
         'zone.anyama.price_pct' => 100,
@@ -115,14 +129,14 @@ return [
         'zone.songon.price_pct' => 100,
         'zone.treichville.price_pct' => 100,
         'zone.yopougon.price_pct' => 100,
-        'vehicle.motorcycle.price_pct' => 100,
+        'vehicle.moto.price_pct' => 100,
         'vehicle.tricycle.price_pct' => 100,
         'vehicle.car.price_pct' => 100,
         'max_batch' => 2,
         'max_detour_min' => 10,
         'max_detour_pct' => 30,
         'max_client_delay_min' => 10,
-        'proof_photo' => true,
+        'proof_photo' => false,
         'proof_code' => false,
         'geofence_m' => 150,
         'dispute_window_h' => 72,

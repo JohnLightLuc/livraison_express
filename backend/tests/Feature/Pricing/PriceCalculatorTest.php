@@ -51,7 +51,7 @@ class PriceCalculatorTest extends TestCase
     {
         $modes = $this->modes(time: '08:00', weather: 0.5, requests: 10, drivers: 5);
 
-        $this->assertSame([2850, 2200, 1750], [$modes['urgent']['price'], $modes['standard']['price'], $modes['economique']['price']]);
+        $this->assertSame([2850, 2200, 1750], [$modes['urgent']['price'], $modes['standard']['price'], $modes['economy']['price']]);
         $this->assertSame([1550, 3300], [$modes['standard']['min'], $modes['standard']['max']]);
     }
 
@@ -71,7 +71,7 @@ class PriceCalculatorTest extends TestCase
     {
         $this->set('mode.standard.active', false);
 
-        $economy = $this->modes(meters: 1000, seconds: 240)['economique'];
+        $economy = $this->modes(meters: 1000, seconds: 240)['economy'];
 
         $this->assertSame([700, 700, 1050], [$economy['price'], $economy['min'], $economy['max']]);
     }
@@ -95,14 +95,14 @@ class PriceCalculatorTest extends TestCase
     public function test_a_slower_mode_that_is_not_cheaper_is_hidden(): void
     {
         $this->assertSame(['urgent', 'standard'], array_keys($this->modes(meters: 1000, seconds: 240)));
-        $this->assertSame(['urgent', 'standard', 'economique'], array_keys($this->modes()));
+        $this->assertSame(['urgent', 'standard', 'economy'], array_keys($this->modes()));
     }
 
     public function test_an_inactive_mode_is_hidden(): void
     {
         $this->set('mode.urgent.active', false);
 
-        $this->assertSame(['standard', 'economique'], array_keys($this->modes()));
+        $this->assertSame(['standard', 'economy'], array_keys($this->modes()));
     }
 
     #[DataProvider('hours')]

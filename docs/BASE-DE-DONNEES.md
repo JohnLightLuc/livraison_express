@@ -1,6 +1,6 @@
 # Express : base de données
 
-État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes, les devis, la négociation, le **suivi des courses**, les **litiges** et le **crédit** (recharges et frais). Le back-office, les courses groupées et les notes n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
+État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes, les devis, la négociation, le **suivi des courses**, les **litiges**, les **notes** et le **crédit** (recharges et frais). Le back-office et les courses groupées n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
 
 Les migrations de `backend/database/migrations` font foi. Toute migration doit mettre ce document à jour.
 
@@ -150,7 +150,8 @@ Prolonge `users` pour un livreur (une ligne au plus par compte).
 | `user_id` | bigint | non | Vers `users.id`, suppression en cascade |
 | `code` | varchar(10) | non | Code donné à l'agence, ex. `KY-4408`. Ne change jamais |
 | `zone` | varchar(30) | non | Clé de `config/express.php`, ex. `cocody` |
-| `vehicle` | varchar(20) | non | `motorcycle`, `tricycle`, `car` |
+| `vehicle` | varchar(20) | non | `moto`, `tricycle`, `car` |
+| `has_insulated_bag` | boolean | non | Le livreur déclare avoir un sac isotherme |
 | `submitted_at` | timestamp | oui | Date d'envoi du dossier, vide avant l'envoi |
 | `is_online` | boolean | non | Le livreur accepte des demandes |
 | `lat`, `lng` | numeric, numeric | oui | Dernière position connue |
@@ -187,10 +188,11 @@ Un devis : les prix de tous les modes pour un trajet, figés au moment du calcul
 | `pickup_lat`, `pickup_lng` | numeric, numeric | non | Position du retrait, 6 décimales |
 | `pickup_zone` | varchar(30) | oui | Commune du retrait, vide hors des communes connues |
 | `dropoff_lat`, `dropoff_lng` | numeric, numeric | non | Position de la livraison |
-| `vehicle` | varchar(20) | non | `motorcycle`, `tricycle`, `car` |
+| `vehicle` | varchar(20) | non | `moto`, `tricycle`, `car` |
 | `distance_m` | integer | non | Distance en mètres |
 | `duration_s` | integer | non | Durée en secondes, trafic compris |
 | `route_source` | varchar(20) | non | `google` ou `estimate` (vol d'oiseau) |
+| `polyline` | text | oui | Tracé à dessiner, au format Google. Vide sur les anciens devis |
 | `price_step` | integer | non | Pas de prix au moment du calcul |
 | `modes` | jsonb | non | Par mode : `key`, `label`, `minutes`, `price`, `min`, `max`, en francs CFA |
 | `breakdown` | jsonb | non | Détail du calcul et paramètres utilisés. Jamais renvoyé par l'API |
@@ -212,13 +214,15 @@ Une demande, qui devient une course quand le client choisit un livreur. Le traje
 | `status` | varchar(20) | non | `requested`, `negotiating`, `accepted`, `to_pickup`, `picked_up`, `delivering`, `delivered`, `cancelled`, `disputed` |
 | `mode`, `mode_label` | varchar(30), varchar(50) | non | Clé et nom du mode au moment de la demande |
 | `mode_minutes` | integer | non | Délai annoncé |
-| `vehicle` | varchar(20) | non | `motorcycle`, `tricycle`, `car` |
+| `vehicle` | varchar(20) | non | `moto`, `tricycle`, `car` |
 | `pickup_lat`, `pickup_lng` | numeric, numeric | non | Position du retrait |
 | `pickup_address` | varchar(255) | non | Adresse saisie |
 | `dropoff_lat`, `dropoff_lng` | numeric, numeric | non | Position de la livraison |
 | `dropoff_address` | varchar(255) | non | Adresse saisie |
 | `distance_m`, `duration_s` | integer, integer | non | Trajet, en mètres et en secondes |
-| `recipient_name`, `recipient_phone` | varchar(100), varchar(20) | non | Destinataire, montré au livreur choisi seulement |
+| `recipient_phone` | varchar(20) | non | Destinataire, montré au livreur choisi seulement |
+| `recipient_name` | varchar(100) | oui | Facultatif : l'application ne demande que le numéro |
+| `needs_insulated_bag` | boolean | non | Réserve la demande aux livreurs équipés |
 | `note` | varchar(500) | oui | Consigne du client |
 | `recommended_price` | integer | non | Prix recommandé, en francs CFA |
 | `min_price`, `max_price`, `price_step` | integer, integer, integer | non | Fourchette et pas de prix |
@@ -235,8 +239,11 @@ Une demande, qui devient une course quand le client choisit un livreur. Le traje
 | `pickup_photo_path`, `delivery_photo_path` | varchar(255), varchar(255) | oui | Photos sur le disque privé |
 | `delivered_at` | timestamp | oui | Date de la livraison |
 | `recipient_confirmed_at` | timestamp | oui | Le destinataire a répondu « Reçu » |
+| `rating` | smallint | oui | Note du livreur par le client, de 1 à 5. La moyenne est calculée à la lecture |
+| `rating_comment` | varchar(500) | oui | Commentaire du client |
+| `rated_at` | timestamp | oui | Date de la note |
 
-- **Contraintes** : à partir de `accepted`, une course a un livreur et un prix final ; `delivered_at` est renseigné si, et seulement si, la course est livrée ou en litige ; `cancelled_by` est renseigné si, et seulement si, la course est annulée.
+- **Contraintes** : à partir de `accepted`, une course a un livreur et un prix final ; `delivered_at` est renseigné si, et seulement si, la course est livrée ou en litige ; `cancelled_by` est renseigné si, et seulement si, la course est annulée ; `rating` va de 1 à 5 et seulement après la livraison.
 - **Unicité** : une seule demande non annulée par devis. **Index** : `status`, (`client_id`, `created_at`), (`driver_id`, `status`).
 - Un compte lié à une course ou à un mouvement de crédit ne peut pas être supprimé de la base : il faudra l'anonymiser.
 
@@ -415,7 +422,7 @@ Noms et découpage **proposés**, à préciser au moment de construire chaque pa
 |---|---|---|
 | Back-office | `staff`, rôles et permissions | Section 12 |
 | Itinéraires groupés | `route_stops` | Sections 7 et 8 |
-| Après la course | `ratings` | Section 10 bis |
+| Après la course | Note du client par le livreur (celle du livreur est dans `deliveries.rating`) | Section 10 bis |
 
 Deux principes à tenir : les montants en **francs CFA entiers** (jamais de décimales), et un crédit calculé à partir d'un **historique de mouvements** jamais modifié, pour pouvoir justifier chaque solde.
 

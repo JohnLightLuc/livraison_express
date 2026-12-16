@@ -18,7 +18,7 @@ class SettingsTest extends TestCase
 
         $this->assertSame(500, $settings->get('base_fare'));
         $this->assertSame(12, $settings->get('fee_pct'));
-        $this->assertTrue($settings->get('proof_photo'));
+        $this->assertFalse($settings->get('proof_photo'));
         $this->assertSame(130, $settings->get('mode.urgent.price_pct'));
         $this->assertFalse($settings->get('mode.urgent.batch'));
     }

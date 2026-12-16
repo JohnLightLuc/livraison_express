@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClientConfigController;
 use App\Http\Controllers\Api\V1\ClientDeliveryController;
 use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\DriverDeliveryController;
+use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,7 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/otp/verify', [AuthController::class, 'verifyCode']);
     });
 
+    Route::get('client/config', ClientConfigController::class);
     Route::get('driver/options', [DriverController::class, 'options']);
 
     Route::middleware('auth:sanctum')->group(function () {
@@ -26,12 +29,19 @@ Route::prefix('v1')->group(function () {
         Route::post('client/quotes', [QuoteController::class, 'store'])
             ->middleware(['account:client', 'active', 'throttle:quotes']);
 
+        Route::prefix('client/places')->middleware(['account:client', 'active', 'throttle:places'])->group(function () {
+            Route::get('/', [PlaceController::class, 'index']);
+            Route::get('reverse', [PlaceController::class, 'reverse']);
+            Route::get('{place}', [PlaceController::class, 'show'])->where('place', '[A-Za-z0-9:_-]+');
+        });
+
         // Un compte bloqué ne commence rien de nouveau, mais peut suivre et terminer ses courses en cours.
         Route::prefix('client/deliveries')->middleware('account:client')->group(function () {
             Route::get('/', [ClientDeliveryController::class, 'index']);
             Route::get('{delivery}', [ClientDeliveryController::class, 'show']);
             Route::post('{delivery}/cancel', [ClientDeliveryController::class, 'cancel']);
             Route::post('{delivery}/dispute', [ClientDeliveryController::class, 'dispute']);
+            Route::post('{delivery}/rating', [ClientDeliveryController::class, 'rate']);
             Route::get('{delivery}/photos/{photo}', [ClientDeliveryController::class, 'photo'])->whereIn('photo', ['pickup', 'delivery']);
 
             Route::middleware('active')->group(function () {
