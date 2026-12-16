@@ -1,11 +1,9 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../l10n/l10n_x.dart';
-
-/// Scène 1 : départ, destination et trajet au-dessus de la ville.
+/// Scène 1 : un téléphone, un départ, un trajet pointillé et une destination.
 class OrderScene extends StatelessWidget {
-  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe).
+  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe verticale).
   const OrderScene({required this.delta, super.key});
 
   /// Écart de la page au centre (`index - page`).
@@ -13,62 +11,72 @@ class OrderScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final tokens = context.tokens;
+    final brand = tokens.brand;
+    final accent = tokens.accent;
+    final progress = (1 - delta.abs() * 1.1).clamp(0.0, 1.0);
+    Rect box(Size s, double x, double y, double w, double h) =>
+        Rect.fromLTWH(s.width * x, s.height * y, s.width * w, s.height * h);
+    final main = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.phone(box(s, 0.33, 0.12, 0.34, 0.76)),
+        color: brand,
+        width: 4,
+        end: 0.55,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.field(box(s, 0.38, 0.32, 0.24, 0.07)),
+        color: brand,
+        start: 0.35,
+        end: 0.7,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.field(box(s, 0.38, 0.44, 0.24, 0.07)),
+        color: brand,
+        start: 0.45,
+        end: 0.8,
+      ),
+    ];
+    final highlight = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.route(box(s, 0.12, 0.3, 0.76, 0.56)),
+        color: accent,
+        width: 4,
+        dash: true,
+        start: 0.3,
+        end: 0.9,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.pin(
+          Offset(s.width * 0.14, s.height * 0.84),
+          s.height * 0.16,
+        ),
+        color: accent,
+        width: 4,
+        start: 0.5,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.pin(
+          Offset(s.width * 0.86, s.height * 0.3),
+          s.height * 0.16,
+        ),
+        color: accent,
+        width: 4,
+        start: 0.7,
+      ),
+    ];
     return Stack(
       children: [
         AppParallaxLayer(
           delta: delta,
-          depth: 0.5,
-          child: const Align(
-            alignment: Alignment(0.75, -0.8),
-            child: AppSceneSun(),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: 0.3,
-          child: const Align(
-            alignment: Alignment.bottomCenter,
-            child: AppSceneSkyline(),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: 0.1,
-          child: const Padding(
-            padding: EdgeInsets.fromLTRB(28, 28, 28, 56),
-            child: AppSceneRoute(),
-          ),
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: main, progress: progress),
         ),
         AppParallaxLayer(
           delta: delta,
           depth: -0.25,
-          child: Align(
-            alignment: const Alignment(-0.9, -0.6),
-            child: AppFloating(
-              child: AppSceneCard(
-                caption: l10n.sceneDeparture,
-                value: l10n.sceneMyPosition,
-                icon: AppIcons.locate,
-              ),
-            ),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: -0.45,
-          child: Align(
-            alignment: const Alignment(0.9, 0.2),
-            child: AppFloating(
-              phase: 0.5,
-              child: AppSceneCard(
-                caption: l10n.sceneDestination,
-                value: l10n.scenePlateau,
-                icon: AppIcons.flag,
-                highlight: true,
-              ),
-            ),
-          ),
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: highlight, progress: progress),
         ),
       ],
     );

@@ -373,14 +373,5 @@
   "onboardingD3Title": "Encaissez\nen espèces",
   "onboardingD3Body": "Vous recevez l'argent du client directement. Seuls des frais, déduits de votre crédit prépayé, reviennent à Express.",
   "onboardingD4Title": "Vous êtes\nvotre patron",
-  "onboardingD4Body": "Choisissez vos horaires et vos courses. Envoyez votre dossier et commencez dès sa validation.",
-  "sceneNewRide": "Nouvelle course",
-  "sceneRouteAngrePlateau": "Angré → Plateau",
-  "sceneRouteRivieraMarcory": "Riviera → Marcory",
-  "sceneCounterOffer": "Contre-offre",
-  "sceneClientPrice": "Prix du client",
-  "sceneFees": "Frais Express",
-  "sceneNetGain": "Gain net",
-  "sceneYourChoice": "Vous décidez",
-  "sceneYourChoiceValue": "Vos courses, vos horaires"
+  "onboardingD4Body": "Choisissez vos horaires et vos courses. Envoyez votre dossier et commencez dès sa validation."
 }

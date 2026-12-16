@@ -1,12 +1,9 @@
-import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import '../../../l10n/l10n_x.dart';
-
-/// Scène 2 : contre-offre sur le prix du client.
+/// Scène 2 : un billet, un sélecteur − / + et une flèche qui monte.
 class CounterScene extends StatelessWidget {
-  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe).
+  /// Crée la scène ; [delta] est l'écart de la page au centre (parallaxe verticale).
   const CounterScene({required this.delta, super.key});
 
   /// Écart de la page au centre (`index - page`).
@@ -14,77 +11,80 @@ class CounterScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final tokens = context.tokens;
+    final brand = tokens.brand;
+    final accent = tokens.accent;
+    final progress = (1 - delta.abs() * 1.1).clamp(0.0, 1.0);
+    Rect box(Size s, double x, double y, double w, double h) =>
+        Rect.fromLTWH(s.width * x, s.height * y, s.width * w, s.height * h);
+    final main = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.banknote(box(s, 0.28, 0.4, 0.44, 0.2)),
+        color: brand,
+        width: 4,
+        end: 0.6,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.stepper(
+          Offset(s.width * 0.14, s.height * 0.5),
+          s.width * 0.07,
+          plus: false,
+        ),
+        color: brand,
+        start: 0.3,
+        end: 0.8,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.stepper(
+          Offset(s.width * 0.86, s.height * 0.5),
+          s.width * 0.07,
+          plus: true,
+        ),
+        color: brand,
+        start: 0.4,
+        end: 0.9,
+      ),
+    ];
+    final highlight = <LineStroke>[
+      LineStroke(
+        build: (s, _) => LineArtShapes.arrow(
+          Offset(s.width * 0.5, s.height * 0.36),
+          Offset(s.width * 0.5, s.height * 0.16),
+          0,
+        ),
+        color: accent,
+        width: 4,
+        start: 0.5,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.coin(
+          Offset(s.width * 0.3, s.height * 0.76),
+          s.width * 0.07,
+        ),
+        color: accent,
+        start: 0.6,
+      ),
+      LineStroke(
+        build: (s, _) => LineArtShapes.coin(
+          Offset(s.width * 0.7, s.height * 0.78),
+          s.width * 0.06,
+        ),
+        color: accent,
+        start: 0.7,
+      ),
+    ];
     return Stack(
       children: [
         AppParallaxLayer(
           delta: delta,
-          depth: 0.35,
-          child: const SizedBox.expand(child: AppSceneCoins()),
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: main, progress: progress),
         ),
         AppParallaxLayer(
           delta: delta,
-          depth: -0.2,
-          child: Align(
-            alignment: const Alignment(-0.85, -0.6),
-            child: AppFloating(
-              angle: -0.05,
-              child: AppSceneCard(
-                caption: l10n.sceneClientPrice,
-                value: '${formatFcfa(2000)} ${l10n.currencyFcfa}',
-              ),
-            ),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: 0,
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IgnorePointer(
-                  child: AppRoundButton(
-                    icon: AppIcons.minus,
-                    semanticLabel: l10n.counterDecrease,
-                    onPressed: () {},
-                  ),
-                ),
-                const SizedBox(width: 12),
-                AppFloating(
-                  phase: 0.3,
-                  child: AppSceneCard(
-                    caption: l10n.sceneCounterOffer,
-                    value: '${formatFcfa(2100)} ${l10n.currencyFcfa}',
-                    highlight: true,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                IgnorePointer(
-                  child: AppRoundButton(
-                    icon: AppIcons.plus,
-                    semanticLabel: l10n.counterIncrease,
-                    onPressed: () {},
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        AppParallaxLayer(
-          delta: delta,
-          depth: -0.45,
-          child: Align(
-            alignment: const Alignment(0.9, 0.7),
-            child: AppFloating(
-              phase: 0.7,
-              child: AppSceneCard(
-                caption: l10n.sceneNetGain,
-                value: '${formatFcfa(1900)} ${l10n.currencyFcfa}',
-                icon: AppIcons.checkCircle,
-              ),
-            ),
-          ),
+          depth: -0.25,
+          axis: Axis.vertical,
+          child: AppLineDrawing(strokes: highlight, progress: progress),
         ),
       ],
     );

@@ -362,15 +362,5 @@
   "onboardingC3Title": "Suivez sur\nla carte",
   "onboardingC3Body": "Voyez votre livreur rejoindre le retrait, puis traverser la ville jusqu'à la destination.",
   "onboardingC4Title": "Payez en\nespèces",
-  "onboardingC4Body": "Aucun paiement en ligne : vous réglez le livreur en espèces, au prix convenu.",
-  "sceneDeparture": "Départ",
-  "sceneMyPosition": "Ma position",
-  "sceneDestination": "Destination",
-  "scenePlateau": "Plateau",
-  "sceneYourPrice": "Votre prix",
-  "sceneCounterOffer": "Contre-offre",
-  "sceneAccepted": "Accepté",
-  "sceneEta": "Arrivée",
-  "sceneEtaValue": "dans 4 min",
-  "sceneCash": "Espèces"
+  "onboardingC4Body": "Aucun paiement en ligne : vous réglez le livreur en espèces, au prix convenu."
 }
