@@ -1,6 +1,6 @@
 # Express : base de données
 
-État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le **socle et les comptes** : utilisateurs, dossiers livreur, connexion, paramètres et audit. Les courses, la négociation et le crédit n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
+État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes et les **devis** (prix recommandé). Les courses, la négociation et le crédit n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
 
 Les migrations de `backend/database/migrations` font foi. Toute migration doit mettre ce document à jour.
 
@@ -11,6 +11,7 @@ erDiagram
     users ||--o| driver_profiles : "a un profil livreur"
     users ||--o{ driver_documents : "envoie"
     users ||--o{ personal_access_tokens : "se connecte avec"
+    users ||--o{ quotes : "demande un prix"
 
     users {
         bigint id PK
@@ -41,6 +42,17 @@ erDiagram
         date expires_at
         timestamp opened_at
         timestamp reviewed_at
+    }
+    quotes {
+        varchar id PK
+        bigint user_id FK
+        varchar pickup_zone
+        varchar vehicle
+        integer distance_m
+        integer duration_s
+        jsonb modes
+        jsonb breakdown
+        timestamp expires_at
     }
     personal_access_tokens {
         bigint id PK
@@ -74,6 +86,7 @@ erDiagram
 | `users` | Comptes client et livreur | Première connexion |
 | `driver_profiles` | Code, zone et véhicule du livreur | Étape 1 de l'inscription |
 | `driver_documents` | Les 5 documents du livreur | Étape 2 de l'inscription |
+| `quotes` | Prix calculés pour un trajet | Choix de la destination |
 | `otp_codes` | Codes de connexion envoyés par SMS | Demande de code |
 | `personal_access_tokens` | Jetons de connexion, un par appareil connecté | Code vérifié |
 | `settings` | Paramètres modifiés par rapport aux valeurs par défaut | Changement d'un paramètre |
@@ -145,7 +158,30 @@ Une ligne par type de document et par livreur. Renvoyer un document **remplace**
 
 - **Unicité** : (`user_id`, `type`). **Index** : `expires_at`, pour le contrôle quotidien.
 
-### 3.4 `settings`
+### 3.4 `quotes`
+
+Un devis : les prix de tous les modes pour un trajet, figés au moment du calcul.
+
+| Colonne | Type | Null | Description |
+|---|---|---|---|
+| `id` | character(26) | non | Clé primaire, ULID |
+| `user_id` | bigint | non | Client, vers `users.id`, suppression en cascade |
+| `pickup_lat`, `pickup_lng` | numeric, numeric | non | Position du retrait, 6 décimales |
+| `pickup_zone` | varchar(30) | oui | Commune du retrait, vide hors des communes connues |
+| `dropoff_lat`, `dropoff_lng` | numeric, numeric | non | Position de la livraison |
+| `vehicle` | varchar(20) | non | `motorcycle`, `tricycle`, `car` |
+| `distance_m` | integer | non | Distance en mètres |
+| `duration_s` | integer | non | Durée en secondes, trafic compris |
+| `route_source` | varchar(20) | non | `google` ou `estimate` (vol d'oiseau) |
+| `price_step` | integer | non | Pas de prix au moment du calcul |
+| `modes` | jsonb | non | Par mode : `key`, `label`, `minutes`, `price`, `min`, `max`, en francs CFA |
+| `breakdown` | jsonb | non | Détail du calcul et paramètres utilisés. Jamais renvoyé par l'API |
+| `expires_at` | timestamp | non | 10 minutes après le calcul |
+
+- **Index** : (`user_id`, `created_at`).
+- Les devis ne sont pas encore purgés, alors qu'ils contiennent des positions : durée de conservation à fixer.
+
+### 3.5 `settings`
 
 Ne contient que les valeurs **modifiées** : une table vide est normale. Les valeurs par défaut sont dans `backend/config/express.php` et leur liste dans [REGLES.md, section 11](REGLES.md#11-paramètres-réglables-dans-le-back-office).
 
@@ -156,7 +192,7 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 
 À modifier uniquement par `App\Services\Settings`, qui contrôle la valeur et remplit le journal. Une modification en SQL échappe à l'audit.
 
-### 3.5 `audit_logs`
+### 3.6 `audit_logs`
 
 | Colonne | Type | Null | Description |
 |---|---|---|---|

@@ -2,6 +2,9 @@
 
 return [
     'after_or_equal' => 'Le champ :attribute doit être une date à partir du :date.',
+    'between' => [
+        'numeric' => 'Le champ :attribute doit être compris entre :min et :max.',
+    ],
     'date_format' => 'Le champ :attribute doit être au format :format.',
     'digits' => 'Le champ :attribute doit contenir :digits chiffres.',
     'enum' => 'La valeur choisie pour :attribute est invalide.',
@@ -12,6 +15,7 @@ return [
         'string' => 'Le champ :attribute ne doit pas dépasser :max caractères.',
     ],
     'mimes' => 'Le fichier doit être au format :values.',
+    'numeric' => 'Le champ :attribute doit être un nombre.',
     'required' => 'Le champ :attribute est obligatoire.',
     'string' => 'Le champ :attribute doit être un texte.',
     'uploaded' => "Le fichier n'a pas pu être envoyé. Vérifiez sa taille.",
@@ -20,6 +24,10 @@ return [
         'account_type' => 'type de compte',
         'code' => 'code',
         'device_name' => "nom de l'appareil",
+        'dropoff.lat' => 'latitude de livraison',
+        'dropoff.lng' => 'longitude de livraison',
+        'pickup.lat' => 'latitude de retrait',
+        'pickup.lng' => 'longitude de retrait',
         'expires_at' => "date d'expiration",
         'file' => 'photo',
         'first_name' => 'prénom',

@@ -125,14 +125,25 @@ Le prix est calculé par le serveur pour chaque demande, au moment où le client
 ### 4.1 Formule
 
 ```
+trajet         = prix_de_base + distance_km × prix_km + durée_min × prix_minute
+
 base_course    = max( prix_minimum,
-                      prix_de_base + distance_km × prix_km + durée_min × prix_minute )
+                      trajet × coefficient_zone × coefficient_véhicule )
 
 hausse         = min( hausse_maximale,
                       Σ ( poids_i × facteur_i ) )
 
-prix           = arrondi( base_course × (1 + hausse) × coefficient_mode, pas_de_prix )
+prix           = max( prix_minimum,
+                      arrondi( base_course × (1 + hausse) × coefficient_mode, pas_de_prix ) )
+
+fourchette     = de max( prix_minimum, seuil_bas × prix )  arrondi au pas supérieur
+                 à  seuil_haut × prix                      arrondi au pas inférieur
 ```
+
+- **Le prix minimum est un plancher absolu** : ni un mode moins cher ni la négociation ne peuvent descendre en dessous.
+- La durée est celle du trajet **avec le trafic du moment**. Les bouchons sont donc déjà facturés à la minute.
+- Le coefficient de zone est celui de la commune de **retrait**, trouvée par le serveur à partir de la position. Hors des communes connues, il vaut × 1,00.
+- Le serveur calcule tous les modes en une fois et enregistre un **devis** valable 10 minutes **[réglable]**, avec les paramètres utilisés.
 
 ### 4.2 Paramètres de base **[réglables]**
 
@@ -151,12 +162,15 @@ Chaque facteur a une valeur `f` entre 0 et 1 et un poids `w` (la hausse maximale
 
 | Facteur | Poids par défaut | Valeur du facteur `f` |
 |---|---|---|
-| Demande sur offre | 30 % | `clamp((demandes ÷ livreurs en ligne − 1) ÷ 2, 0, 1)` : 0 si demandes ≤ livreurs, 1 si demandes ≥ 3 × livreurs |
+| Demande sur offre | 30 % | `clamp((demandes ÷ livreurs en ligne − 1) ÷ 2, 0, 1)` : 0 si demandes ≤ livreurs, 1 si demandes ≥ 3 × livreurs ou si aucun livreur n'est en ligne. Toujours 0 sous 5 demandes **[réglable]** |
 | Météo | 20 % | 0 temps sec, 0,5 pluie, 1 forte pluie |
 | Heure de pointe | 15 % | 1 dans les plages configurées (ex. 7h à 9h et 17h à 19h), sinon 0 |
 | Nuit | 20 % | 1 dans la plage configurée (ex. 21h à 5h), sinon 0 |
-| Trafic | 15 % | De 0 (fluide) à 1 (bouchons), calculé avec le temps de trajet réel par rapport au temps sans trafic |
-| Zone | Multiplicateur par commune | Ex. Plateau × 1,05, Yopougon × 0,95 **[à valider]** |
+| Trafic | 0 % (désactivé, déjà compté dans la durée) | De 0 (fluide) à 1 (bouchons), calculé avec le temps de trajet réel par rapport au temps sans trafic |
+| Zone | Multiplicateur par commune | × 1,00 partout au lancement. Ex. Plateau × 1,05, Yopougon × 0,95 **[à valider]** |
+| Véhicule | Multiplicateur par véhicule | × 1,00 partout au lancement **[à valider]** |
+
+Au lancement, seuls l'heure de pointe et la nuit s'appliquent. La météo attend un fournisseur, et la demande attend les courses et la position des livreurs.
 
 La demande et l'offre se mesurent par zone, sur les 10 dernières minutes : nombre de demandes en attente et nombre de livreurs en ligne et libres dans la zone.
 
@@ -199,7 +213,9 @@ Exemple avec le trajet de la section 4.4 (1 560 F de base, + 40 % de hausses) :
 - Urgent : 1 560 × 1,40 × 1,30 = 2 839 F, soit **2 850 F**
 - Économique : 1 560 × 1,40 × 0,80 = 1 747 F, soit **1 750 F**
 
-La fourchette de négociation (70 % à 150 %) s'applique au prix du mode choisi. Le livreur voit le mode et l'heure limite de livraison avant d'accepter. Comme les frais Express sont un pourcentage du prix, une course urgente rapporte plus au livreur et à Express.
+Un mode plus lent qui n'est pas moins cher est masqué. C'est le cas d'Économique sur les courses au prix minimum.
+
+La fourchette de négociation (70 % à 150 %) s'applique au prix du mode choisi, sans descendre sous le prix minimum. Le livreur voit le mode et l'heure limite de livraison avant d'accepter. Comme les frais Express sont un pourcentage du prix, une course urgente rapporte plus au livreur et à Express.
 
 ---
 
@@ -207,7 +223,7 @@ La fourchette de négociation (70 % à 150 %) s'applique au prix du mode choisi.
 
 | Règle | Défaut |
 |---|---|
-| Seuil bas | 70 % du prix recommandé **[réglable]** |
+| Seuil bas | 70 % du prix recommandé **[réglable]**, jamais sous le prix minimum |
 | Seuil haut | 150 % du prix recommandé **[réglable]** |
 | Pas d'ajustement | 50 F **[réglable]** |
 | Durée d'une offre | 90 secondes **[réglable]** |
@@ -396,7 +412,15 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `weight_weather` | 20 % | Tarification |
 | `weight_rush` | 15 % | Tarification |
 | `weight_night` | 20 % | Tarification |
-| `weight_traffic` | 15 % | Tarification |
+| `weight_traffic` | 0 % | Tarification |
+| `demand_min_requests` | 5 | Tarification |
+| `rush_morning_start`, `rush_morning_end` | 7 h, 9 h | Tarification |
+| `rush_evening_start`, `rush_evening_end` | 17 h, 19 h | Tarification |
+| `night_start`, `night_end` | 21 h, 5 h | Tarification |
+| `zone.<commune>.price_pct` | 100 % | Tarification |
+| `vehicle.<véhicule>.price_pct` | 100 % | Tarification |
+| `quote_ttl_min` | 10 min | Tarification |
+| `fallback_speed_kmh` | 23 km/h | Tarification |
 | `low_pct` | 70 % | Tarification |
 | `high_pct` | 150 % | Tarification |
 | `offer_duration_s` | 90 s | Tarification |

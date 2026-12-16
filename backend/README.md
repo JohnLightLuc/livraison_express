@@ -33,6 +33,7 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 | DELETE | `/auth/token` | | Déconnecte l'appareil |
 | GET | `/me` | | Compte, statut, motif de blocage, documents |
 | PUT | `/client/profile` | `last_name`, `first_name` | Active le client |
+| POST | `/client/quotes` | `pickup.lat`, `pickup.lng`, `dropoff.lat`, `dropoff.lng`, `vehicle` (facultatif, moto par défaut) | Prix et fourchette de chaque mode, valables 10 minutes |
 | GET | `/driver/options` (public) | | Zones, véhicules, documents demandés |
 | PUT | `/driver/profile` | `last_name`, `first_name`, `zone`, `vehicle` | Étape 1 |
 | POST | `/driver/documents/{type}` (multipart) | `file`, `expires_at` (permis et assurance) | Étape 2, ou renvoi d'un document refusé |
@@ -49,7 +50,13 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 
 ### Erreurs
 
-Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+
+## Distances, durées et communes
+
+- `MAPS_DRIVER=estimate` (défaut) : vol d'oiseau × 1,3 à 23 km/h, sans compte ni coût.
+- `MAPS_DRIVER=google` avec `GOOGLE_MAPS_KEY` : Google Routes API, avec trafic. En cas de panne, l'estimation prend le relais.
+- Les contours des communes (`resources/geo/communes.json`) viennent d'OpenStreetMap, sous licence ODbL : l'application doit afficher la mention « © les contributeurs OpenStreetMap ».
 
 ## Administration, en attendant le back-office
 
@@ -62,4 +69,5 @@ php artisan express:unblock 12
 ## Avant la production
 
 - Brancher un fournisseur SMS : implémenter `App\Contracts\SmsSender` et le déclarer dans `AppServiceProvider`. Le pilote `log` est refusé en production.
+- Choisir la carte (`MAPS_DRIVER`).
 - Renseigner les variables `SUPPORT_*` affichées aux comptes bloqués.

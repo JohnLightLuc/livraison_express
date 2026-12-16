@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Contracts\RouteProvider;
 use App\Contracts\SmsSender;
 use App\Models\DriverDocument;
 use App\Models\User;
+use App\Services\Routing\EstimatedRouteProvider;
+use App\Services\Routing\GoogleRouteProvider;
 use App\Services\Settings;
 use App\Services\Sms\LogSmsSender;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,6 +33,19 @@ class AppServiceProvider extends ServiceProvider
 
             return new LogSmsSender;
         });
+
+        $this->app->bind(RouteProvider::class, function () {
+            $estimate = $this->app->make(EstimatedRouteProvider::class);
+
+            return match ($driver = config('express.maps.driver')) {
+                'estimate' => $estimate,
+                'google' => new GoogleRouteProvider(
+                    config('express.maps.google_key') ?: throw new RuntimeException('GOOGLE_MAPS_KEY est vide'),
+                    $estimate,
+                ),
+                default => throw new RuntimeException("Fournisseur de carte inconnu : {$driver}"),
+            };
+        });
     }
 
     public function boot(): void
@@ -41,5 +57,6 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('quotes', fn (Request $request) => Limit::perMinute(30)->by($request->user()->id));
     }
 }

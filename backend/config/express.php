@@ -23,6 +23,17 @@ return [
         'agency' => env('SUPPORT_AGENCY'),
     ],
 
+    'maps' => [
+        'driver' => env('MAPS_DRIVER', 'estimate'), // "estimate" ou "google"
+        'google_key' => env('GOOGLE_MAPS_KEY'),
+    ],
+
+    'modes' => [
+        'urgent' => 'Urgent',
+        'standard' => 'Standard',
+        'economique' => 'Économique',
+    ],
+
     // Zones de travail proposées aux livreurs [à valider]
     'zones' => [
         'abobo' => 'Abobo',
@@ -53,7 +64,17 @@ return [
         'weight_weather' => 20,
         'weight_rush' => 15,
         'weight_night' => 20,
-        'weight_traffic' => 15,
+        'weight_traffic' => 0, // Le trafic compte déjà dans la durée facturée
+        'demand_min_requests' => 5,
+        // Heures pleines (0 à 23), début inclus et fin exclue
+        'rush_morning_start' => 7,
+        'rush_morning_end' => 9,
+        'rush_evening_start' => 17,
+        'rush_evening_end' => 19,
+        'night_start' => 21,
+        'night_end' => 5,
+        'quote_ttl_min' => 10,
+        'fallback_speed_kmh' => 23,
         'low_pct' => 70,
         'high_pct' => 150,
         'offer_duration_s' => 90,
@@ -75,6 +96,22 @@ return [
         'mode.economique.price_pct' => 80,
         'mode.economique.batch' => true,
         'mode.economique.active' => true,
+        'zone.abobo.price_pct' => 100,
+        'zone.adjame.price_pct' => 100,
+        'zone.anyama.price_pct' => 100,
+        'zone.attecoube.price_pct' => 100,
+        'zone.bingerville.price_pct' => 100,
+        'zone.cocody.price_pct' => 100,
+        'zone.koumassi.price_pct' => 100,
+        'zone.marcory.price_pct' => 100,
+        'zone.plateau.price_pct' => 100,
+        'zone.port_bouet.price_pct' => 100,
+        'zone.songon.price_pct' => 100,
+        'zone.treichville.price_pct' => 100,
+        'zone.yopougon.price_pct' => 100,
+        'vehicle.motorcycle.price_pct' => 100,
+        'vehicle.tricycle.price_pct' => 100,
+        'vehicle.car.price_pct' => 100,
         'max_batch' => 2,
         'max_detour_min' => 10,
         'max_detour_pct' => 30,

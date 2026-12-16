@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DriverController;
+use App\Http\Controllers\Api\V1\QuoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -19,6 +20,9 @@ Route::prefix('v1')->group(function () {
 
         Route::put('client/profile', [AccountController::class, 'updateClient'])
             ->middleware(['account:client', 'not-blocked']);
+
+        Route::post('client/quotes', [QuoteController::class, 'store'])
+            ->middleware(['account:client', 'active', 'throttle:quotes']);
 
         Route::prefix('driver')->middleware('account:driver')->group(function () {
             Route::put('profile', [DriverController::class, 'updateProfile'])->middleware('not-blocked');

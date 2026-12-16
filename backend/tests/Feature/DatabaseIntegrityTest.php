@@ -45,6 +45,7 @@ class DatabaseIntegrityTest extends TestCase
             'driver_profiles.vehicle' => ['driver_profiles', 'vehicle', Vehicle::class],
             'driver_documents.type' => ['driver_documents', 'type', DocumentType::class],
             'driver_documents.status' => ['driver_documents', 'status', DocumentStatus::class],
+            'quotes.vehicle' => ['quotes', 'vehicle', Vehicle::class],
             'otp_codes.account_type' => ['otp_codes', 'account_type', AccountType::class],
         ];
     }
