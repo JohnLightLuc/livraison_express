@@ -1,0 +1,6 @@
+{
+    "(and :count more error)": "(et :count autre erreur)",
+    "(and :count more errors)": "(et :count autres erreurs)",
+    "Unauthenticated.": "Connexion requise.",
+    "Too Many Attempts.": "Trop de tentatives. Réessayez plus tard."
+}

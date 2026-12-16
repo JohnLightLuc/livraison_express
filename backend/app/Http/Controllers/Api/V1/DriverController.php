@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Enums\DocumentType;
+use App\Enums\Vehicle;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DriverDocumentRequest;
+use App\Http\Requests\DriverProfileRequest;
+use App\Http\Resources\DriverDocumentResource;
+use App\Http\Resources\UserResource;
+use App\Services\DriverOnboarding;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class DriverController extends Controller
+{
+    public function __construct(private DriverOnboarding $onboarding) {}
+
+    /** Listes à afficher dans les formulaires d'inscription. */
+    public function options(): JsonResponse
+    {
+        return response()->json([
+            'zones' => collect(config('express.zones'))
+                ->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
+            'vehicles' => array_map(fn (Vehicle $vehicle) => [
+                'value' => $vehicle->value,
+                'label' => $vehicle->label(),
+            ], Vehicle::cases()),
+            'documents' => array_map(fn (DocumentType $type) => [
+                'value' => $type->value,
+                'label' => $type->label(),
+                'requires_expiry' => $type->expires(),
+            ], DocumentType::cases()),
+        ]);
+    }
+
+    public function updateProfile(DriverProfileRequest $request): UserResource
+    {
+        $this->onboarding->saveProfile($request->user(), $request->validated());
+
+        return UserResource::make($request->user()->fresh());
+    }
+
+    public function storeDocument(DriverDocumentRequest $request, DocumentType $type): DriverDocumentResource
+    {
+        return DriverDocumentResource::make($this->onboarding->storeDocument(
+            $request->user(), $type, $request->file('file'), $request->validated('expires_at'),
+        ));
+    }
+
+    public function submit(Request $request): UserResource
+    {
+        $this->onboarding->submit($request->user());
+
+        return UserResource::make($request->user()->fresh());
+    }
+}
