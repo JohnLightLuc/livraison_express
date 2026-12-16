@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'recommended_price', 'min_price', 'max_price', 'price_step', 'proposed_price', 'final_price',
     'status', 'respond_until', 'expires_at', 'accepted_at', 'cancelled_at', 'cancelled_by', 'cancel_reason',
     'fee_amount', 'tracking_token', 'delivery_code', 'pickup_photo_path', 'delivery_photo_path', 'delivered_at', 'recipient_confirmed_at',
-    'rating', 'rating_comment', 'rated_at',
+    'rating', 'rating_comment', 'rated_at', 'client_rating', 'client_rating_comment', 'client_rated_at',
 ])]
 class Delivery extends Model
 {
@@ -49,6 +49,7 @@ class Delivery extends Model
             'delivered_at' => 'datetime',
             'recipient_confirmed_at' => 'datetime',
             'rated_at' => 'datetime',
+            'client_rated_at' => 'datetime',
         ];
     }
 
@@ -141,6 +142,21 @@ class Delivery extends Model
             ->orWhere(fn (Builder $query) => $query
                 ->whereIn('status', [DeliveryStatus::Requested, DeliveryStatus::Negotiating])
                 ->where('expires_at', '<=', now())));
+    }
+
+    /**
+     * Filtre « en cours » ou « terminées » des listes de courses.
+     *
+     * @param  Builder<Delivery>  $query
+     */
+    #[Scope]
+    protected function inState(Builder $query, ?string $state): void
+    {
+        match ($state) {
+            'finished' => $query->finished(),
+            'ongoing' => $query->whereNot(fn (Builder $query) => $query->finished()),
+            null => null,
+        };
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CreditType;
+use App\Events\CreditUpdated;
 use App\Jobs\SendSms;
 use App\Models\AuditLog;
 use App\Models\Delivery;
@@ -38,6 +39,8 @@ class DriverCredit
 
             AuditLog::record('credit.recharged', $driver, ['amount' => $amount, 'bonus' => $bonus]);
 
+            CreditUpdated::dispatch($driver->id, $this->balance($driver));
+
             $format = fn (int $value) => number_format($value, 0, ',', ' ').' F';
             SendSms::dispatch(
                 $driver->phone,
@@ -58,6 +61,7 @@ class DriverCredit
         ]);
 
         $balance = $this->balance($driver);
+        CreditUpdated::dispatch($driver->id, $balance);
         if ($balance < $this->settings->get('min_credit')) {
             $driver->driverProfile->update(['is_online' => false]);
             SendSms::dispatch($driver->phone, "Express : votre crédit est de {$balance} F. Rechargez-le pour recevoir de nouvelles courses.")->afterCommit();

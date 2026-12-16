@@ -5,10 +5,10 @@ namespace App\Enums;
 enum DocumentType: string
 {
     case Identity = 'identity';
-    case DrivingLicense = 'driving_license';
-    case VehicleRegistration = 'vehicle_registration';
+    case DrivingLicense = 'license';
+    case VehicleRegistration = 'registration';
     case Insurance = 'insurance';
-    case ProfilePhoto = 'profile_photo';
+    case ProfilePhoto = 'photo';
 
     public function label(): string
     {

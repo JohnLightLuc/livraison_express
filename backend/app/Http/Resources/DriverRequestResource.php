@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Delivery;
+use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,6 +23,7 @@ class DriverRequestResource extends JsonResource
             'pickup_distance_m' => $this->pickup_distance_m,
             'distance_m' => $this->distance_m,
             'duration_s' => $this->duration_s,
+            'polyline' => $this->quote->polyline,
             'mode' => ['key' => $this->mode, 'label' => $this->mode_label, 'minutes' => $this->mode_minutes],
             'needs_insulated_bag' => $this->needs_insulated_bag,
             'price' => $this->proposed_price,
@@ -31,7 +33,10 @@ class DriverRequestResource extends JsonResource
             'price_step' => $this->price_step,
             'counters_left' => $this->counters_left,
             'my_offer' => $this->my_offer,
+            'fee_pct' => app(Settings::class)->get('fee_pct'),
             'respond_until' => $this->respond_until->toIso8601String(),
+            // Durée, pour un compte à rebours juste même si l'heure du téléphone est fausse.
+            'respond_in_s' => max(0, (int) now()->diffInSeconds($this->respond_until)),
         ];
     }
 }

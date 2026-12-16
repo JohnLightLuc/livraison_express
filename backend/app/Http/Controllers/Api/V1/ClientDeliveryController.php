@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\CancelledBy;
 use App\Enums\DisputeParty;
-use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeliveryRequest;
 use App\Http\Requests\DisputeRequest;
+use App\Http\Requests\RatingRequest;
 use App\Http\Resources\DeliveryResource;
 use App\Models\Delivery;
 use App\Models\Quote;
@@ -15,7 +15,7 @@ use App\Models\User;
 use App\Services\Negotiation\Negotiation;
 use App\Services\PrivateFiles;
 use App\Services\Tracking\Disputes;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\Tracking\Ratings;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -33,8 +33,7 @@ class ClientDeliveryController extends Controller
         return DeliveryResource::collection(
             Delivery::with($this->relations())
                 ->where('client_id', $request->user()->id)
-                ->when($state === 'finished', fn (Builder $query) => $query->finished())
-                ->when($state === 'ongoing', fn (Builder $query) => $query->whereNot(fn (Builder $query) => $query->finished()))
+                ->inState($state)
                 ->latest('id')->paginate(20)->withQueryString(),
         );
     }
@@ -85,29 +84,11 @@ class ClientDeliveryController extends Controller
         ));
     }
 
-    public function rate(Request $request, string $delivery): DeliveryResource
+    public function rate(RatingRequest $request, string $delivery, Ratings $ratings): DeliveryResource
     {
-        $data = $request->validate([
-            'score' => ['required', 'integer', 'between:1,5'],
-            'comment' => ['nullable', 'string', 'max:500'],
-        ]);
-        $delivery = $this->find($request->user(), $delivery);
-
-        if ($delivery->delivered_at === null) {
-            throw new DomainException('rating_unavailable', 'Vous pourrez noter le livreur après la livraison.');
-        }
-
-        // La condition évite deux notes si le client appuie deux fois.
-        $saved = Delivery::whereKey($delivery->id)->whereNull('rating')->update([
-            'rating' => $data['score'],
-            'rating_comment' => $data['comment'] ?? null,
-            'rated_at' => now(),
-        ]);
-        if ($saved === 0) {
-            throw new DomainException('already_rated', 'Vous avez déjà noté cette course.');
-        }
-
-        return $this->resource($delivery->refresh());
+        return $this->resource($ratings->rateDriver(
+            $this->find($request->user(), $delivery), (int) $request->validated('score'), $request->validated('comment'),
+        ));
     }
 
     public function photo(Request $request, string $delivery, string $photo, PrivateFiles $files): StreamedResponse

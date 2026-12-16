@@ -400,7 +400,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 
 ## 10 bis. Notation, sécurité, sanctions
 
-- Notation mutuelle de 1 à 5 après chaque course, une seule fois et sans modification possible **[à valider]**. Le livreur est déjà noté par le client ; l'inverse n'est pas encore construit. Le client peut ajouter un pourboire en espèces (non géré par l'application).
+- Notation mutuelle de 1 à 5 après chaque course, une seule fois et sans modification possible **[à valider]**. Le client voit la note moyenne des livreurs ; la note des clients est enregistrée mais pas encore montrée. Le client peut ajouter un pourboire en espèces (non géré par l'application).
 - Les livreurs sont vérifiés avant activation : pièce d'identité, permis, carte grise, assurance. Un administrateur valide chaque document.
 - Une assurance expirée suspend automatiquement le livreur jusqu'à mise à jour.
 - Détection de fraude : annulations répétées, comptes multiples, position GPS falsifiée, supplément demandé hors application.

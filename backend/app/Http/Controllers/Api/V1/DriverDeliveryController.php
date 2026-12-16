@@ -7,6 +7,7 @@ use App\Enums\DisputeParty;
 use App\Enums\OfferStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DisputeRequest;
+use App\Http\Requests\RatingRequest;
 use App\Http\Resources\DeliveryResource;
 use App\Http\Resources\DriverRequestResource;
 use App\Http\Resources\UserResource;
@@ -19,11 +20,13 @@ use App\Services\Routing\EstimatedRouteProvider;
 use App\Services\Settings;
 use App\Services\Tracking\DeliveryProgress;
 use App\Services\Tracking\Disputes;
+use App\Services\Tracking\Ratings;
 use App\Support\Coordinates;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 
 class DriverDeliveryController extends Controller
 {
@@ -77,7 +80,7 @@ class DriverDeliveryController extends Controller
         }
 
         $position = $driver->driverProfile->position();
-        $deliveries = Delivery::whereHas('broadcasts', fn ($broadcast) => $broadcast->where('driver_id', $driver->id))
+        $deliveries = Delivery::with('quote')->whereHas('broadcasts', fn ($broadcast) => $broadcast->where('driver_id', $driver->id))
             ->whereIn('status', ['requested', 'negotiating'])
             ->where('respond_until', '>', now())
             ->get()
@@ -112,9 +115,24 @@ class DriverDeliveryController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        $state = $request->validate(['state' => ['nullable', Rule::in(['ongoing', 'finished'])]])['state'] ?? null;
+
         return DeliveryResource::collection(
-            Delivery::with('client', 'disputes', 'quote')->where('driver_id', $request->user()->id)->latest('id')->paginate(20),
+            Delivery::with('client', 'disputes', 'quote')->where('driver_id', $request->user()->id)
+                ->inState($state)->latest('id')->paginate(20)->withQueryString(),
         );
+    }
+
+    public function show(Request $request, string $delivery): DeliveryResource
+    {
+        return DeliveryResource::make($this->find($request->user(), $delivery));
+    }
+
+    public function rate(RatingRequest $request, string $delivery, Ratings $ratings): DeliveryResource
+    {
+        return DeliveryResource::make($ratings->rateClient(
+            $this->find($request->user(), $delivery), (int) $request->validated('score'), $request->validated('comment'),
+        ));
     }
 
     public function cancel(Request $request, string $delivery): DeliveryResource

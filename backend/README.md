@@ -50,13 +50,17 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 | PUT | `/driver/location` | `lat`, `lng` | À envoyer au moins une fois par minute en ligne |
 | GET | `/driver/requests` | | Demandes ouvertes reçues |
 | POST | `/driver/requests/{id}/offers` | `price` | Accepte (même prix) ou contre-propose |
-| GET | `/driver/deliveries` | | Courses du livreur |
+| GET | `/driver/deliveries`, `/driver/deliveries/{id}` | | Courses du livreur. Liste par pages de 20, filtre `state` (`ongoing`, `finished`) |
 | POST | `/driver/deliveries/{id}/start` | | En route vers le retrait |
 | POST | `/driver/deliveries/{id}/pickup` (multipart) | `photo` (facultatif) | Colis récupéré |
 | POST | `/driver/deliveries/{id}/depart` | | En livraison, SMS au destinataire |
 | POST | `/driver/deliveries/{id}/deliver` (multipart) | `lat`, `lng`, `code` (si `requires_code`), `photo` (facultatif, sauf si `proof_photo` est activé) | Livre, à moins de 150 m, et prélève les frais |
 | POST | `/driver/deliveries/{id}/cancel` | `reason` | Annule, jusqu'à la livraison |
 | POST | `/driver/deliveries/{id}/dispute` | `category`, `description` | Ouvre un litige après la livraison |
+| POST | `/driver/deliveries/{id}/rating` | `score` (1 à 5), `comment` (facultatif) | Note le client, une seule fois, après la livraison |
+| GET | `/driver/wallet` | | Crédit, gains du jour et 8 derniers mouvements |
+| GET | `/driver/wallet/transactions` | | Tous les mouvements, par pages de 20 |
+| GET | `/driver/config` (public) | | Contacts du support, frais, crédit minimum, bonus de recharge |
 | GET | `/driver/options` (public) | | Zones, véhicules, documents demandés |
 | PUT | `/driver/profile` | `last_name`, `first_name`, `zone`, `vehicle` | Étape 1 |
 | POST | `/driver/documents/{type}` (multipart) | `file`, `expires_at` (permis et assurance) | Étape 2, ou renvoi d'un document refusé |
@@ -70,6 +74,7 @@ Se connecter à Reverb (protocole Pusher) avec `REVERB_APP_KEY`, puis s'abonner 
 |---|---|---|---|
 | `delivery.requested` | Livreur | `id` | Recharger `GET /driver/requests` |
 | `driver.moved` | Client, pendant la course | `id`, `lat`, `lng`, `eta_s` (secondes jusqu'au prochain arrêt) | Déplacer le livreur sur la carte |
+| `credit.updated` | Livreur | `balance` | Recharger `GET /driver/wallet` |
 | `delivery.updated` | Client et livreurs concernés | `id`, `status` | Recharger la course |
 
 Après une coupure, recharger les mêmes routes : les événements manqués ne sont pas renvoyés.
@@ -95,6 +100,34 @@ Correspondance avec les sources de données de `express-mobile/apps/express_clie
 - **Statut `accepted`** : le livreur est choisi mais pas encore parti. L'application ne connaît pas cette étape ; l'afficher comme `to_pickup`.
 - **Note** : `rating` vaut `null` tant que le livreur n'a pas été noté.
 - **Clé Google** : la recherche passe par l'API, la clé de recherche n'a plus à être dans l'application.
+
+### Brancher l'application livreur
+
+Correspondance avec les sources de données de `express-mobile/apps/express_driver` :
+
+| Méthode de l'application | API |
+|---|---|
+| `requestOtp`, `verifyOtp` | `/auth/otp`, `/auth/otp/verify` avec `account_type: driver`. Garder le `token` reçu |
+| `submitApplication` | `PUT /driver/profile`, puis `POST /driver/documents/{type}` pour chaque photo, puis `POST /driver/submission` |
+| `ensureCredit` | `PUT /driver/availability`, qui renvoie `insufficient_credit` si le crédit est trop bas |
+| `watchRequests` | `GET /driver/requests`, à recharger à chaque `delivery.requested` et `delivery.updated` |
+| `accept` | `POST /driver/requests/{id}/offers` |
+| `advance` | `start`, `pickup`, `depart` puis `deliver` sur `/driver/deliveries/{id}`. Le règlement est dans `settlement` (`cash`, `fee`, `net`) |
+| `watchWallet` | `GET /driver/wallet`, à recharger à chaque `credit.updated` |
+
+Au démarrage, `GET /driver/deliveries?state=ongoing` retrouve la course en cours.
+
+À changer dans l'application :
+
+- **Permis et assurance** : demander leur date d'expiration (`expires_at`). Sans elle, l'envoi est refusé.
+- **Accepter n'est pas être choisi** : après une réponse, attendre que le client choisisse. La course commence quand `delivery.updated` annonce `accepted` et qu'elle apparaît dans `GET /driver/deliveries?state=ongoing`.
+- **Contre-offre** : utiliser `min_price`, `max_price` et `price_step` de la demande, au lieu de les calculer. Trois contre-offres au plus (`counters_left`).
+- **Étapes** : appeler `start` quand le livreur part vers le retrait. « J'ai récupéré le colis » correspond à `pickup` suivi de `depart`, qui envoie le SMS au destinataire. L'étape `to_dropoff` de l'application regroupe `picked_up` et `delivering`.
+- **Position** : envoyer `PUT /driver/location` au moins une fois par minute en ligne, et la position au moment de `deliver`.
+- **Frais** : 12 % et non 10 %. Utiliser `fee_pct` et `settlement`.
+- **Recharge** : elle se fait en espèces à l'agence avec le code livreur (`driver.code` de `/me`). Il n'y a pas de route de recharge : le bouton actuel ne fait que la simuler.
+- **Annulation** : ajouter le bouton, avec un motif (`POST /driver/deliveries/{id}/cancel`).
+- **Zones** : l'application en propose 5, l'API 13 (`/driver/options`).
 
 ### Écran à afficher selon `status`
 

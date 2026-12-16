@@ -51,6 +51,11 @@ class DeliveryResource extends JsonResource
             'delivery_code' => $this->when($isClient, $this->delivery_code),
             'requires_code' => $this->delivery_code !== null,
             'fee' => $this->when(! $isClient, $this->fee_amount),
+            'settlement' => $this->when(! $isClient, fn () => $this->delivered_at === null ? null : [
+                'cash' => $this->final_price,
+                'fee' => $this->fee_amount,
+                'net' => $this->final_price - $this->fee_amount,
+            ]),
             'offers' => $this->when($isClient, fn () => OfferResource::collection($this->pendingOffers)),
             'driver' => $this->when($isClient, fn () => $this->driver === null ? null : [
                 'name' => $this->driver->shortName(),
@@ -60,7 +65,7 @@ class DeliveryResource extends JsonResource
                 'position' => $this->driverPosition(),
                 'eta_s' => $this->eta(),
             ]),
-            'my_rating' => $this->when($isClient, $this->rating),
+            'my_rating' => $isClient ? $this->rating : $this->client_rating,
             'client' => $this->when(! $isClient, fn () => $this->contact($this->client)),
         ];
     }

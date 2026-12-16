@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\DriverDeliveryController;
 use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -17,6 +18,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('client/config', ClientConfigController::class);
+    Route::get('driver/config', [DriverController::class, 'config']);
     Route::get('driver/options', [DriverController::class, 'options']);
 
     Route::middleware('auth:sanctum')->group(function () {
@@ -52,6 +54,8 @@ Route::prefix('v1')->group(function () {
 
         Route::prefix('driver/deliveries')->middleware('account:driver')->group(function () {
             Route::get('/', [DriverDeliveryController::class, 'index']);
+            Route::get('{delivery}', [DriverDeliveryController::class, 'show']);
+            Route::post('{delivery}/rating', [DriverDeliveryController::class, 'rate']);
             Route::post('{delivery}/start', [DriverDeliveryController::class, 'start']);
             Route::post('{delivery}/pickup', [DriverDeliveryController::class, 'pickUp']);
             Route::post('{delivery}/depart', [DriverDeliveryController::class, 'depart']);
@@ -68,6 +72,8 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::prefix('driver')->middleware('account:driver')->group(function () {
+            Route::get('wallet', [WalletController::class, 'show']);
+            Route::get('wallet/transactions', [WalletController::class, 'transactions']);
             Route::put('profile', [DriverController::class, 'updateProfile'])->middleware('not-blocked');
             Route::post('submission', [DriverController::class, 'submit'])->middleware('not-blocked');
 

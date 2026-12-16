@@ -167,7 +167,7 @@ Une ligne par type de document et par livreur. Renvoyer un document **remplace**
 |---|---|---|---|
 | `id` | bigint | non | Clé primaire |
 | `user_id` | bigint | non | Vers `users.id`, suppression en cascade |
-| `type` | varchar(30) | non | `identity`, `driving_license`, `vehicle_registration`, `insurance`, `profile_photo` |
+| `type` | varchar(30) | non | `identity`, `license`, `registration`, `insurance`, `photo` |
 | `path` | varchar(255) | non | Chemin sur le disque privé. Jamais renvoyé par l'API |
 | `status` | varchar(20) | non | `pending`, `approved`, `rejected` |
 | `rejection_reason` | text | oui | Motif du refus, affiché au livreur |
@@ -242,8 +242,11 @@ Une demande, qui devient une course quand le client choisit un livreur. Le traje
 | `rating` | smallint | oui | Note du livreur par le client, de 1 à 5. La moyenne est calculée à la lecture |
 | `rating_comment` | varchar(500) | oui | Commentaire du client |
 | `rated_at` | timestamp | oui | Date de la note |
+| `client_rating` | smallint | oui | Note du client par le livreur, de 1 à 5. Pas montrée au client |
+| `client_rating_comment` | varchar(500) | oui | Commentaire du livreur |
+| `client_rated_at` | timestamp | oui | Date de cette note |
 
-- **Contraintes** : à partir de `accepted`, une course a un livreur et un prix final ; `delivered_at` est renseigné si, et seulement si, la course est livrée ou en litige ; `cancelled_by` est renseigné si, et seulement si, la course est annulée ; `rating` va de 1 à 5 et seulement après la livraison.
+- **Contraintes** : à partir de `accepted`, une course a un livreur et un prix final ; `delivered_at` est renseigné si, et seulement si, la course est livrée ou en litige ; `cancelled_by` est renseigné si, et seulement si, la course est annulée ; `rating` et `client_rating` vont de 1 à 5 et seulement après la livraison.
 - **Unicité** : une seule demande non annulée par devis. **Index** : `status`, (`client_id`, `created_at`), (`driver_id`, `status`).
 - Un compte lié à une course ou à un mouvement de crédit ne peut pas être supprimé de la base : il faudra l'anonymiser.
 
@@ -422,7 +425,6 @@ Noms et découpage **proposés**, à préciser au moment de construire chaque pa
 |---|---|---|
 | Back-office | `staff`, rôles et permissions | Section 12 |
 | Itinéraires groupés | `route_stops` | Sections 7 et 8 |
-| Après la course | Note du client par le livreur (celle du livreur est dans `deliveries.rating`) | Section 10 bis |
 
 Deux principes à tenir : les montants en **francs CFA entiers** (jamais de décimales), et un crédit calculé à partir d'un **historique de mouvements** jamais modifié, pour pouvoir justifier chaque solde.
 

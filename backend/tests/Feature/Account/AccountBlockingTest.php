@@ -61,7 +61,7 @@ class AccountBlockingTest extends TestCase
     public function test_an_active_driver_with_an_expired_document_is_blocked_daily(): void
     {
         $expired = User::factory()->driver()->withDocuments(DocumentStatus::Approved)->create();
-        $expired->documents()->where('type', 'driving_license')->sole()->update(['expires_at' => today()->subDay()]);
+        $expired->documents()->where('type', 'license')->sole()->update(['expires_at' => today()->subDay()]);
         $lastDay = User::factory()->driver()->withDocuments(DocumentStatus::Approved)->create();
         $lastDay->documents()->where('type', 'insurance')->sole()->update(['expires_at' => today()]);
 
