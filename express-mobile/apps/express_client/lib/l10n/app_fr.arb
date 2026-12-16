@@ -1,0 +1,260 @@
+{
+  "@@locale": "fr",
+  "appName": "Express",
+  "navHome": "Accueil",
+  "navOrders": "Courses",
+  "navAccount": "Compte",
+  "back": "Retour",
+  "cancel": "Annuler",
+  "currencyFcfa": "FCFA",
+  "welcomeEyebrow": "Express · Abidjan",
+  "welcomeHeadlineLine1": "Votre course.",
+  "welcomeHeadlineLine2": "Votre prix.",
+  "welcomeBody": "Proposez ce que vous voulez payer. Les livreurs autour de vous répondent en quelques secondes.",
+  "welcomeStart": "Commencer",
+  "welcomeHaveAccount": "J'ai déjà un compte",
+  "welcomeTicketPriceLabel": "Votre prix",
+  "welcomeTicketOfferLabel": "{name} accepte",
+  "@welcomeTicketOfferLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTicketOfferValue": "Il arrive en {minutes} min",
+  "@welcomeTicketOfferValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneTitle": "Votre numéro\nde téléphone",
+  "phoneSubtitle": "Nous vous envoyons un code par SMS pour vous connecter.",
+  "phonePlaceholder": "07 08 09 10 11",
+  "phoneContinue": "Recevoir le code",
+  "phoneDebugHint": "Numéros de test : …11 compte existant, …00 compte bloqué, …13 trop de demandes, autre = nouveau client.",
+  "otpTitle": "Entrez le code",
+  "otpSubtitle": "Envoyé par SMS au {phone}",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResendIn": "Renvoyer le code dans {time}",
+  "@otpResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResend": "Renvoyer le code",
+  "otpVerifying": "Vérification…",
+  "otpResent": "Un nouveau code vient d'être envoyé.",
+  "otpDebugHint": "Prototype : le code 0000 est refusé, tout autre code est accepté.",
+  "signupEyebrow": "Bienvenue sur Express",
+  "signupTitle": "Créons\nvotre compte",
+  "signupSubtitle": "Dites-nous comment vous appeler. Votre prénom est vu par les livreurs.",
+  "signupLastNameLabel": "Nom de famille",
+  "signupLastNameHint": "Diabaté",
+  "signupFirstNameLabel": "Prénom",
+  "signupFirstNameHint": "Awa",
+  "signupTerms": "En continuant, vous acceptez les conditions d'utilisation d'Express.",
+  "signupContinue": "Continuer",
+  "signupWelcomeToast": "Bienvenue {name}",
+  "@signupWelcomeToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNameTooShort": "Entrez au moins 2 lettres.",
+  "blockedTitle": "Votre compte\nest bloqué",
+  "blockedBody": "L'équipe Express a bloqué votre compte. Vous ne pouvez plus commander de livraison pour le moment.",
+  "blockedReasonLabel": "Motif",
+  "blockedContactTitle": "Pour en savoir plus, contactez Express",
+  "blockedContactPhone": "+225 00 00 00 00 00",
+  "blockedContactDetails": "support@express.ci · tous les jours, 8h à 20h",
+  "blockedCall": "Appeler",
+  "blockedWhatsapp": "WhatsApp",
+  "blockedCallToast": "Appel au support Express…",
+  "blockedWhatsappToast": "Ouverture de WhatsApp…",
+  "signOut": "Se déconnecter",
+  "homeGreeting": "Bonjour {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWhereTitle": "Où livrer ?",
+  "homeWherePlaceholder": "Quartier, carrefour, repère",
+  "ordersTitle": "Mes courses",
+  "ordersEmpty": "Aucune course pour l'instant.",
+  "ordersEmptyHint": "Vos livraisons apparaîtront ici.",
+  "accountTitle": "Compte",
+  "accountPhoneLabel": "Téléphone",
+  "failureNetwork": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+  "failureTimeout": "Le serveur met trop de temps à répondre. Réessayez.",
+  "failureServer": "Le serveur ne répond pas pour le moment. Réessayez plus tard.",
+  "failureRateLimited": "Trop de tentatives. Patientez quelques minutes.",
+  "failureInvalidCode": "Code incorrect. Réessayez.",
+  "failureUnauthorized": "Votre session a expiré. Reconnectez-vous.",
+  "failureUnknown": "Une erreur est survenue. Réessayez.",
+  "orderRouteTitle": "Où livrer ?",
+  "orderPickupLabel": "Départ",
+  "orderPickupHint": "Lieu de retrait",
+  "orderDropoffLabel": "Destination",
+  "orderDropoffHint": "Quartier, carrefour, repère",
+  "orderSuggestionsTitle": "Lieux proposés",
+  "orderContinue": "Continuer",
+  "orderErrorRouteIncomplete": "Choisissez un départ et une destination.",
+  "orderErrorSameAddress": "Le départ et la destination sont identiques.",
+  "orderErrorRecipient": "Entrez un numéro à 10 chiffres.",
+  "orderDetailsTitle": "Qu'envoyez-vous ?",
+  "orderModeLabel": "Mode de livraison",
+  "modeUrgent": "Urgent",
+  "modeStandard": "Standard",
+  "modeEconomy": "Économique",
+  "modeEtaUrgent": "30 min",
+  "modeEtaStandard": "1 h",
+  "modeEtaEconomy": "2 h max",
+  "modePriceUrgent": "+ 30 %",
+  "modePriceStandard": "Prix normal",
+  "modePriceEconomy": "− 20 %",
+  "orderInsulatedLabel": "Cette livraison nécessite un sac isotherme",
+  "orderInsulatedHint": "Repas, boissons, produits frais",
+  "orderRecipientLabel": "Numéro du destinataire",
+  "orderRecipientHint": "07 08 09 10 11",
+  "orderSeePrice": "Voir le prix",
+  "orderPriceTitle": "Votre prix",
+  "orderRecommendedLabel": "Prix recommandé · {mode}",
+  "@orderRecommendedLabel": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTripSummary": "{distance} km · {minutes} min",
+  "@orderTripSummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "orderRangeHint": "Vous pouvez proposer de {min} à {max} FCFA",
+  "@orderRangeHint": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "orderChanceLow": "Peu de chances d'être accepté : les livreurs préfèrent un prix plus proche du recommandé.",
+  "orderChanceGood": "Bonnes chances d'être accepté.",
+  "orderChanceHigh": "Très bonnes chances : les livreurs répondront vite.",
+  "orderPropose": "Proposer {price} FCFA",
+  "@orderPropose": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPriceDecrease": "Baisser le prix",
+  "orderPriceIncrease": "Augmenter le prix",
+  "orderModeSheetTitle": "Mode de livraison",
+  "orderSearchingTitle": "Nous cherchons\ndes livreurs",
+  "orderSearchingBody": "Votre offre de {price} FCFA est envoyée aux livreurs autour de vous.",
+  "@orderSearchingBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSearchingRoute": "{pickup} → {dropoff}",
+  "@orderSearchingRoute": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "dropoff": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSearchingHome": "Retour à l'accueil",
+  "vehicleMoto": "Moto",
+  "vehicleTricycle": "Tricycle",
+  "vehicleCar": "Voiture",
+  "offersTitle": "Offres reçues",
+  "offerEta": "Arrive en {minutes} min",
+  "@offerEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "offerPrice": "{price} FCFA",
+  "@offerPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "offerAccept": "Accepter",
+  "offerCounter": "Contre-offre",
+  "offerRating": "{rating} ★",
+  "@offerRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "rideStepPickup": "Retrait",
+  "rideStepPicked": "Récupéré",
+  "rideStepDelivering": "Livraison",
+  "rideStepDelivered": "Livré",
+  "rideStageToPickup": "Votre livreur rejoint le lieu de retrait",
+  "rideStagePickedUp": "Colis récupéré",
+  "rideStageDelivering": "En route vers la destination",
+  "rideStageDelivered": "Colis livré",
+  "rideEta": "Arrivée dans {minutes} min",
+  "@rideEta": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "rideCancel": "Annuler la course",
+  "rideCancelledToast": "Course annulée.",
+  "rideDeliveredTitle": "Livraison\nterminée",
+  "rideDeliveredBody": "Montant à régler en espèces : {price} FCFA",
+  "@rideDeliveredBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "rideFinish": "Terminer"
+}

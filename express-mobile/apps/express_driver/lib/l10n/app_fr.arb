@@ -1,0 +1,290 @@
+{
+  "@@locale": "fr",
+  "appName": "Express",
+  "navAccount": "Compte",
+  "back": "Retour",
+  "cancel": "Annuler",
+  "currencyFcfa": "FCFA",
+  "welcomeEyebrow": "Express · Livreurs",
+  "welcomeHeadlineLine1": "Vos courses.",
+  "welcomeHeadlineLine2": "Vos conditions.",
+  "welcomeBody": "Recevez les demandes autour de vous, acceptez ou proposez votre propre prix.",
+  "welcomeStart": "Devenir livreur",
+  "welcomeHaveAccount": "J'ai déjà un compte",
+  "welcomeTicketPriceLabel": "Offre du client",
+  "welcomeTicketOfferLabel": "{zone} · 8,4 km",
+  "@welcomeTicketOfferLabel": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTicketOfferValue": "Vous arrivez en {minutes} min",
+  "@welcomeTicketOfferValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneTitle": "Votre numéro\nde téléphone",
+  "phoneSubtitle": "Nous vous envoyons un code par SMS pour vous connecter.",
+  "phonePlaceholder": "07 08 09 10 11",
+  "phoneContinue": "Recevoir le code",
+  "phoneDebugHint": "Numéros de test : …11 livreur actif, …77 dossier en validation, …00 bloqué, …13 trop de demandes, autre = nouveau livreur.",
+  "otpTitle": "Entrez le code",
+  "otpSubtitle": "Envoyé par SMS au {phone}",
+  "@otpSubtitle": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResendIn": "Renvoyer le code dans {time}",
+  "@otpResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpResend": "Renvoyer le code",
+  "otpVerifying": "Vérification…",
+  "otpResent": "Un nouveau code vient d'être envoyé.",
+  "otpDebugHint": "Prototype : le code 0000 est refusé, tout autre code est accepté.",
+  "signupEyebrow": "Devenir livreur",
+  "signupTitle": "Créons\nvotre compte",
+  "signupLastNameLabel": "Nom de famille",
+  "signupLastNameHint": "Diabaté",
+  "signupFirstNameLabel": "Prénom",
+  "signupFirstNameHint": "Awa",
+  "signupTerms": "En continuant, vous acceptez les conditions d'utilisation d'Express.",
+  "signupContinue": "Continuer",
+  "blockedTitle": "Votre compte\nest bloqué",
+  "blockedBody": "L'équipe Express a bloqué votre compte. Vous ne pouvez plus recevoir de courses pour le moment.",
+  "blockedReasonLabel": "Motif",
+  "blockedContactTitle": "Pour en savoir plus, contactez Express",
+  "blockedContactPhone": "+225 00 00 00 00 00",
+  "blockedContactDetails": "support@express.ci · tous les jours, 8h à 20h",
+  "blockedCall": "Appeler",
+  "blockedWhatsapp": "WhatsApp",
+  "blockedCallToast": "Appel au support Express…",
+  "blockedWhatsappToast": "Ouverture de WhatsApp…",
+  "signOut": "Se déconnecter",
+  "homeGreeting": "Bonjour {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersTitle": "Mes courses",
+  "ordersEmpty": "Aucune course pour l'instant.",
+  "ordersEmptyHint": "Vos courses effectuées apparaîtront ici.",
+  "accountTitle": "Compte",
+  "accountPhoneLabel": "Téléphone",
+  "failureNetwork": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+  "failureTimeout": "Le serveur met trop de temps à répondre. Réessayez.",
+  "failureServer": "Le serveur ne répond pas pour le moment. Réessayez plus tard.",
+  "failureRateLimited": "Trop de tentatives. Patientez quelques minutes.",
+  "failureInvalidCode": "Code incorrect. Réessayez.",
+  "failureUnauthorized": "Votre session a expiré. Reconnectez-vous.",
+  "failureUnknown": "Une erreur est survenue. Réessayez.",
+  "navHome": "Carte",
+  "navOrders": "Courses",
+  "navEarnings": "Gains",
+  "signupIdentityTitle": "Parlez-nous\nde vous",
+  "signupIdentitySubtitle": "Votre prénom est vu par les clients.",
+  "signupStepCounter": "Étape {current} sur {total}",
+  "@signupStepCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "signupZoneLabel": "Zone de travail",
+  "signupVehicleLabel": "Votre véhicule",
+  "signupNext": "Continuer",
+  "signupDocsTitle": "Vos\ndocuments",
+  "signupDocsSubtitle": "Ajoutez chaque document en photo. L'équipe Express les vérifie sous 24 h.",
+  "signupDocAdd": "Ajouter",
+  "signupDocAdded": "Ajouté",
+  "signupSubmit": "Envoyer mon dossier",
+  "signupSubmittedToast": "Dossier envoyé, {name}",
+  "@signupSubmittedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNameTooShort": "Entrez au moins 2 lettres.",
+  "errorDocumentsMissing": "Ajoutez tous les documents pour continuer.",
+  "zoneCocody": "Cocody",
+  "zonePlateau": "Plateau",
+  "zoneMarcory": "Marcory",
+  "zoneYopougon": "Yopougon",
+  "zoneAbobo": "Abobo",
+  "vehicleMoto": "Moto",
+  "vehicleTricycle": "Tricycle",
+  "vehicleCar": "Voiture",
+  "documentIdentity": "Pièce d'identité",
+  "documentLicense": "Permis de conduire",
+  "documentRegistration": "Carte grise",
+  "documentInsurance": "Assurance",
+  "documentPhoto": "Photo de profil",
+  "pendingTitle": "Dossier en\ncours de validation",
+  "pendingBody": "Nous vérifions vos documents. Vous serez prévenu par SMS dès que votre compte sera actif.",
+  "pendingStepReceived": "Dossier reçu",
+  "pendingStepReview": "Vérification des documents",
+  "pendingStepActive": "Compte activé",
+  "pendingEta": "Délai habituel : moins de 24 h",
+  "pendingSimulate": "Simuler la validation (dev)",
+  "pendingApprovedToast": "Compte validé. Bienvenue !",
+  "homeOfflineTitle": "Vous êtes hors ligne",
+  "homeOfflineBody": "Passez en ligne pour recevoir des courses autour de vous.",
+  "earningsTitle": "Gains",
+  "earningsEmpty": "Aucun gain pour l'instant.",
+  "earningsEmptyHint": "Vos revenus et votre crédit apparaîtront ici.",
+  "accountVehicleLine": "Véhicule : {value}",
+  "@accountVehicleLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "accountZoneLine": "Zone : {value}",
+  "@accountZoneLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "signupDocEdit": "Modifier",
+  "documentSheetCamera": "Prendre une photo",
+  "documentSheetGallery": "Choisir dans la galerie",
+  "documentSheetRemove": "Retirer la photo",
+  "signupVehicleSoon": "D'autres véhicules arriveront bientôt.",
+  "failurePermission": "Autorisez l'accès à l'appareil photo ou aux photos dans les réglages du téléphone.",
+  "failureInsufficientCredit": "Crédit insuffisant : rechargez votre compte pour recevoir des courses.",
+  "onlineLabel": "En ligne",
+  "offlineLabel": "Hors ligne",
+  "dispatchWaitingTitle": "En attente d'une course",
+  "dispatchWaitingBody": "Restez sur l'application : une demande arrive bientôt.",
+  "requestTitle": "Nouvelle course",
+  "requestRoute": "{pickup} → {dropoff}",
+  "@requestRoute": {
+    "placeholders": {
+      "pickup": {
+        "type": "String"
+      },
+      "dropoff": {
+        "type": "String"
+      }
+    }
+  },
+  "requestMeta": "{km} km · {minutes} min",
+  "@requestMeta": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "requestInsulated": "Sac isotherme requis",
+  "requestClientPrice": "Prix proposé par le client",
+  "requestAccept": "Accepter {price} FCFA",
+  "@requestAccept": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "requestCounter": "Proposer {price} FCFA",
+  "@requestCounter": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "requestDecline": "Ignorer",
+  "requestCounterHint": "Contre-offre : de {min} à {max} FCFA",
+  "@requestCounterHint": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "counterDecrease": "Baisser le prix",
+  "counterIncrease": "Augmenter le prix",
+  "jobToPickupTitle": "Rejoignez le retrait",
+  "jobToDropoffTitle": "Livrez le colis",
+  "jobPickedUp": "J'ai récupéré le colis",
+  "jobConfirmDelivery": "Confirmer la livraison",
+  "jobCollectCash": "Encaissez {price} FCFA en espèces",
+  "@jobCollectCash": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "jobPickupLabel": "Retrait",
+  "jobDropoffLabel": "Livraison",
+  "settlementTitle": "Course\nterminée",
+  "settlementCash": "Espèces encaissées",
+  "settlementFee": "Frais Express (déduits du crédit)",
+  "settlementNet": "Gain net",
+  "settlementFinish": "Continuer",
+  "earningsBalanceLabel": "Crédit disponible",
+  "earningsToday": "Aujourd'hui",
+  "earningsTodayNet": "{amount} FCFA gagnés",
+  "@earningsTodayNet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsDeliveries": "{count} courses livrées",
+  "@earningsDeliveries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "earningsRecharge": "Recharger mon crédit",
+  "earningsHistory": "Derniers mouvements",
+  "earningsTxRecharge": "Recharge",
+  "earningsTxFee": "Frais de course",
+  "rechargeTitle": "Recharger mon crédit",
+  "rechargeNote": "Le paiement par mobile money arrive bientôt : pour l'instant la recharge est simulée.",
+  "rechargeToast": "Crédit rechargé.",
+  "rechargeSigned": "{amount} FCFA",
+  "@rechargeSigned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

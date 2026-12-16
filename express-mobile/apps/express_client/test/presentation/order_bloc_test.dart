@@ -1,0 +1,222 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:core/core.dart';
+import 'package:express_client/domain/entities/order/delivery_mode.dart';
+import 'package:express_client/domain/entities/order/order_draft.dart';
+import 'package:express_client/domain/entities/order/order_field.dart';
+import 'package:express_client/domain/entities/order/order_form_error.dart';
+import 'package:express_client/domain/entities/order/place.dart';
+import 'package:express_client/domain/entities/order/place_suggestion.dart';
+import 'package:express_client/domain/entities/order/placed_order.dart';
+import 'package:express_client/domain/entities/order/route_quote.dart';
+import 'package:express_client/domain/usecases/order/compute_price_range_use_case.dart';
+import 'package:express_client/domain/usecases/order/get_quote_params.dart';
+import 'package:express_client/domain/usecases/order/get_quote_use_case.dart';
+import 'package:express_client/domain/usecases/order/place_order_use_case.dart';
+import 'package:express_client/domain/usecases/order/resolve_place_use_case.dart';
+import 'package:express_client/domain/usecases/order/search_places_use_case.dart';
+import 'package:express_client/domain/usecases/order/validate_order_use_case.dart';
+import 'package:express_client/presentation/order/bloc/order_bloc.dart';
+import 'package:express_client/presentation/order/bloc/order_event.dart';
+import 'package:express_client/presentation/order/bloc/order_state.dart';
+import 'package:express_client/presentation/order/bloc/order_status.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockSearch extends Mock implements SearchPlacesUseCase {}
+
+class MockResolve extends Mock implements ResolvePlaceUseCase {}
+
+class MockQuote extends Mock implements GetQuoteUseCase {}
+
+class MockPlace extends Mock implements PlaceOrderUseCase {}
+
+const a = Place(
+  id: 'a',
+  name: 'Angré',
+  area: 'Cocody',
+  latitude: 0,
+  longitude: 0,
+);
+const b = Place(
+  id: 'b',
+  name: 'Plateau',
+  area: 'Plateau',
+  latitude: 1,
+  longitude: 1,
+);
+const sa = PlaceSuggestion(id: 'a', title: 'Angré', subtitle: 'Cocody');
+const sb = PlaceSuggestion(id: 'b', title: 'Plateau', subtitle: 'Plateau');
+const quote = RouteQuote(
+  distanceKm: 8.4,
+  durationMinutes: 22,
+  standardPrice: 1350,
+);
+
+void main() {
+  late MockSearch search;
+  late MockResolve resolve;
+  late MockQuote getQuote;
+  late MockPlace placeOrder;
+
+  setUpAll(() {
+    registerFallbackValue(sa);
+    registerFallbackValue(const GetQuoteParams(pickup: a, dropoff: b));
+    registerFallbackValue(
+      const OrderDraft(
+        pickup: a,
+        dropoff: b,
+        mode: DeliveryMode.standard,
+        needsInsulatedBag: false,
+        recipientPhone: '',
+        price: 0,
+      ),
+    );
+  });
+  setUp(() {
+    search = MockSearch();
+    resolve = MockResolve();
+    getQuote = MockQuote();
+    placeOrder = MockPlace();
+    when(() => search(any())).thenAnswer((_) async => const Success([sa, sb]));
+    when(() => resolve(sa)).thenAnswer((_) async => const Success(a));
+    when(() => resolve(sb)).thenAnswer((_) async => const Success(b));
+    when(() => getQuote(any())).thenAnswer((_) async => const Success(quote));
+  });
+
+  OrderBloc build() => OrderBloc(
+    search,
+    resolve,
+    getQuote,
+    placeOrder,
+    const ComputePriceRangeUseCase(),
+    const ValidateOrderUseCase(),
+  );
+
+  Future<void> pickRoute(OrderBloc bloc) async {
+    bloc.add(const OrderQueryChanged(field: OrderField.pickup, text: ''));
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const OrderPlaceSelected(sa));
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const OrderPlaceSelected(sb));
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  blocTest<OrderBloc, OrderState>(
+    'trajet incomplet : erreur et aucun appel',
+    build: build,
+    act: (b) => b.add(const OrderRouteSubmitted()),
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.errors, {OrderFormError.routeIncomplete});
+      verifyNever(() => getQuote(any()));
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'départ puis destination choisis : estimation, prix recommandé standard',
+    build: build,
+    act: (b) async {
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (bloc) {
+      expect(bloc.state.pickup, a);
+      expect(bloc.state.dropoff, b);
+      expect(bloc.state.status, OrderStatus.quoted);
+      expect(bloc.state.price, 1350);
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'changer de mode remet le prix au recommandé du nouveau mode',
+    build: build,
+    act: (b) async {
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+      await Future<void>.delayed(Duration.zero);
+      b
+        ..add(const OrderPriceStepped(2))
+        ..add(const OrderModeSelected(DeliveryMode.urgent));
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.mode, DeliveryMode.urgent);
+      expect(b.state.price, 1750);
+      expect(b.state.range!.min, 1250);
+      expect(b.state.range!.max, 2650);
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'le prix reste dans la fourchette',
+    build: build,
+    act: (b) async {
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+      await Future<void>.delayed(Duration.zero);
+      for (var i = 0; i < 40; i++) {
+        b.add(const OrderPriceStepped(-1));
+      }
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) => expect(b.state.price, 950),
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'destinataire invalide : pas de validation ; valide : detailsConfirmed',
+    build: build,
+    act: (b) async {
+      b.add(const OrderDetailsSubmitted());
+      await Future<void>.delayed(Duration.zero);
+      expect(b.state.errors, {OrderFormError.recipientInvalid});
+      b
+        ..add(const OrderRecipientChanged('0708091011'))
+        ..add(const OrderDetailsSubmitted());
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) => expect(b.state.status, OrderStatus.detailsConfirmed),
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'envoi : la commande est enregistrée avec le prix proposé',
+    build: () {
+      when(() => placeOrder(any())).thenAnswer(
+        (_) async => const Success(
+          PlacedOrder(id: 'o1', price: 1350, mode: DeliveryMode.standard),
+        ),
+      );
+      return build();
+    },
+    act: (b) async {
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const OrderSubmitted());
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.status, OrderStatus.placed);
+      expect(b.state.placedOrder?.id, 'o1');
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'échec réseau à l’estimation : status failure',
+    build: () {
+      when(
+        () => getQuote(any()),
+      ).thenAnswer((_) async => const ErrorResult(NetworkFailure()));
+      return build();
+    },
+    act: (b) async {
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.status, OrderStatus.failure);
+      expect(b.state.failure, const NetworkFailure());
+    },
+  );
+}

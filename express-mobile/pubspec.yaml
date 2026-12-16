@@ -1,0 +1,63 @@
+name: express_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.12.2
+
+workspace:
+  - apps/express_client
+  - apps/express_driver
+  - packages/core
+  - packages/design_system
+
+dev_dependencies:
+  melos: ^8.10.1
+  analyzer: any
+  flutter_lints: ^6.0.0
+
+melos:
+  scripts:
+    gen:
+      description: build_runner (injectable) + gen-l10n.
+      run: melos run gen:build && melos run gen:l10n
+    gen:build:
+      description: Génère le code injectable.
+      exec: dart run build_runner build --delete-conflicting-outputs
+      packageFilters:
+        dependsOn: build_runner
+    gen:l10n:
+      description: Génère les localisations là où l10n.yaml existe.
+      exec: flutter gen-l10n
+      packageFilters:
+        fileExists: l10n.yaml
+    format:
+      description: Vérifie le formatage (échoue si non formaté).
+      run: dart format --set-exit-if-changed apps packages tool
+    format:fix:
+      description: Formate le code.
+      run: dart format apps packages tool
+    analyze:
+      description: dart analyze strict (infos fatales).
+      exec: dart analyze --fatal-infos .
+    arch:
+      description: Garde-fou d'architecture (tool/arch_check.dart).
+      run: dart run tool/arch_check.dart apps packages
+    test:
+      description: Tests de chaque package qui en a.
+      exec: flutter test
+      packageFilters:
+        dirExists: test
+    gate:
+      description: Gate PR = gen + format + analyze + arch + test.
+      run: melos run gen && melos run format && melos run analyze && melos run arch && melos run test
+    run:client:
+      description: Lance l'app client.
+      run: cd apps/express_client && flutter run -t lib/main_dev.dart --dart-define-from-file=../../env/secrets.json
+    run:driver:
+      description: Lance l'app livreur.
+      run: cd apps/express_driver && flutter run -t lib/main_dev.dart --dart-define-from-file=../../env/secrets.json
+    clean:
+      description: Nettoie les builds.
+      exec: flutter clean
+      packageFilters:
+        flutter: true

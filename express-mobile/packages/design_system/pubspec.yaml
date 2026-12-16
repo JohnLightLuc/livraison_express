@@ -1,0 +1,48 @@
+name: design_system
+publish_to: none
+description: Design system Express — tokens, thème clair/sombre, animations, atoms, molecules, organisms.
+
+environment:
+  sdk: ^3.12.2
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  core:
+    path: ../core
+  flutter_hooks: ^0.21.0
+  flutter_svg: ^2.0.10
+  liquid_glass_widgets: ^1.30.0
+  google_maps_flutter: ^2.18.1
+  lucide_icons_flutter: ^4.0.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces.ttf
+          weight: 500
+        - asset: assets/fonts/Fraunces.ttf
+          weight: 600
+        - asset: assets/fonts/Fraunces.ttf
+          weight: 700
+        - asset: assets/fonts/Fraunces.ttf
+          weight: 800
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 400
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 500
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 600
+        - asset: assets/fonts/InstrumentSans.ttf
+          weight: 700
