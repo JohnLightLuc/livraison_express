@@ -9,8 +9,7 @@ void main() {
     title: title,
     body: 'Texte $title',
     tint: const Color(0xFFEEEEEE),
-    sceneBuilder: (context, delta) =>
-        AppParallaxLayer(delta: delta, depth: 0.3, child: Text('scène $title')),
+    glyph: AppGlyphs.e,
   );
 
   Future<void> pump(WidgetTester tester, VoidCallback onFinished) => pumpApp(

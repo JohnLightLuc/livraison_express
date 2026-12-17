@@ -5,10 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/l10n_x.dart';
 import '../bloc/onboarding_bloc.dart';
 import '../bloc/onboarding_event.dart';
-import '../widgets/cash_scene.dart';
-import '../widgets/order_scene.dart';
-import '../widgets/price_scene.dart';
-import '../widgets/track_scene.dart';
 
 /// Introduction du premier lancement : quatre pages animées à parallaxe.
 class OnboardingPage extends StatelessWidget {
@@ -35,25 +31,25 @@ class OnboardingPage extends StatelessWidget {
             title: l10n.onboardingC1Title,
             body: l10n.onboardingC1Body,
             tint: tokens.brandTint,
-            sceneBuilder: (context, delta) => OrderScene(delta: delta),
+            glyph: AppGlyphs.e,
           ),
           AppOnboardingSlide(
             title: l10n.onboardingC2Title,
             body: l10n.onboardingC2Body,
             tint: tokens.accentTint,
-            sceneBuilder: (context, delta) => PriceScene(delta: delta),
+            glyph: AppGlyphs.tag,
           ),
           AppOnboardingSlide(
             title: l10n.onboardingC3Title,
             body: l10n.onboardingC3Body,
             tint: tokens.infoTint,
-            sceneBuilder: (context, delta) => TrackScene(delta: delta),
+            glyph: AppGlyphs.pin,
           ),
           AppOnboardingSlide(
             title: l10n.onboardingC4Title,
             body: l10n.onboardingC4Body,
             tint: tokens.brandTint,
-            sceneBuilder: (context, delta) => CashScene(delta: delta),
+            glyph: AppGlyphs.banknote,
           ),
         ],
       ),

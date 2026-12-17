@@ -9,11 +9,13 @@ import '../motion/app_motion_x.dart';
 import '../tokens/app_curves.dart';
 import '../tokens/app_durations.dart';
 import '../tokens/app_spacing.dart';
+import 'app_morph_glyph.dart';
 import 'app_onboarding_slide.dart';
 import 'app_page_dots.dart';
+import 'depth_field_painter.dart';
 
-/// Introduction en pages : défilement vertical, scène à parallaxe, texte qui
-/// s'estompe, repères qui s'étirent et fond qui change de teinte.
+/// Introduction en pages : défilement vertical, pictogramme qui se transforme,
+/// décor sur trois plans, texte qui défile et fond qui change de teinte.
 class AppOnboardingPager extends HookWidget {
   /// Crée l'introduction ; [onFinished] est appelé par « Commencer » et « Passer ».
   const AppOnboardingPager({
@@ -42,6 +44,7 @@ class AppOnboardingPager extends HookWidget {
 
   static const double _sceneFlex = 11;
   static const double _textFlex = 7;
+  static const double _glyphInset = 88;
   static const double _textShift = 0.1;
 
   @override
@@ -88,6 +91,42 @@ class AppOnboardingPager extends HookWidget {
                 Expanded(
                   child: Stack(
                     children: [
+                      Positioned.fill(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              flex: _sceneFlex.round(),
+                              child: SizedBox.expand(
+                                child: CustomPaint(
+                                  painter: DepthFieldPainter(
+                                    page: page,
+                                    far: tokens.brand,
+                                    near: tokens.accent,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const Spacer(flex: 7),
+                          ],
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              flex: _sceneFlex.round(),
+                              child: Padding(
+                                padding: const EdgeInsets.all(_glyphInset),
+                                child: AppMorphGlyph(
+                                  shapes: [for (final s in slides) s.glyph],
+                                  page: page,
+                                ),
+                              ),
+                            ),
+                            const Spacer(flex: 7),
+                          ],
+                        ),
+                      ),
                       PageView.builder(
                         controller: controller,
                         scrollDirection: Axis.vertical,
@@ -97,10 +136,7 @@ class AppOnboardingPager extends HookWidget {
                           final delta = i - page;
                           return Column(
                             children: [
-                              Expanded(
-                                flex: _sceneFlex.round(),
-                                child: slides[i].sceneBuilder(context, delta),
-                              ),
+                              const Spacer(flex: 11),
                               Expanded(
                                 flex: _textFlex.round(),
                                 child: Opacity(

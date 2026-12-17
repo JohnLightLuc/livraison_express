@@ -5,10 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/l10n_x.dart';
 import '../bloc/onboarding_bloc.dart';
 import '../bloc/onboarding_event.dart';
-import '../widgets/counter_scene.dart';
-import '../widgets/freedom_scene.dart';
-import '../widgets/radar_scene.dart';
-import '../widgets/wallet_scene.dart';
 
 /// Introduction du premier lancement : quatre pages animées à parallaxe.
 class OnboardingPage extends StatelessWidget {
@@ -35,25 +31,25 @@ class OnboardingPage extends StatelessWidget {
             title: l10n.onboardingD1Title,
             body: l10n.onboardingD1Body,
             tint: tokens.brandTint,
-            sceneBuilder: (context, delta) => RadarScene(delta: delta),
+            glyph: AppGlyphs.e,
           ),
           AppOnboardingSlide(
             title: l10n.onboardingD2Title,
             body: l10n.onboardingD2Body,
             tint: tokens.accentTint,
-            sceneBuilder: (context, delta) => CounterScene(delta: delta),
+            glyph: AppGlyphs.tag,
           ),
           AppOnboardingSlide(
             title: l10n.onboardingD3Title,
             body: l10n.onboardingD3Body,
             tint: tokens.infoTint,
-            sceneBuilder: (context, delta) => WalletScene(delta: delta),
+            glyph: AppGlyphs.banknote,
           ),
           AppOnboardingSlide(
             title: l10n.onboardingD4Title,
             body: l10n.onboardingD4Body,
             tint: tokens.brandTint,
-            sceneBuilder: (context, delta) => FreedomScene(delta: delta),
+            glyph: AppGlyphs.moto,
           ),
         ],
       ),

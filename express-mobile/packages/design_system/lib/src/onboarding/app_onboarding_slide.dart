@@ -1,13 +1,15 @@
 import 'package:flutter/widgets.dart';
 
-/// Une page d'introduction : scène animée, titre, texte et teinte de fond.
+import 'glyph_shape.dart';
+
+/// Une page d'introduction : pictogramme, titre, texte et teinte de fond.
 class AppOnboardingSlide {
-  /// Crée une page ; [sceneBuilder] reçoit `index - page` pour la parallaxe.
+  /// Crée une page ; [glyph] est la forme que le pictogramme prend sur cette page.
   const AppOnboardingSlide({
     required this.title,
     required this.body,
     required this.tint,
-    required this.sceneBuilder,
+    required this.glyph,
   });
 
   /// Titre.
@@ -19,6 +21,6 @@ class AppOnboardingSlide {
   /// Teinte du fond quand la page est affichée.
   final Color tint;
 
-  /// Construit la scène pour un écart [delta] à la page courante.
-  final Widget Function(BuildContext context, double delta) sceneBuilder;
+  /// Forme du pictogramme sur cette page.
+  final GlyphShape glyph;
 }
