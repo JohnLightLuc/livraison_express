@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { Button } from '@/components/button';
 
 type Props = { title: string; onClose: () => void; children: ReactNode };
 
@@ -29,5 +30,18 @@ export function Dialog({ title, onClose, children }: Props) {
             </h2>
             {children}
         </dialog>
+    );
+}
+
+export function DialogActions({ label, cancelLabel = 'Annuler', danger = false, disabled, onClose }: { label: string; cancelLabel?: string; danger?: boolean; disabled: boolean; onClose: () => void }) {
+    return (
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <Button variant="secondary" onClick={onClose}>
+                {cancelLabel}
+            </Button>
+            <Button type="submit" variant={danger ? 'danger' : 'primary'} disabled={disabled}>
+                {label}
+            </Button>
+        </div>
     );
 }

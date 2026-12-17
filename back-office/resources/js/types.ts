@@ -39,3 +39,15 @@ export type Driver = {
     submitted_at: string | null;
     documents?: DriverDocument[];
 };
+
+export type Pagination = { page: number; last_page: number; total: number };
+
+export type Recharge = {
+    id: number;
+    amount: number;
+    bonus: number;
+    driver: { code: string; name: string };
+    staff: string | null;
+    created_at: string;
+    correction: { reason: string; staff: string | null; at: string } | null;
+};

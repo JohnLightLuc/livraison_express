@@ -61,9 +61,13 @@ class ExpressApi
             throw ValidationException::withMessages($response->json('errors'));
         }
         if ($response->failed()) {
-            throw new ActionRefused($response->clientError() && $response->json('code')
-                ? $response->json('message')
-                : ($response->status() === 404 ? 'Cet élément n\'existe plus.' : self::UNAVAILABLE));
+            $code = $response->clientError() ? $response->json('code') : null;
+
+            throw new ActionRefused(match (true) {
+                $code !== null => $response->json('message'),
+                $response->status() === 404 => 'Cet élément n\'existe plus.',
+                default => self::UNAVAILABLE,
+            }, $code);
         }
 
         return $response;

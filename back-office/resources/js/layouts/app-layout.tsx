@@ -3,7 +3,10 @@ import type { ReactNode } from 'react';
 import { Flash } from '@/components/flash';
 import type { SharedProps } from '@/types';
 
-const menu = [{ label: 'Livreurs', path: '/livreurs', href: '/livreurs?status=pending_review', permission: 'review_drivers' }];
+const menu = [
+    { label: 'Livreurs', path: '/livreurs', href: '/livreurs?status=pending_review', permission: 'review_drivers' },
+    { label: 'Recharges', path: '/recharges', href: '/recharges', permission: 'recharge_drivers' },
+];
 
 export function AppLayout({ title, children }: { title: string; children: ReactNode }) {
     const { url, props } = usePage<SharedProps>();

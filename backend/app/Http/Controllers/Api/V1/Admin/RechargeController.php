@@ -49,10 +49,20 @@ class RechargeController extends Controller
         );
     }
 
+    /** Annule une recharge saisie par erreur : le bon montant se saisit ensuite comme une nouvelle recharge. */
+    public function correct(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+        $recharge = CreditTransaction::where('type', CreditType::Recharge)->findOrFail($id);
+        $this->credit->correct($recharge, $data['reason'], $request->user());
+
+        return response()->json(['data' => [...$this->describe($recharge), 'balance' => $this->credit->balance($recharge->driver)]]);
+    }
+
     public function index(): JsonResponse
     {
         return response()->json(
-            CreditTransaction::with('driver.driverProfile', 'staff', 'bonus')->where('type', CreditType::Recharge)
+            CreditTransaction::with('driver.driverProfile', 'staff', 'bonus', 'correction.staff')->where('type', CreditType::Recharge)
                 ->latest('id')->paginate(20)->through($this->describe(...)),
         );
     }
@@ -67,6 +77,11 @@ class RechargeController extends Controller
             'driver' => ['code' => $recharge->driver->driverProfile->code, 'name' => $recharge->driver->shortName()],
             'staff' => $recharge->staff?->fullName(),
             'created_at' => $recharge->created_at->toIso8601String(),
+            'correction' => $recharge->correction === null ? null : [
+                'reason' => $recharge->correction->reason,
+                'staff' => $recharge->correction->staff?->fullName(),
+                'at' => $recharge->correction->created_at->toIso8601String(),
+            ],
         ];
     }
 

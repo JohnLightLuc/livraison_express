@@ -299,15 +299,18 @@ Le crédit d'un livreur est la **somme** de ses mouvements. Un mouvement ne se m
 |---|---|---|---|
 | `id` | bigint | non | Clé primaire |
 | `driver_id` | bigint | non | Vers `users.id` |
-| `type` | varchar(20) | non | `recharge`, `bonus`, `fee` |
+| `type` | varchar(20) | non | `recharge`, `bonus`, `fee`, `correction` |
 | `amount` | integer | non | Francs CFA, négatif pour un débit |
 | `delivery_id` | character(26) | oui | Course concernée, obligatoire pour `fee` |
-| `staff_id` | bigint | oui | Agent qui a encaissé, vers `staff.id`. Vide pour une commande du serveur |
-| `reference` | uuid | oui | Identifiant d'une recharge du back-office, partagé avec son bonus |
+| `staff_id` | bigint | oui | Agent qui a encaissé ou annulé, vers `staff.id`. Vide pour une commande du serveur |
+| `reference` | uuid | oui | Identifiant d'une recharge, partagé avec son bonus |
+| `corrects_id` | bigint | oui | Recharge annulée, vers `credit_transactions.id`. Seulement pour `correction` |
+| `reason` | text | oui | Motif de l'annulation. Seulement pour `correction` |
 | `created_at` | timestamp | non | Date du mouvement |
 
-- **Unicité** : un seul mouvement `fee` par course ; (`reference`, `type`), pour qu'une recharge envoyée deux fois ne compte qu'une fois. **Index** : (`driver_id`, `created_at`).
-- Le solde peut passer légèrement sous zéro : 12 % d'une course chère dépassent le crédit minimum de 500 F.
+- **Unicité** : un seul mouvement `fee` par course ; (`reference`, `type`), pour qu'une recharge envoyée deux fois ne compte qu'une fois ; `corrects_id`, pour qu'elle ne s'annule qu'une fois. **Index** : (`driver_id`, `created_at`).
+- **Contrainte `credit_transactions_correction_check`** : `corrects_id` et `reason` sont renseignés si, et seulement si, `type = correction`, et le montant est négatif.
+- Le solde peut passer sous zéro : légèrement, quand 12 % d'une course chère dépassent le crédit minimum de 500 F, ou davantage après l'annulation d'une recharge déjà utilisée.
 
 ### 3.10 `disputes`
 
@@ -366,6 +369,7 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 | `account.unblocked` | Compte | |
 | `dispute.resolved` | Litige | `resolution` |
 | `credit.recharged` | Compte | `amount`, `bonus` |
+| `credit.corrected` | Compte | `recharge_id`, `amount`, `reason` |
 | `setting.updated` | | `key`, `old`, `new` |
 
 ### 3.13 `staff`

@@ -2,13 +2,14 @@ import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Button } from '@/components/button';
 import { controlClass } from '@/components/field';
+import { PageLinks } from '@/components/page-links';
 import { AccountPill, accountStatuses } from '@/components/status-pill';
 import { AppLayout } from '@/layouts/app-layout';
 import { formatDate, formatPhone, fullName } from '@/lib/format';
-import type { AccountStatus, Driver } from '@/types';
+import type { AccountStatus, Driver, Pagination } from '@/types';
 
 type Filters = { status: AccountStatus | null; q: string | null };
-type Props = { drivers: Driver[]; filters: Filters; pagination: { page: number; last_page: number; total: number } };
+type Props = { drivers: Driver[]; filters: Filters; pagination: Pagination };
 
 const tabs: { status: AccountStatus | null; label: string }[] = [
     { status: 'pending_review', label: accountStatuses.pending_review.label },
@@ -119,16 +120,7 @@ export default function Drivers({ drivers, filters, pagination }: Props) {
                             </tbody>
                         </table>
                     </div>
-                    <div className="mt-4 flex items-center justify-between gap-4 text-sm text-muted">
-                        <p>
-                            {pagination.total} livreur{pagination.total > 1 ? 's' : ''}
-                            {pagination.last_page > 1 && `, page ${pagination.page} sur ${pagination.last_page}`}
-                        </p>
-                        <div className="flex gap-5 font-semibold text-brand">
-                            {pagination.page > 1 && <Link href={listUrl(filters, pagination.page - 1)}>Précédent</Link>}
-                            {pagination.page < pagination.last_page && <Link href={listUrl(filters, pagination.page + 1)}>Suivant</Link>}
-                        </div>
-                    </div>
+                    <PageLinks pagination={pagination} label="livreur" href={(page) => listUrl(filters, page)} />
                 </>
             )}
         </AppLayout>

@@ -15,3 +15,7 @@ export const fullName = (driver: Pick<Driver, 'first_name' | 'last_name'>) =>
 
 /** Date du jour à Abidjan (UTC), au format de l'API. */
 export const isPast = (date: string) => date < new Date().toISOString().slice(0, 10);
+
+/** 10 000 : l'espace fine du français est trop étroite dans notre police. */
+export const formatNumber = (value: number) => new Intl.NumberFormat('fr-FR').format(value).replace(/\u202f/g, '\u00a0');
+export const formatMoney = (amount: number) => `${formatNumber(amount)}\u00a0F`;

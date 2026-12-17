@@ -5,11 +5,13 @@ namespace Tests\Feature\Admin;
 use App\Enums\AccountStatus;
 use App\Enums\DocumentStatus;
 use App\Enums\StaffRole;
+use App\Jobs\SendSms;
 use App\Models\AuditLog;
 use App\Models\Staff;
 use App\Models\User;
 use App\Services\DriverCredit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -147,6 +149,56 @@ class BackOfficeTest extends TestCase
             ->assertJsonPath('data.0.amount', 10000)
             ->assertJsonPath('data.0.driver.code', $driver->driverProfile->code)
             ->assertJsonPath('data.0.staff', $staff->fullName());
+    }
+
+    public function test_an_admin_corrects_a_wrong_recharge_once(): void
+    {
+        Queue::fake([SendSms::class]);
+        $driver = User::factory()->driver()->create();
+        $driver->driverProfile->update(['is_online' => true]);
+        $staff = $this->actAs(StaffRole::Admin);
+        $id = $this->recharge(['code' => $driver->driverProfile->code, 'amount' => 10000])->json('data.id');
+        $url = "/api/v1/admin/recharges/{$id}/correct";
+
+        $this->postJson($url)->assertJsonValidationErrors('reason');
+        $this->postJson($url, ['reason' => 'Un zéro de trop'])->assertOk()
+            ->assertJsonPath('data.amount', 10000)->assertJsonPath('data.balance', 0)
+            ->assertJsonPath('data.correction.reason', 'Un zéro de trop')->assertJsonPath('data.correction.staff', $staff->fullName());
+        $this->postJson($url, ['reason' => 'Encore'])->assertConflict()->assertJsonPath('code', 'already_corrected');
+
+        $this->assertSame([10000, 1000, -11000], $driver->creditTransactions()->orderBy('id')->pluck('amount')->all());
+        $this->assertFalse($driver->driverProfile->refresh()->is_online);
+        $this->getJson('/api/v1/admin/recharges')->assertJsonCount(1, 'data')->assertJsonPath('data.0.correction.reason', 'Un zéro de trop');
+        $log = AuditLog::where('action', 'credit.corrected')->sole();
+        $this->assertSame($staff->id, $log->actor_id);
+        $this->assertEquals(['recharge_id' => $id, 'amount' => -11000, 'reason' => 'Un zéro de trop'], $log->properties);
+        Queue::assertPushed(fn (SendSms $sms) => str_contains($sms->message, 'annulée') && str_contains($sms->message, 'crédit : 0 F'));
+    }
+
+    public function test_a_correction_can_make_the_credit_negative(): void
+    {
+        $driver = User::factory()->driver()->create();
+        $recharge = app(DriverCredit::class)->recharge($driver, 10000);
+        $driver->creditTransactions()->create(['type' => 'bonus', 'amount' => -4000]);
+        $this->actAs(StaffRole::Admin);
+
+        // Une recharge faite depuis le serveur reprend aussi son bonus.
+        $this->postJson("/api/v1/admin/recharges/{$recharge->id}/correct", ['reason' => 'Mauvais livreur'])
+            ->assertOk()->assertJsonPath('data.balance', -4000);
+    }
+
+    public function test_only_an_admin_corrects_and_only_a_recharge(): void
+    {
+        $driver = User::factory()->driver()->create();
+        $recharge = app(DriverCredit::class)->recharge($driver, 10000);
+
+        foreach ([StaffRole::Finance, StaffRole::Operations, StaffRole::Support] as $role) {
+            $this->actAs($role);
+            $this->postJson("/api/v1/admin/recharges/{$recharge->id}/correct", ['reason' => 'x'])->assertForbidden();
+        }
+        $this->actAs(StaffRole::Admin);
+        $bonus = $driver->creditTransactions()->where('type', 'bonus')->sole();
+        $this->postJson("/api/v1/admin/recharges/{$bonus->id}/correct", ['reason' => 'x'])->assertNotFound();
     }
 
     public function test_support_blocks_and_unblocks_a_client(): void

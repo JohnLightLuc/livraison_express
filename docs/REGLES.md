@@ -115,6 +115,13 @@ Le bonus de recharge est un coût marketing : Express encaisse 10 000 F mais cr�
 
 Seuls les rôles qui ont la permission « Enregistrer une recharge livreur » peuvent saisir une recharge.
 
+### 3.2 Recharge saisie par erreur
+
+- Seul un administrateur peut annuler une recharge, avec un **motif obligatoire** inscrit au journal.
+- Toute la recharge est annulée, bonus compris, par un mouvement inverse. La recharge d'origine reste visible. Le bon montant se saisit ensuite comme une nouvelle recharge.
+- Une recharge ne s'annule qu'une fois. Le livreur est prévenu par SMS.
+- Le crédit peut devenir **négatif** si le livreur en a déjà utilisé une partie. Sous le crédit minimum, il passe hors ligne **[à valider]**.
+
 ---
 
 ## 4. Calcul du prix recommandé
@@ -467,6 +474,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | Modifier les prix et seuils | oui | oui | non | non |
 | Valider les livreurs et leurs documents | oui | oui | non | non |
 | Enregistrer une recharge livreur | oui | oui | non | oui |
+| Annuler une recharge | oui | non | non | non |
 | Bloquer un client | oui | oui | oui | non |
 | Exporter les données | oui | non | non | oui |
 | Gérer l'équipe et les rôles | oui | non | non | non |
@@ -477,7 +485,7 @@ Le rôle Administrateur garde toutes les permissions et ne peut pas être modifi
 Précisions de la version 1 **[à valider]** :
 
 - La double authentification utilise une application (Google Authenticator ou équivalent), sans SMS.
-- Les permissions des trois autres rôles sont modifiables, sauf « Gérer l'équipe et les rôles » et « Accéder à la sécurité et au journal », réservées à l'administrateur.
+- Les permissions des trois autres rôles sont modifiables, sauf « Annuler une recharge », « Gérer l'équipe et les rôles » et « Accéder à la sécurité et au journal », réservées à l'administrateur.
 - Bloquer ou débloquer un livreur demande la permission « Valider les livreurs et leurs documents ».
 - Un administrateur ne peut pas modifier ses propres droits ni désactiver son compte.
 
@@ -485,7 +493,7 @@ Précisions de la version 1 **[à valider]** :
 
 ## 13. Journal d'audit
 
-Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et échecs de connexion, changements de prix et de paramètres, ouvertures, validations et refus de documents, activations et suspensions de livreurs, recharges de crédit, blocages de clients, exports de données, changements de rôles et de permissions.
+Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et échecs de connexion, changements de prix et de paramètres, ouvertures, validations et refus de documents, activations et suspensions de livreurs, recharges de crédit et leurs annulations, blocages de clients, exports de données, changements de rôles et de permissions.
 
 ---
 

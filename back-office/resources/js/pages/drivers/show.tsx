@@ -1,7 +1,7 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/button';
-import { Dialog } from '@/components/dialog';
+import { Dialog, DialogActions } from '@/components/dialog';
 import { Field, controlClass } from '@/components/field';
 import { AccountPill, DocumentPill } from '@/components/status-pill';
 import { AppLayout } from '@/layouts/app-layout';
@@ -283,18 +283,5 @@ function UnblockDialog({ driver, onClose }: { driver: Driver; onClose: () => voi
                 <DialogActions onClose={onClose} label="Débloquer" disabled={form.processing} />
             </form>
         </Dialog>
-    );
-}
-
-function DialogActions({ label, danger = false, disabled, onClose }: { label: string; danger?: boolean; disabled: boolean; onClose: () => void }) {
-    return (
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
-            <Button variant="secondary" onClick={onClose}>
-                Annuler
-            </Button>
-            <Button type="submit" variant={danger ? 'danger' : 'primary'} disabled={disabled}>
-                {label}
-            </Button>
-        </div>
     );
 }

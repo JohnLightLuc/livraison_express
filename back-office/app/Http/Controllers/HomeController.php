@@ -13,8 +13,12 @@ class HomeController extends Controller
     {
         $request->session()->reflash();
 
-        return in_array('review_drivers', $request->attributes->get('staff')['permissions'], true)
-            ? to_route('drivers.index', ['status' => 'pending_review'])
-            : Inertia::render('home');
+        $permissions = $request->attributes->get('staff')['permissions'];
+
+        return match (true) {
+            in_array('review_drivers', $permissions, true) => to_route('drivers.index', ['status' => 'pending_review']),
+            in_array('recharge_drivers', $permissions, true) => to_route('recharges.index'),
+            default => Inertia::render('home'),
+        };
     }
 }

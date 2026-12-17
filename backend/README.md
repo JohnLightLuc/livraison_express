@@ -91,7 +91,8 @@ Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un n
 | GET | `/clients` | `status`, `q` | `block_clients` |
 | POST | `/clients/{id}/block` ou `unblock` | `reason`, `note` | `block_clients` |
 | GET | `/recharges`, `/recharges/driver/{code}` | | `recharge_drivers`. La seconde montre le nom et le crédit avant d'encaisser |
-| POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers` |
+| POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers`. Code 201, ou 200 si la recharge était déjà enregistrée |
+| POST | `/recharges/{id}/correct` | `reason` | `correct_recharges` (administrateur). Annule la recharge et son bonus par un mouvement inverse |
 
 - **`reference`** : un UUID créé à l'ouverture du formulaire de recharge, renvoyé à l'identique si l'envoi est répété. La recharge n'est enregistrée qu'une fois.
 - **Session** : fermée après 30 minutes sans requête (`staff_session_min`). Une actualisation automatique de l'écran la maintient ouverte.
@@ -171,7 +172,7 @@ Au démarrage, `GET /driver/deliveries?state=ongoing` retrouve la course en cour
 
 ### Erreurs
 
-Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Back-office : `login_throttled` (avec `retry_after`), `password_change_required`, `permission_denied`, `own_account`, `role_locked`, `document_not_opened`, `document_expired`, `already_reviewed`, `not_submitted`, `not_blocked`, `reference_reused`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Back-office : `login_throttled` (avec `retry_after`), `password_change_required`, `permission_denied`, `own_account`, `role_locked`, `document_not_opened`, `document_expired`, `already_reviewed`, `not_submitted`, `not_blocked`, `reference_reused`, `already_corrected`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
 
 ## Distances, durées et communes
 

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Mouvement de crédit, jamais modifié après son enregistrement. */
-#[Fillable(['type', 'amount', 'delivery_id', 'staff_id', 'reference'])]
+#[Fillable(['type', 'amount', 'delivery_id', 'staff_id', 'reference', 'corrects_id', 'reason'])]
 class CreditTransaction extends Model
 {
     public const UPDATED_AT = null;
@@ -31,7 +31,13 @@ class CreditTransaction extends Model
         return $this->belongsTo(Staff::class);
     }
 
-    /** Bonus offert avec une recharge du back-office. @return HasOne<self, $this> */
+    /** Mouvement qui annule cette recharge. @return HasOne<self, $this> */
+    public function correction(): HasOne
+    {
+        return $this->hasOne(self::class, 'corrects_id');
+    }
+
+    /** Bonus offert avec une recharge. @return HasOne<self, $this> */
     public function bonus(): HasOne
     {
         return $this->hasOne(self::class, 'reference', 'reference')->where('type', CreditType::Bonus);

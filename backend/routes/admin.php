@@ -50,6 +50,9 @@ Route::middleware('auth:staff')->group(function () {
             Route::post('{id}/unblock', [AccountController::class, 'unblockClient']);
         });
 
+        Route::post('recharges/{id}/correct', [RechargeController::class, 'correct'])
+            ->whereNumber('id')->middleware('permission:correct_recharges');
+
         Route::prefix('recharges')->middleware('permission:recharge_drivers')->group(function () {
             Route::get('/', [RechargeController::class, 'index']);
             Route::post('/', [RechargeController::class, 'store']);

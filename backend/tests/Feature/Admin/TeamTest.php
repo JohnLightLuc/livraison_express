@@ -87,7 +87,7 @@ class TeamTest extends TestCase
     {
         $roles = collect($this->getJson('/api/v1/admin/roles')->assertOk()->json('data'))->pluck('permissions', 'key');
 
-        $this->assertCount(8, $roles['admin']);
+        $this->assertCount(9, $roles['admin']);
         $this->assertSame(['view_orders', 'manage_pricing', 'review_drivers', 'recharge_drivers', 'block_clients'], $roles['operations']);
         $this->assertSame(['view_orders', 'block_clients'], $roles['support']);
         $this->assertSame(['view_orders', 'recharge_drivers', 'export_data'], $roles['finance']);
