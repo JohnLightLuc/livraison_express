@@ -66,159 +66,161 @@ class AppOnboardingPager extends HookWidget {
         final last = page.round() >= slides.length - 1;
         return ColoredBox(
           color: tint ?? tokens.surface100,
-          child: SafeArea(
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 56,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: AnimatedOpacity(
-                      duration: context.motion(AppDurations.fast),
-                      opacity: last ? 0 : 1,
-                      child: TextButton(
-                        onPressed: last ? null : onFinished,
-                        child: Text(
-                          skipLabel,
-                          style: context.text.label.copyWith(
-                            color: tokens.inkMuted,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: DepthFieldPainter(
+                    page: page,
+                    line: tokens.brand,
+                    glow: tokens.brand,
+                    near: tokens.accent,
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: 56,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: AnimatedOpacity(
+                          duration: context.motion(AppDurations.fast),
+                          opacity: last ? 0 : 1,
+                          child: TextButton(
+                            onPressed: last ? null : onFinished,
+                            child: Text(
+                              skipLabel,
+                              style: context.text.label.copyWith(
+                                color: tokens.inkMuted,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Column(
-                          children: [
-                            Expanded(
-                              flex: _sceneFlex.round(),
-                              child: SizedBox.expand(
-                                child: CustomPaint(
-                                  painter: DepthFieldPainter(
-                                    page: page,
-                                    far: tokens.brand,
-                                    near: tokens.accent,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const Spacer(flex: 7),
-                          ],
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: Column(
-                          children: [
-                            Expanded(
-                              flex: _sceneFlex.round(),
-                              child: Padding(
-                                padding: const EdgeInsets.all(_glyphInset),
-                                child: AppMorphGlyph(
-                                  shapes: [for (final s in slides) s.glyph],
-                                  page: page,
-                                ),
-                              ),
-                            ),
-                            const Spacer(flex: 7),
-                          ],
-                        ),
-                      ),
-                      PageView.builder(
-                        controller: controller,
-                        scrollDirection: Axis.vertical,
-                        itemCount: slides.length,
-                        onPageChanged: (_) => AppHaptics.select(),
-                        itemBuilder: (context, i) {
-                          final delta = i - page;
-                          return Column(
-                            children: [
-                              const Spacer(flex: 11),
-                              Expanded(
-                                flex: _textFlex.round(),
-                                child: Opacity(
-                                  opacity: (1 - delta.abs() * 1.3).clamp(
-                                    0.0,
-                                    1.0,
-                                  ),
-                                  child: Transform.translate(
-                                    offset: Offset(
-                                      0,
-                                      delta * height * _textShift,
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        AppSpacing.gutter,
-                                        AppSpacing.s5,
-                                        AppSpacing.gutter,
-                                        0,
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            slides[i].title,
-                                            style: context.text.display,
-                                          ),
-                                          const SizedBox(height: AppSpacing.s3),
-                                          Text(
-                                            slides[i].body,
-                                            style: context.text.bodyMuted,
-                                          ),
-                                        ],
-                                      ),
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  flex: _sceneFlex.round(),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(_glyphInset),
+                                    child: AppMorphGlyph(
+                                      shapes: [for (final s in slides) s.glyph],
+                                      page: page,
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                      Positioned(
-                        right: AppSpacing.gutter,
-                        top: 0,
-                        bottom: 0,
-                        child: Center(
-                          child: AppPageDots(count: slides.length, page: page),
-                        ),
-                      ),
-                      Positioned(
-                        left: AppSpacing.gutter,
-                        right: AppSpacing.gutter,
-                        bottom: AppSpacing.s4,
-                        child: Row(
-                          children: [
-                            const Spacer(),
-                            AppButton(
-                              label: last ? startLabel : nextLabel,
-                              expanded: false,
-                              variant: last
-                                  ? AppButtonVariant.accent
-                                  : AppButtonVariant.primary,
-                              onPressed: () {
-                                if (last) {
-                                  onFinished();
-                                } else {
-                                  controller.nextPage(
-                                    duration: context.motion(AppDurations.page),
-                                    curve: AppCurves.emphasized,
-                                  );
-                                }
-                              },
+                                const Spacer(flex: 7),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          PageView.builder(
+                            controller: controller,
+                            scrollDirection: Axis.vertical,
+                            itemCount: slides.length,
+                            onPageChanged: (_) => AppHaptics.select(),
+                            itemBuilder: (context, i) {
+                              final delta = i - page;
+                              return Column(
+                                children: [
+                                  const Spacer(flex: 11),
+                                  Expanded(
+                                    flex: _textFlex.round(),
+                                    child: Opacity(
+                                      opacity: (1 - delta.abs() * 1.3).clamp(
+                                        0.0,
+                                        1.0,
+                                      ),
+                                      child: Transform.translate(
+                                        offset: Offset(
+                                          0,
+                                          delta * height * _textShift,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            AppSpacing.gutter,
+                                            AppSpacing.s5,
+                                            AppSpacing.gutter,
+                                            0,
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                slides[i].title,
+                                                style: context.text.display,
+                                              ),
+                                              const SizedBox(
+                                                height: AppSpacing.s3,
+                                              ),
+                                              Text(
+                                                slides[i].body,
+                                                style: context.text.bodyMuted,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          Positioned(
+                            right: AppSpacing.gutter,
+                            top: 0,
+                            bottom: 0,
+                            child: Center(
+                              child: AppPageDots(
+                                count: slides.length,
+                                page: page,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: AppSpacing.gutter,
+                            right: AppSpacing.gutter,
+                            bottom: AppSpacing.s4,
+                            child: Row(
+                              children: [
+                                const Spacer(),
+                                AppButton(
+                                  label: last ? startLabel : nextLabel,
+                                  expanded: false,
+                                  variant: last
+                                      ? AppButtonVariant.accent
+                                      : AppButtonVariant.primary,
+                                  onPressed: () {
+                                    if (last) {
+                                      onFinished();
+                                    } else {
+                                      controller.nextPage(
+                                        duration: context.motion(
+                                          AppDurations.page,
+                                        ),
+                                        curve: AppCurves.emphasized,
+                                      );
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
