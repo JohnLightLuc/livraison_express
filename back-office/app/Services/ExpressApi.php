@@ -19,10 +19,10 @@ class ExpressApi
     public function __construct(private Request $request) {}
 
     /** @param array<string, mixed> $query */
-    public function get(string $path, array $query = []): Response
+    public function get(string $path, array $query = [], ?int $timeout = null): Response
     {
         try {
-            $response = $this->client()->get($path, $query);
+            $response = $this->client($timeout)->get($path, $query);
         } catch (ConnectionException $exception) {
             report($exception);
             abort(503);
@@ -87,13 +87,13 @@ class ExpressApi
         return $response;
     }
 
-    private function client(): PendingRequest
+    private function client(?int $timeout = null): PendingRequest
     {
         $token = $this->request->session()->get('api_token');
 
         return Http::baseUrl(rtrim(config('api.url'), '/').'/api/v1/admin')
             ->acceptJson()
-            ->timeout(config('api.timeout_s'))
+            ->timeout($timeout ?? config('api.timeout_s'))
             ->withHeaders(['X-Forwarded-For' => $this->request->ip()])
             ->when($token !== null, fn (PendingRequest $client) => $client->withToken($token));
     }

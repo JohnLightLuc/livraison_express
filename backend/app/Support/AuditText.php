@@ -29,7 +29,10 @@ class AuditText
         'credit.corrected' => 'Recharge annulée',
         'dispute.resolved' => 'Litige résolu',
         'setting.updated' => 'Paramètre modifié',
+        'data.exported' => 'Données exportées',
     ];
+
+    private const EXPORTS = ['deliveries' => 'Commandes', 'credit' => 'Mouvements de crédit', 'drivers' => 'Livreurs', 'clients' => 'Clients'];
 
     public static function details(AuditLog $log): ?string
     {
@@ -51,6 +54,7 @@ class AuditText
             'credit.corrected' => [self::money(abs($data['amount'] ?? 0)).' retirés', $data['reason'] ?? null],
             'dispute.resolved' => [$data['resolution'] ?? null],
             'setting.updated' => [self::settingChange($data)],
+            'data.exported' => [(self::EXPORTS[$data['type'] ?? ''] ?? '').', du '.self::day($data['from'] ?? '').' au '.self::day($data['to'] ?? '')],
             default => [],
         };
 
@@ -98,6 +102,11 @@ class AuditText
         $label = SettingsCatalog::name($key);
 
         return "{$label} : ".SettingsCatalog::format($key, $data['old'] ?? null).' → '.SettingsCatalog::format($key, $data['new'] ?? null);
+    }
+
+    private static function day(string $date): string
+    {
+        return implode('/', array_reverse(explode('-', $date)));
     }
 
     private static function money(int $amount): string

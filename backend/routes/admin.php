@@ -4,12 +4,14 @@ use App\Http\Controllers\Api\V1\Admin\AccountActivityController;
 use App\Http\Controllers\Api\V1\Admin\AccountController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\DisputeController;
+use App\Http\Controllers\Api\V1\Admin\ExportController;
 use App\Http\Controllers\Api\V1\Admin\OrderController;
 use App\Http\Controllers\Api\V1\Admin\RechargeController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SessionController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\StaffController;
+use App\Services\DataExport;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -41,6 +43,8 @@ Route::middleware('auth:staff')->group(function () {
             Route::put('/', [SettingController::class, 'update']);
             Route::post('simulate', [SettingController::class, 'simulate']);
         });
+
+        Route::get('exports/{type}', ExportController::class)->whereIn('type', DataExport::TYPES)->middleware('permission:export_data');
 
         Route::get('audit-logs', AuditLogController::class)->middleware('permission:view_security');
 

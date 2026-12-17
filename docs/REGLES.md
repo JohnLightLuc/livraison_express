@@ -495,6 +495,7 @@ Précisions de la version 1 **[à valider]** :
 - La double authentification utilise une application (Google Authenticator ou équivalent), sans SMS.
 - Les permissions des trois autres rôles sont modifiables, sauf « Annuler une recharge », « Gérer l'équipe et les rôles » et « Accéder à la sécurité et au journal », réservées à l'administrateur.
 - Bloquer ou débloquer un livreur demande la permission « Valider les livreurs et leurs documents ».
+- Quatre exports CSV : commandes, mouvements de crédit, livreurs, clients. Les deux derniers contiennent les numéros de téléphone. Une période d'un an au plus.
 - Un administrateur ne peut pas modifier ses propres droits ni désactiver son compte.
 
 ---

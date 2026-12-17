@@ -10,6 +10,7 @@ const menu = [
     { label: 'Clients', path: '/clients', href: '/clients', permission: 'block_clients' },
     { label: 'Recharges', path: '/recharges', href: '/recharges', permission: 'recharge_drivers' },
     { label: 'Tarifs', path: '/tarifs', href: '/tarifs', permission: 'manage_pricing' },
+    { label: 'Exports', path: '/exports', href: '/exports', permission: 'export_data' },
     { label: 'Équipe', path: '/equipe', href: '/equipe', permission: 'manage_team' },
     { label: 'Journal', path: '/journal', href: '/journal', permission: 'view_security' },
 ];

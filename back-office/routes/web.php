@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\OrderController;
@@ -58,6 +59,9 @@ Route::middleware('signed-in')->group(function () {
         Route::put('/', 'update');
         Route::post('simuler', 'simulate');
     });
+
+    Route::get('exports', [ExportController::class, 'index'])->name('exports');
+    Route::get('exports/{type}', [ExportController::class, 'download'])->whereIn('type', ['deliveries', 'credit', 'drivers', 'clients']);
 
     Route::controller(TeamController::class)->prefix('equipe')->name('team.')->where(['id' => '[0-9]{1,18}', 'role' => '[a-z]+'])->group(function () {
         Route::get('/', 'index')->name('index');
