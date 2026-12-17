@@ -89,9 +89,9 @@ class TeamTest extends TestCase
     {
         $roles = collect($this->getJson('/api/v1/admin/roles')->assertOk()->json('data'))->pluck('permissions', 'key');
 
-        $this->assertCount(9, $roles['admin']);
-        $this->assertSame(['view_orders', 'manage_pricing', 'review_drivers', 'recharge_drivers', 'block_clients'], $roles['operations']);
-        $this->assertSame(['view_orders', 'block_clients'], $roles['support']);
+        $this->assertCount(10, $roles['admin']);
+        $this->assertSame(['view_orders', 'resolve_disputes', 'manage_pricing', 'review_drivers', 'recharge_drivers', 'block_clients'], $roles['operations']);
+        $this->assertSame(['view_orders', 'resolve_disputes', 'block_clients'], $roles['support']);
         $this->assertSame(['view_orders', 'recharge_drivers', 'export_data'], $roles['finance']);
     }
 
@@ -100,7 +100,7 @@ class TeamTest extends TestCase
         $this->putJson('/api/v1/admin/roles/support', ['permissions' => ['view_orders', 'review_drivers']])->assertOk();
 
         $this->assertEquals(
-            ['role' => 'support', 'old' => ['view_orders', 'block_clients'], 'new' => ['view_orders', 'review_drivers']],
+            ['role' => 'support', 'old' => ['view_orders', 'resolve_disputes', 'block_clients'], 'new' => ['view_orders', 'review_drivers']],
             AuditLog::where('action', 'role.updated')->sole()->properties,
         );
         Sanctum::actingAs(Staff::factory()->role(StaffRole::Support)->create(), [], 'staff');

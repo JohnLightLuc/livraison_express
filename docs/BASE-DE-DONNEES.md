@@ -395,7 +395,7 @@ Membres de l'équipe, séparés des clients et des livreurs.
 | Colonne | Type | Null | Description |
 |---|---|---|---|
 | `role` | varchar(20) | non | `operations`, `support`, `finance` |
-| `permission` | varchar(30) | non | `view_orders`, `manage_pricing`, `review_drivers`, `recharge_drivers`, `block_clients`, `export_data` |
+| `permission` | varchar(30) | non | `view_orders`, `manage_pricing`, `review_drivers`, `recharge_drivers`, `block_clients`, `export_data`, `resolve_disputes` |
 
 - **Clé primaire** : (`role`, `permission`). Le rôle `admin` a toutes les permissions et n'a pas de ligne ici.
 

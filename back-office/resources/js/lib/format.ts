@@ -19,3 +19,5 @@ export const isPast = (date: string) => date < new Date().toISOString().slice(0,
 export const formatNumber = (value: number) => new Intl.NumberFormat('fr-FR').format(value).replace(/\u202f/g, '\u00a0');
 export const formatRating = (rating: number) => rating.toLocaleString('fr-FR', { minimumFractionDigits: 1 });
 export const formatMoney = (amount: number) => `${formatNumber(amount)}\u00a0F`;
+export const formatDistance = (meters: number) => `${(meters / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })}\u00a0km`;
+export const formatDuration = (seconds: number) => `${Math.round(seconds / 60)}\u00a0min`;

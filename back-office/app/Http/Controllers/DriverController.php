@@ -15,8 +15,6 @@ class DriverController extends AccountController
 
     protected const STATUSES = ['onboarding', 'pending_review', 'active', 'blocked'];
 
-    private const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
     public function index(Request $request): Response
     {
         [$drivers, $pagination, $filters] = $this->search($request);
@@ -45,11 +43,7 @@ class DriverController extends AccountController
 
     public function document(int $id, string $type): HttpResponse
     {
-        $photo = $this->api->get("drivers/{$id}/documents/{$type}");
-        // Seule une photo est servie : un autre contenu pourrait s'exécuter dans la session de l'agent.
-        abort_unless(in_array($photo->header('Content-Type'), self::PHOTO_TYPES, true), 415);
-
-        return response($photo->body(), headers: ['Content-Type' => $photo->header('Content-Type')]);
+        return $this->photo($this->api->get("drivers/{$id}/documents/{$type}"));
     }
 
     public function approve(int $id, string $type): RedirectResponse

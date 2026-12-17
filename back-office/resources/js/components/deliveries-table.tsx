@@ -1,11 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Pill, bad, good, waiting } from '@/components/status-pill';
+import { OrderPill } from '@/components/status-pill';
 import { Table } from '@/components/table';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import type { Delivery, SharedProps } from '@/types';
 
-const tones: Record<string, string> = { delivered: good, cancelled: bad, disputed: bad };
-const cancelledBy = { client: 'par le client', driver: 'par le livreur', expiration: 'demande expirée' };
+export const cancelledBy = { client: 'par le client', driver: 'par le livreur', expiration: 'demande expirée' };
 
 /** Courses d'un client ou d'un livreur : le nom et la note affichés sont ceux de l'autre partie. */
 export function DeliveriesTable({ deliveries, of }: { deliveries: Delivery[]; of: 'client' | 'driver' }) {
@@ -34,7 +33,9 @@ export function DeliveriesTable({ deliveries, of }: { deliveries: Delivery[]; of
                     return (
                         <tr key={delivery.id} className="border-b border-line align-top last:border-0">
                             <td className="min-w-56 px-4 py-3">
-                                <span className="block font-semibold">{delivery.pickup}</span>
+                                <Link href={`/commandes/${delivery.id}`} className="block font-semibold hover:underline">
+                                    {delivery.pickup}
+                                </Link>
                                 <span className="block">vers {delivery.dropoff}</span>
                                 <span className="block text-sm text-muted">
                                     {formatDateTime(delivery.delivered_at ?? delivery.accepted_at ?? delivery.created_at)}
@@ -59,7 +60,7 @@ export function DeliveriesTable({ deliveries, of }: { deliveries: Delivery[]; of
                                 </td>
                             )}
                             <td className="px-4 py-3">
-                                <Pill label={delivery.status_label} tone={tones[delivery.status] ?? waiting} />
+                                <OrderPill order={delivery} />
                                 {delivery.cancelled_by && (
                                     <span className="mt-1 block max-w-48 text-sm break-words text-muted">
                                         {cancelledBy[delivery.cancelled_by]}

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\ExpressApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /** Ce que les pages des clients et des livreurs ont en commun. Les règles et les droits sont vérifiés par l'API. */
 abstract class AccountController extends Controller
@@ -21,12 +20,7 @@ abstract class AccountController extends Controller
     /** @return array{0: list<array<string, mixed>>, 1: array<string, int>, 2: array{status: string|null, q: string|null}} */
     protected function search(Request $request): array
     {
-        $status = $request->query('status');
-        $search = $request->query('q');
-        $filters = [
-            'status' => in_array($status, static::STATUSES, true) ? $status : null,
-            'q' => is_string($search) && trim($search) !== '' ? Str::limit(trim($search), 100, '') : null,
-        ];
+        $filters = ['status' => $this->choice($request, 'status', static::STATUSES), 'q' => $this->searched($request)];
 
         [$accounts, $pagination] = $this->api->page(static::PATH, array_filter($filters));
 

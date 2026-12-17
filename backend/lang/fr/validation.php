@@ -68,6 +68,7 @@ return [
         'reason' => 'motif',
         'recipient_name' => 'nom du destinataire',
         'recipient_phone' => 'téléphone du destinataire',
+        'resolution' => 'décision',
         'role' => 'rôle',
         'to' => 'date de fin',
         'vehicle' => 'véhicule',

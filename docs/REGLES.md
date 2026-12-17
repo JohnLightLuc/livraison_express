@@ -403,6 +403,8 @@ Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précéden
 
 Express ne manipule pas l'argent des courses. En cas de désaccord (cash non remis, colis non reçu, supplément demandé), un **litige** est ouvert depuis la course et traité par le support. Il peut être ouvert par le client, le livreur ou le destinataire, jusqu'à 72 heures après la livraison **[réglable]** **[à valider]**.
 
+Le support voit les numéros du client, du livreur et du destinataire dans le dossier de la commande **[à valider]**. Sa décision est visible par le client et le livreur, et la course revient à « Livrée ».
+
 Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce choix.
 
 ---
@@ -473,6 +475,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | Permission | Administrateur | Opérations | Support | Finance |
 |---|---|---|---|---|
 | Voir les commandes | oui | oui | oui | oui |
+| Traiter les litiges **[à valider]** | oui | oui | oui | non |
 | Modifier les prix et seuils | oui | oui | non | non |
 | Valider les livreurs et leurs documents | oui | oui | non | non |
 | Enregistrer une recharge livreur | oui | oui | non | oui |

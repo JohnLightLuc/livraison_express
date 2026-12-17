@@ -131,3 +131,44 @@ export type LogEntry = {
     ip_address: string | null;
     created_at: string;
 };
+
+export type OrderFilters = { state: string | null; q: string | null; from: string | null; to: string | null };
+
+export type Dispute = {
+    id: number;
+    category_label: string;
+    opened_by_label: string;
+    description: string | null;
+    resolution: string | null;
+    created_at: string;
+    resolved_at: string | null;
+};
+
+export type Order = Omit<Delivery, 'client' | 'driver'> & {
+    client: { id: number; name: string; phone: string };
+    driver: { id: number; name: string; phone: string; code: string } | null;
+    recipient: { name: string | null; phone: string };
+    mode_label: string;
+    vehicle_label: string;
+    distance_m: number;
+    duration_s: number;
+    note: string | null;
+    needs_insulated_bag: boolean;
+    requires_code: boolean;
+    recipient_confirmed_at: string | null;
+    recommended_price: number;
+    proposed_price: number;
+    price_details: { trip?: number; base?: number; surge_pct?: number; factors?: Record<string, number> } | null;
+    photos: { pickup: boolean; delivery: boolean };
+    timeline: { status: string; label: string; at: string }[];
+    offers: {
+        id: number;
+        driver: { id: number; name: string };
+        price: number;
+        is_counter: boolean;
+        status: string;
+        status_label: string;
+        created_at: string;
+    }[];
+    disputes: Dispute[];
+};

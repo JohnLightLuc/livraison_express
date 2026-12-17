@@ -18,7 +18,7 @@ class DriversTest extends TestCase
 
     public function test_the_home_page_explains_when_no_screen_is_available(): void
     {
-        $this->signedIn(staff: ['permissions' => ['view_orders']])->get('/')
+        $this->signedIn(staff: ['permissions' => []])->get('/')
             ->assertOk()->assertInertia(fn (Page $page) => $page->component('home')->where('auth.staff.first_name', 'Yves'));
     }
 

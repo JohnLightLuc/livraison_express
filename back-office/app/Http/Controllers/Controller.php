@@ -2,10 +2,39 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Client\Response as ApiResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 abstract class Controller
 {
+    private const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    /** Seule une photo est servie : un autre contenu pourrait s'exécuter dans la session de l'agent. */
+    protected function photo(ApiResponse $photo): Response
+    {
+        abort_unless(in_array($photo->header('Content-Type'), self::PHOTO_TYPES, true), 415);
+
+        return response($photo->body(), headers: ['Content-Type' => $photo->header('Content-Type')]);
+    }
+
+    /** Filtre choisi dans une liste. @param list<string> $choices */
+    protected function choice(Request $request, string $name, array $choices): ?string
+    {
+        $value = $request->query($name);
+
+        return in_array($value, $choices, true) ? $value : null;
+    }
+
+    /** Texte cherché. */
+    protected function searched(Request $request): ?string
+    {
+        $value = $request->query('q');
+
+        return is_string($value) && trim($value) !== '' ? Str::limit(trim($value), 100, '') : null;
+    }
+
     /** Filtre lu dans l'adresse, ignoré s'il n'a pas la forme attendue. */
     protected function matching(Request $request, string $name, string $pattern): ?string
     {

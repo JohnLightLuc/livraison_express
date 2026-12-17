@@ -62,6 +62,23 @@ class User extends Authenticatable
         return $this->drivenDeliveries()->whereIn('status', DeliveryStatus::ONGOING)->first();
     }
 
+    /**
+     * Recherche par nom, code livreur ou téléphone (au moins 4 chiffres).
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $search): void
+    {
+        $pattern = '%'.addcslashes($search, '%_\\').'%';
+        $digits = preg_replace('/\D/', '', $search);
+
+        $query->where(fn (Builder $query) => $query
+            ->whereRaw("concat_ws(' ', first_name, last_name, first_name) ilike ?", [$pattern])
+            ->orWhereHas('driverProfile', fn (Builder $profile) => $profile->whereLike('code', $pattern))
+            ->when(strlen($digits) >= 4, fn (Builder $query) => $query->orWhereLike('phone', "%{$digits}%")));
+    }
+
     /** Prénom et initiale du nom, montrés au client. */
     public function shortName(): string
     {

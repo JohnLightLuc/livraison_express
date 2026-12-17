@@ -6,6 +6,7 @@ namespace App\Enums;
 enum Permission: string
 {
     case ViewOrders = 'view_orders';
+    case ResolveDisputes = 'resolve_disputes';
     case ManagePricing = 'manage_pricing';
     case ReviewDrivers = 'review_drivers';
     case RechargeDrivers = 'recharge_drivers';
@@ -28,6 +29,7 @@ enum Permission: string
     {
         return match ($this) {
             self::ViewOrders => 'Voir les commandes',
+            self::ResolveDisputes => 'Traiter les litiges',
             self::ManagePricing => 'Modifier les prix et seuils',
             self::ReviewDrivers => 'Valider les livreurs et leurs documents',
             self::RechargeDrivers => 'Enregistrer une recharge livreur',

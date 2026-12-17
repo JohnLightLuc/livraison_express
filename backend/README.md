@@ -93,6 +93,10 @@ Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un n
 | GET | `/clients`, `/clients/{id}` | `status`, `q` (nom ou téléphone) | `block_clients`. La fiche résume l'activité (`activity`) |
 | GET | `/clients/{id}/deliveries` | | `block_clients` et `view_orders`. Courses et notes, sans le numéro du destinataire |
 | POST | `/clients/{id}/block` ou `unblock` | `reason`, `note` | `block_clients` |
+| GET | `/deliveries` | `state` (`open`, `ongoing`, `delivered`, `disputed`, `cancelled`), `q` (nom, téléphone, code, adresse), `from`, `to` | `view_orders` |
+| GET | `/deliveries/{id}`, `/deliveries/{id}/photos/{pickup ou delivery}` | | `view_orders`. Dossier complet : téléphones, étapes, offres, calcul du prix, litiges |
+| GET | `/disputes` | `status` (`open`, `resolved`) | `resolve_disputes` |
+| POST | `/disputes/{id}/resolve` | `resolution` | `resolve_disputes`. La décision est visible par le client et le livreur |
 | GET | `/recharges`, `/recharges/driver/{code}` | | `recharge_drivers`. La seconde montre le nom et le crédit avant d'encaisser |
 | POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers`. Code 201, ou 200 si la recharge était déjà enregistrée |
 | POST | `/recharges/{id}/correct` | `reason` | `correct_recharges` (administrateur). Annule la recharge et son bonus par un mouvement inverse |

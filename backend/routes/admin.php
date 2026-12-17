@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\Admin\AccountActivityController;
 use App\Http\Controllers\Api\V1\Admin\AccountController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\DisputeController;
+use App\Http\Controllers\Api\V1\Admin\OrderController;
 use App\Http\Controllers\Api\V1\Admin\RechargeController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SessionController;
@@ -53,6 +55,17 @@ Route::middleware('auth:staff')->group(function () {
             Route::get('{id}/deliveries', [AccountActivityController::class, 'clientDeliveries'])->middleware('permission:view_orders');
             Route::post('{id}/block', [AccountController::class, 'blockClient']);
             Route::post('{id}/unblock', [AccountController::class, 'unblockClient']);
+        });
+
+        Route::prefix('deliveries')->middleware('permission:view_orders')->whereUlid('id')->group(function () {
+            Route::get('/', [OrderController::class, 'index']);
+            Route::get('{id}', [OrderController::class, 'show']);
+            Route::get('{id}/photos/{photo}', [OrderController::class, 'photo'])->whereIn('photo', ['pickup', 'delivery']);
+        });
+
+        Route::prefix('disputes')->middleware('permission:resolve_disputes')->group(function () {
+            Route::get('/', [DisputeController::class, 'index']);
+            Route::post('{id}/resolve', [DisputeController::class, 'resolve'])->whereNumber('id');
         });
 
         Route::post('recharges/{id}/correct', [RechargeController::class, 'correct'])

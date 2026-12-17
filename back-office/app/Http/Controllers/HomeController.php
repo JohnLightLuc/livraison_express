@@ -19,6 +19,7 @@ class HomeController extends Controller
             in_array('review_drivers', $permissions, true) => to_route('drivers.index', ['status' => 'pending_review']),
             in_array('recharge_drivers', $permissions, true) => to_route('recharges.index'),
             in_array('block_clients', $permissions, true) => to_route('clients.index'),
+            in_array('view_orders', $permissions, true) => to_route('orders.index'),
             default => Inertia::render('home'),
         };
     }
