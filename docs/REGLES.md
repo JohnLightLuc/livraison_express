@@ -205,7 +205,7 @@ Trajet de 8,4 km, 22 minutes, pluie, demande forte (2 demandes pour 1 livreur), 
 
 ### 4.6 Modes de livraison **[réglables]**
 
-Le client choisit un mode avant de voir le prix. Un mode plus rapide coûte plus cher. Les modes se créent, se renomment, s'activent et se règlent dans le back-office (Tarification, « Modes de livraison »).
+Le client choisit un mode avant de voir le prix. Un mode plus rapide coûte plus cher. Les modes se renomment, s'activent et se règlent dans le back-office (Tarifs). Créer un quatrième mode demande encore une modification du code.
 
 | Mode | Délai annoncé | Coefficient de prix | Regroupement avec d'autres courses | Diffusion de l'offre |
 |---|---|---|---|---|
@@ -455,6 +455,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `min_credit` | 500 F | Tarification |
 | `bonus_pct` | 10 % | Tarification |
 | `bonus_threshold` | 10 000 F | Tarification |
+| `mode.<nom>.label` | Urgent / Standard / Économique | Tarification, modes de livraison |
 | `mode.<nom>.minutes` | 30 / 60 / 120 | Tarification, modes de livraison |
 | `mode.<nom>.price_pct` | 130 / 100 / 80 | Tarification, modes de livraison |
 | `mode.<nom>.batch` | non / oui / oui | Tarification, modes de livraison |
@@ -467,6 +468,8 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `geofence_m` | 150 m | Tarification |
 | `dispute_window_h` | 72 h | Tarification |
 | `staff_session_min` | 30 min | Sécurité |
+
+Le back-office n'affiche pas les réglages des courses groupées (`max_batch`, `max_detour_*`, `max_client_delay_min`, `mode.<nom>.batch`) : ils n'ont aucun effet tant que le regroupement n'est pas construit. Chaque paramètre a une limite basse et une limite haute, dans `backend/app/Support/SettingsCatalog.php` **[à valider]**.
 
 ---
 

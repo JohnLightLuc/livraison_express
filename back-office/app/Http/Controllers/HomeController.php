@@ -20,6 +20,7 @@ class HomeController extends Controller
             in_array('recharge_drivers', $permissions, true) => to_route('recharges.index'),
             in_array('block_clients', $permissions, true) => to_route('clients.index'),
             in_array('view_orders', $permissions, true) => to_route('orders.index'),
+            in_array('manage_pricing', $permissions, true) => to_route('settings'),
             default => Inertia::render('home'),
         };
     }

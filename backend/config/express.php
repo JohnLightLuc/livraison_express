@@ -29,11 +29,7 @@ return [
         'google_key' => env('GOOGLE_MAPS_KEY'),
     ],
 
-    'modes' => [
-        'urgent' => 'Urgent',
-        'standard' => 'Standard',
-        'economy' => 'Économique',
-    ],
+    'modes' => ['urgent', 'standard', 'economy'],
 
     // Zones de travail proposées aux livreurs [à valider]
     'zones' => [
@@ -104,14 +100,17 @@ return [
         'min_credit' => 500,
         'bonus_pct' => 10,
         'bonus_threshold' => 10000,
+        'mode.urgent.label' => 'Urgent',
         'mode.urgent.minutes' => 30,
         'mode.urgent.price_pct' => 130,
         'mode.urgent.batch' => false,
         'mode.urgent.active' => true,
+        'mode.standard.label' => 'Standard',
         'mode.standard.minutes' => 60,
         'mode.standard.price_pct' => 100,
         'mode.standard.batch' => true,
         'mode.standard.active' => true,
+        'mode.economy.label' => 'Économique',
         'mode.economy.minutes' => 120,
         'mode.economy.price_pct' => 80,
         'mode.economy.batch' => true,

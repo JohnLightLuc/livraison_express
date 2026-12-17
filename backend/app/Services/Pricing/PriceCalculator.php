@@ -35,11 +35,11 @@ class PriceCalculator
         $surge = min($this->setting('surge_cap'), array_sum($factors));
 
         $modes = [];
-        foreach (config('express.modes') as $key => $label) {
+        foreach (config('express.modes') as $key) {
             if ($this->setting("mode.{$key}.active")) {
                 $modes[] = [
                     'key' => $key,
-                    'label' => $label,
+                    'label' => $this->settings->get("mode.{$key}.label"),
                     'minutes' => $this->setting("mode.{$key}.minutes"),
                     ...$this->priceRange($base * (100 + $surge) / 100 * $this->setting("mode.{$key}.price_pct") / 100),
                 ];

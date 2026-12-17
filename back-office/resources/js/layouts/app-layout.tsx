@@ -9,6 +9,7 @@ const menu = [
     { label: 'Livreurs', path: '/livreurs', href: '/livreurs?status=pending_review', permission: 'review_drivers' },
     { label: 'Clients', path: '/clients', href: '/clients', permission: 'block_clients' },
     { label: 'Recharges', path: '/recharges', href: '/recharges', permission: 'recharge_drivers' },
+    { label: 'Tarifs', path: '/tarifs', href: '/tarifs', permission: 'manage_pricing' },
     { label: 'Équipe', path: '/equipe', href: '/equipe', permission: 'manage_team' },
     { label: 'Journal', path: '/journal', href: '/journal', permission: 'view_security' },
 ];

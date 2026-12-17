@@ -172,3 +172,20 @@ export type Order = Omit<Delivery, 'client' | 'driver'> & {
     }[];
     disputes: Dispute[];
 };
+
+export type SettingValue = number | boolean | string;
+
+export type Setting = {
+    key: string;
+    label: string;
+    help: string | null;
+    unit: string | null;
+    type: 'number' | 'boolean' | 'text';
+    value: SettingValue;
+    default: SettingValue;
+    min: number | null;
+    max: number | null;
+};
+
+export type SettingGroup = { key: string; label: string; settings: Setting[] };
+export type Changes = Record<string, SettingValue>;

@@ -83,6 +83,9 @@ Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un n
 | PATCH | `/staff/{id}` | `last_name`, `first_name`, `role`, `active` | `manage_team` |
 | POST | `/staff/{id}/reset` | | `manage_team`. Téléphone ou mot de passe perdu |
 | GET, PUT | `/roles`, `/roles/{role}` | `permissions` | `manage_team` |
+| GET | `/settings` | | `manage_pricing`. Paramètres par groupe, avec nom, unité, limites et valeur par défaut |
+| PUT | `/settings` | `values` (clé → valeur) | `manage_pricing`. Tout est enregistré, ou rien. La durée des sessions demande aussi `view_security` |
+| POST | `/settings/simulate` | `values`, `trip` | `manage_pricing`. Prix d'un trajet avant et après, sans rien enregistrer |
 | GET | `/audit-logs` | `action`, `from`, `to` | `view_security`. Chaque ligne a un `label`, des `details` et la personne concernée (`subject`) |
 | GET | `/drivers`, `/drivers/{id}` | `status`, `q` (nom, code ou téléphone) | `review_drivers`. Le dossier résume l'activité (`activity` : crédit, note, courses, 30 derniers jours) |
 | GET | `/drivers/{id}/transactions` | | `review_drivers`. Mouvements de crédit, avec l'agent et le motif |

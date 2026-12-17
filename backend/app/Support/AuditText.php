@@ -50,7 +50,7 @@ class AuditText
             'credit.recharged' => [self::money($data['amount'] ?? 0).(($data['bonus'] ?? 0) > 0 ? ', plus '.self::money($data['bonus']).' offerts' : '')],
             'credit.corrected' => [self::money(abs($data['amount'] ?? 0)).' retirés', $data['reason'] ?? null],
             'dispute.resolved' => [$data['resolution'] ?? null],
-            'setting.updated' => [($data['key'] ?? '').' : '.self::value($data['old'] ?? null).' → '.self::value($data['new'] ?? null)],
+            'setting.updated' => [self::settingChange($data)],
             default => [],
         };
 
@@ -91,9 +91,13 @@ class AuditText
         return StaffRole::tryFrom($key ?? '')?->label() ?? $key;
     }
 
-    private static function value(mixed $value): string
+    /** @param array<string, mixed> $data */
+    private static function settingChange(array $data): string
     {
-        return is_bool($value) ? ($value ? 'oui' : 'non') : (string) $value;
+        $key = $data['key'] ?? '';
+        $label = SettingsCatalog::name($key);
+
+        return "{$label} : ".SettingsCatalog::format($key, $data['old'] ?? null).' → '.SettingsCatalog::format($key, $data['new'] ?? null);
     }
 
     private static function money(int $amount): string

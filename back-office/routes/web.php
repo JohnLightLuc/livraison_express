@@ -7,6 +7,7 @@ use App\Http\Controllers\LogController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,12 @@ Route::middleware('signed-in')->group(function () {
         Route::get('commandes/{id}/photos/{photo}', 'photoOf')->whereUlid('id')->whereIn('photo', ['pickup', 'delivery']);
         Route::get('litiges', 'disputes')->name('disputes');
         Route::post('litiges/{id}/resoudre', 'resolve')->where('id', '[0-9]{1,18}');
+    });
+
+    Route::controller(SettingController::class)->prefix('tarifs')->group(function () {
+        Route::get('/', 'index')->name('settings');
+        Route::put('/', 'update');
+        Route::post('simuler', 'simulate');
     });
 
     Route::controller(TeamController::class)->prefix('equipe')->name('team.')->where(['id' => '[0-9]{1,18}', 'role' => '[a-z]+'])->group(function () {

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\OrderController;
 use App\Http\Controllers\Api\V1\Admin\RechargeController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SessionController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\StaffController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,12 @@ Route::middleware('auth:staff')->group(function () {
             Route::post('staff/{staff}/reset', [StaffController::class, 'resetAccess'])->whereNumber('staff');
             Route::get('roles', [RoleController::class, 'index']);
             Route::put('roles/{role}', [RoleController::class, 'update']);
+        });
+
+        Route::prefix('settings')->middleware('permission:manage_pricing')->group(function () {
+            Route::get('/', [SettingController::class, 'index']);
+            Route::put('/', [SettingController::class, 'update']);
+            Route::post('simulate', [SettingController::class, 'simulate']);
         });
 
         Route::get('audit-logs', AuditLogController::class)->middleware('permission:view_security');

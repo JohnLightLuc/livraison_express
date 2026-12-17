@@ -335,7 +335,7 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 | Colonne | Type | Null | Description |
 |---|---|---|---|
 | `key` | varchar(255) | non | Clé primaire, ex. `fee_pct`, `mode.urgent.price_pct` |
-| `value` | jsonb | non | Nombre ou booléen |
+| `value` | jsonb | non | Nombre, booléen ou nom d'un mode |
 
 À modifier uniquement par `App\Services\Settings`, qui contrôle la valeur et remplit le journal. Une modification en SQL échappe à l'audit.
 
