@@ -51,7 +51,10 @@ export default function Recharges({ code, driver, not_found, recharges, paginati
                                     <tr key={recharge.id} className="border-b border-line align-top last:border-0">
                                         <td className="px-4 py-3">
                                             {canOpenFile ? (
-                                                <Link href={`/livreurs/${recharge.driver.id}/credit`} className="font-semibold whitespace-nowrap hover:underline">
+                                                <Link
+                                                    href={`/livreurs/${recharge.driver.id}/credit`}
+                                                    className="font-semibold whitespace-nowrap hover:underline"
+                                                >
                                                     {recharge.driver.name}
                                                 </Link>
                                             ) : (
@@ -59,10 +62,14 @@ export default function Recharges({ code, driver, not_found, recharges, paginati
                                             )}
                                             <span className="block text-sm whitespace-nowrap text-muted">{recharge.driver.code}</span>
                                         </td>
-                                        <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums ${recharge.correction ? 'text-muted line-through' : ''}`}>
+                                        <td
+                                            className={`px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums ${recharge.correction ? 'text-muted line-through' : ''}`}
+                                        >
                                             {formatMoney(recharge.amount)}
                                         </td>
-                                        <td className={`px-4 py-3 text-right whitespace-nowrap tabular-nums ${recharge.correction ? 'text-muted line-through' : ''}`}>
+                                        <td
+                                            className={`px-4 py-3 text-right whitespace-nowrap tabular-nums ${recharge.correction ? 'text-muted line-through' : ''}`}
+                                        >
                                             {recharge.bonus > 0 ? formatMoney(recharge.bonus) : '–'}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(recharge.created_at)}</td>

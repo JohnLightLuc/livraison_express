@@ -5,17 +5,27 @@ namespace App\Http\Resources\Admin;
 use App\Enums\AccountType;
 use App\Models\DriverDocument;
 use App\Models\User;
-use App\Services\DriverActivity;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Client ou livreur vu par l'équipe. Les documents et l'activité ne sont présents que dans le dossier d'un livreur.
+ * Client ou livreur vu par l'équipe. L'activité et les documents ne sont présents que dans un dossier.
  *
  * @mixin User
  */
 class AccountResource extends JsonResource
 {
+    /** @var array<string, mixed>|null */
+    private ?array $activity = null;
+
+    /** @param array<string, mixed> $activity */
+    public function withActivity(array $activity): static
+    {
+        $this->activity = $activity;
+
+        return $this;
+    }
+
     public function toArray(Request $request): array
     {
         $isDriver = $this->account_type === AccountType::Driver;
@@ -39,7 +49,7 @@ class AccountResource extends JsonResource
             'vehicle' => $this->when($isDriver, fn () => $this->driverProfile?->vehicle),
             'vehicle_label' => $this->when($isDriver, fn () => $this->driverProfile?->vehicle?->label()),
             'submitted_at' => $this->when($isDriver, fn () => $this->driverProfile?->submitted_at?->toIso8601String()),
-            'activity' => $this->whenLoaded('documents', fn () => app(DriverActivity::class)->summary($this->resource)),
+            'activity' => $this->when($this->activity !== null, fn () => $this->activity),
             'documents' => $this->whenLoaded('documents', fn () => $this->documents->map(fn (DriverDocument $document) => [
                 'type' => $document->type,
                 'label' => $document->type->label(),

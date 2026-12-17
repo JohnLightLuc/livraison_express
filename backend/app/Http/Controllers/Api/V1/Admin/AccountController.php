@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\AccountResource;
 use App\Models\DriverDocument;
 use App\Models\User;
+use App\Services\AccountActivity;
 use App\Services\AccountBlocking;
 use App\Services\DocumentReview;
 use App\Services\PrivateFiles;
@@ -26,7 +27,7 @@ class AccountController extends Controller
     /** Sous ce nombre de chiffres, une recherche par téléphone n'est pas utile. */
     private const MIN_PHONE_DIGITS = 4;
 
-    public function __construct(private AccountBlocking $blocking, private DocumentReview $review) {}
+    public function __construct(private AccountBlocking $blocking, private DocumentReview $review, private AccountActivity $activity) {}
 
     public function clients(Request $request): AnonymousResourceCollection
     {
@@ -36,6 +37,13 @@ class AccountController extends Controller
     public function drivers(Request $request): AnonymousResourceCollection
     {
         return $this->list($request, AccountType::Driver);
+    }
+
+    public function showClient(int $id): AccountResource
+    {
+        $client = $this->find(AccountType::Client, $id);
+
+        return AccountResource::make($client)->withActivity($this->activity->ofClient($client));
     }
 
     public function showDriver(int $id): AccountResource
@@ -142,7 +150,7 @@ class AccountController extends Controller
 
     private function driverFile(User $driver): AccountResource
     {
-        return AccountResource::make($driver->load('driverProfile', 'documents'));
+        return AccountResource::make($driver->load('driverProfile', 'documents'))->withActivity($this->activity->ofDriver($driver));
     }
 
     private function find(AccountType $type, int $id): User

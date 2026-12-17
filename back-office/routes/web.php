@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RechargeController;
@@ -32,6 +33,13 @@ Route::middleware('signed-in')->group(function () {
             Route::post('{id}/bloquer', 'block');
             Route::post('{id}/debloquer', 'unblock');
         });
+
+    Route::controller(ClientController::class)->prefix('clients')->name('clients.')->where(['id' => '[0-9]{1,18}'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('{id}', 'show')->name('show');
+        Route::post('{id}/bloquer', 'block');
+        Route::post('{id}/debloquer', 'unblock');
+    });
 
     Route::controller(RechargeController::class)->prefix('recharges')->name('recharges.')->group(function () {
         Route::get('/', 'index')->name('index');

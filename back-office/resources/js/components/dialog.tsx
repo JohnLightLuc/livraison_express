@@ -33,7 +33,19 @@ export function Dialog({ title, onClose, children }: Props) {
     );
 }
 
-export function DialogActions({ label, cancelLabel = 'Annuler', danger = false, disabled, onClose }: { label: string; cancelLabel?: string; danger?: boolean; disabled: boolean; onClose: () => void }) {
+export function DialogActions({
+    label,
+    cancelLabel = 'Annuler',
+    danger = false,
+    disabled,
+    onClose,
+}: {
+    label: string;
+    cancelLabel?: string;
+    danger?: boolean;
+    disabled: boolean;
+    onClose: () => void;
+}) {
     return (
         <div className="mt-6 flex flex-wrap justify-end gap-3">
             <Button variant="secondary" onClick={onClose}>

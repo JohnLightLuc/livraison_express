@@ -45,11 +45,12 @@ export type CreditMovement = {
     created_at: string;
 };
 
-export type DriverDelivery = {
+export type Delivery = {
     id: string;
     status: string;
     status_label: string;
-    client: string;
+    client: { id: number; name: string };
+    driver: { id: number; name: string } | null;
     pickup: string;
     dropoff: string;
     price: number | null;
@@ -58,11 +59,14 @@ export type DriverDelivery = {
     cancel_reason: string | null;
     rating: number | null;
     rating_comment: string | null;
+    client_rating: number | null;
+    client_rating_comment: string | null;
+    created_at: string;
     accepted_at: string | null;
     delivered_at: string | null;
 };
 
-export type Driver = {
+export type Account = {
     id: number;
     phone: string;
     first_name: string | null;
@@ -70,6 +74,18 @@ export type Driver = {
     status: AccountStatus;
     block: { reason: string; label: string; note: string | null; at: string } | null;
     created_at: string;
+};
+
+export type Client = Account & {
+    activity?: {
+        rating: number | null;
+        ratings_count: number;
+        deliveries_count: number;
+        last_30_days: { requests: number; deliveries: number; spent: number; cancelled: number };
+    };
+};
+
+export type Driver = Account & {
     code: string | null;
     zone_label: string | null;
     vehicle_label: string | null;
@@ -89,3 +105,5 @@ export type Recharge = {
     created_at: string;
     correction: { reason: string; staff: string | null; at: string } | null;
 };
+
+export type AccountFilters = { status: AccountStatus | null; q: string | null };

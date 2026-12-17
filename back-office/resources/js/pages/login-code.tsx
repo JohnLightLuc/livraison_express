@@ -19,7 +19,13 @@ export default function LoginCode({ setup }: Props) {
         >
             {setup && (
                 <div className="mb-6">
-                    <img src={setup.qr_code} alt="QR code à scanner" width={200} height={200} className="rounded-xl border border-line bg-white p-2" />
+                    <img
+                        src={setup.qr_code}
+                        alt="QR code à scanner"
+                        width={200}
+                        height={200}
+                        className="rounded-xl border border-line bg-white p-2"
+                    />
                     <p className="mt-3 text-sm text-muted">Impossible de scanner ? Saisissez cette clé dans l'application :</p>
                     <p className="mt-1 font-mono text-sm font-semibold break-words select-all">{setup.secret.match(/.{1,4}/g)?.join(' ')}</p>
                 </div>

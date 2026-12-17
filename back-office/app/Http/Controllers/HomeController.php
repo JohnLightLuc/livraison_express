@@ -18,6 +18,7 @@ class HomeController extends Controller
         return match (true) {
             in_array('review_drivers', $permissions, true) => to_route('drivers.index', ['status' => 'pending_review']),
             in_array('recharge_drivers', $permissions, true) => to_route('recharges.index'),
+            in_array('block_clients', $permissions, true) => to_route('clients.index'),
             default => Inertia::render('home'),
         };
     }

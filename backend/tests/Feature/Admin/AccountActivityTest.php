@@ -15,7 +15,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Support\InteractsWithDeliveries;
 use Tests\TestCase;
 
-class DriverActivityTest extends TestCase
+class AccountActivityTest extends TestCase
 {
     use InteractsWithDeliveries, RefreshDatabase;
 
@@ -90,12 +90,53 @@ class DriverActivityTest extends TestCase
 
         $response = $this->getJson("/api/v1/admin/drivers/{$driver->id}/deliveries")->assertOk()->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $delivery->id)->assertJsonPath('data.0.status_label', 'Livrée')
-            ->assertJsonPath('data.0.client', $delivery->client->shortName())
+            ->assertJsonPath('data.0.client', ['id' => $delivery->client_id, 'name' => $delivery->client->shortName()])
             ->assertJsonPath('data.0.price', 2000)->assertJsonPath('data.0.fee', 240)
             ->assertJsonPath('data.0.rating', 2)->assertJsonPath('data.0.rating_comment', 'En retard');
 
         $this->assertStringNotContainsString(substr($delivery->recipient_phone, 4), $response->getContent());
         $this->assertStringNotContainsString(substr($delivery->client->phone, 4), $response->getContent());
+    }
+
+    public function test_the_client_file_sums_up_the_activity(): void
+    {
+        $delivery = $this->deliveryAt(DeliveryStatus::Delivered);
+        $delivery->update(['client_rating' => 4, 'client_rating_comment' => 'Aimable', 'client_rated_at' => now()]);
+        $client = $delivery->client;
+        $cancelled = $this->newDelivery($client);
+        $this->postJson("/api/v1/client/deliveries/{$cancelled->id}/cancel")->assertOk();
+        $this->actAs(StaffRole::Support);
+
+        $this->getJson("/api/v1/admin/clients/{$client->id}")->assertOk()
+            ->assertJsonPath('data.id', $client->id)->assertJsonPath('data.phone', $client->phone)
+            ->assertJsonPath('data.activity', [
+                'rating' => 4,
+                'ratings_count' => 1,
+                'deliveries_count' => 1,
+                'last_30_days' => ['requests' => 2, 'deliveries' => 1, 'spent' => 2000, 'cancelled' => 1],
+            ]);
+
+        $response = $this->getJson("/api/v1/admin/clients/{$client->id}/deliveries")->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.driver', null)->assertJsonPath('data.0.price', null)->assertJsonPath('data.0.cancelled_by', 'client')
+            ->assertJsonPath('data.1.driver', ['id' => $delivery->driver_id, 'name' => $delivery->driver->shortName()])
+            ->assertJsonPath('data.1.client_rating', 4)->assertJsonPath('data.1.client_rating_comment', 'Aimable');
+        $this->assertStringNotContainsString(substr($delivery->recipient_phone, 4), $response->getContent());
+    }
+
+    public function test_the_client_file_is_protected(): void
+    {
+        $client = User::factory()->create();
+        $driver = User::factory()->driver()->create();
+
+        $this->actAs(StaffRole::Finance);
+        $this->getJson("/api/v1/admin/clients/{$client->id}")->assertForbidden();
+
+        app(RolePermissions::class)->update(StaffRole::Support, [Permission::BlockClients]);
+        $this->actAs(StaffRole::Support);
+        $this->getJson("/api/v1/admin/clients/{$client->id}")->assertOk()
+            ->assertJsonPath('data.activity.rating', null)->assertJsonPath('data.activity.last_30_days.spent', 0);
+        $this->getJson("/api/v1/admin/clients/{$client->id}/deliveries")->assertForbidden();
+        $this->getJson("/api/v1/admin/clients/{$driver->id}")->assertNotFound();
     }
 
     public function test_access_follows_the_permissions(): void

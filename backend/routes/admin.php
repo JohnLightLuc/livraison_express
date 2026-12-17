@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AccountActivityController;
 use App\Http\Controllers\Api\V1\Admin\AccountController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
-use App\Http\Controllers\Api\V1\Admin\DriverActivityController;
 use App\Http\Controllers\Api\V1\Admin\RechargeController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SessionController;
@@ -38,8 +38,8 @@ Route::middleware('auth:staff')->group(function () {
         Route::prefix('drivers')->middleware('permission:review_drivers')->whereNumber('id')->group(function () {
             Route::get('/', [AccountController::class, 'drivers']);
             Route::get('{id}', [AccountController::class, 'showDriver']);
-            Route::get('{id}/transactions', [DriverActivityController::class, 'transactions']);
-            Route::get('{id}/deliveries', [DriverActivityController::class, 'deliveries'])->middleware('permission:view_orders');
+            Route::get('{id}/transactions', [AccountActivityController::class, 'transactions']);
+            Route::get('{id}/deliveries', [AccountActivityController::class, 'driverDeliveries'])->middleware('permission:view_orders');
             Route::get('{id}/documents/{type}', [AccountController::class, 'document']);
             Route::post('{id}/documents/{type}/approve', [AccountController::class, 'approveDocument']);
             Route::post('{id}/documents/{type}/reject', [AccountController::class, 'rejectDocument']);
@@ -49,6 +49,8 @@ Route::middleware('auth:staff')->group(function () {
 
         Route::prefix('clients')->middleware('permission:block_clients')->whereNumber('id')->group(function () {
             Route::get('/', [AccountController::class, 'clients']);
+            Route::get('{id}', [AccountController::class, 'showClient']);
+            Route::get('{id}/deliveries', [AccountActivityController::class, 'clientDeliveries'])->middleware('permission:view_orders');
             Route::post('{id}/block', [AccountController::class, 'blockClient']);
             Route::post('{id}/unblock', [AccountController::class, 'unblockClient']);
         });

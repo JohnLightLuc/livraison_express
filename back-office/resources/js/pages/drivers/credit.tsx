@@ -49,9 +49,13 @@ export default function DriverCredit({ driver, movements, pagination }: Props) {
                                     <tr key={movement.id} className="border-b border-line align-top last:border-0">
                                         <td className="px-4 py-3">
                                             <span className="font-semibold">{movement.label}</span>
-                                            {movement.reason && <span className="block max-w-sm text-sm break-words text-muted">{movement.reason}</span>}
+                                            {movement.reason && (
+                                                <span className="block max-w-sm text-sm break-words text-muted">{movement.reason}</span>
+                                            )}
                                         </td>
-                                        <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums ${movement.amount > 0 ? 'text-brand' : ''}`}>
+                                        <td
+                                            className={`px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums ${movement.amount > 0 ? 'text-brand' : ''}`}
+                                        >
                                             {movement.amount > 0 && '+'}
                                             {formatMoney(movement.amount)}
                                         </td>

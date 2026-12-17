@@ -41,7 +41,9 @@ export default function DriverFile({ driver }: { driver: Driver }) {
                                     <span>
                                         <span className="block font-semibold">{document.label}</span>
                                         {document.expires_at && (
-                                            <span className={`block text-sm ${isPast(document.expires_at) ? 'font-semibold text-danger' : 'text-muted'}`}>
+                                            <span
+                                                className={`block text-sm ${isPast(document.expires_at) ? 'font-semibold text-danger' : 'text-muted'}`}
+                                            >
                                                 {isPast(document.expires_at) ? 'Expiré le' : 'Expire le'} {formatDate(document.expires_at)}
                                             </span>
                                         )}
@@ -89,7 +91,9 @@ function DocumentViewer({ driverId, document, canDecide }: ViewerProps) {
             </div>
             <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-xl bg-sunken">
                 {image === 'loading' && <p className="text-muted">Chargement…</p>}
-                {image === 'failed' && <p className="px-4 text-center text-danger">Cette photo ne s'affiche pas. Rechargez la page pour réessayer.</p>}
+                {image === 'failed' && (
+                    <p className="px-4 text-center text-danger">Cette photo ne s'affiche pas. Rechargez la page pour réessayer.</p>
+                )}
                 <img
                     src={url}
                     alt={`${document.label} du livreur`}
@@ -106,7 +110,10 @@ function DocumentViewer({ driverId, document, canDecide }: ViewerProps) {
                 <div className="mt-4">
                     {expired && <p className="mb-3 text-sm font-semibold text-danger">Ce document est expiré : il ne peut pas être validé.</p>}
                     <div className="flex flex-wrap gap-3">
-                        <Button disabled={image !== 'ready' || expired || approval.processing} onClick={() => approval.post(`${url}/valider`, { preserveScroll: true })}>
+                        <Button
+                            disabled={image !== 'ready' || expired || approval.processing}
+                            onClick={() => approval.post(`${url}/valider`, { preserveScroll: true })}
+                        >
                             Valider
                         </Button>
                         <Button variant="dangerOutline" disabled={image !== 'ready' || approval.processing} onClick={() => setRejecting(true)}>

@@ -90,7 +90,8 @@ Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un n
 | GET | `/drivers/{id}/documents/{type}` | | `review_drivers`. Affiche l'image et note son ouverture |
 | POST | `/drivers/{id}/documents/{type}/approve` ou `reject` | `reason` (pour `reject`) | `review_drivers` |
 | POST | `/drivers/{id}/block` ou `unblock` | `reason`, `note` | `review_drivers` |
-| GET | `/clients` | `status`, `q` | `block_clients` |
+| GET | `/clients`, `/clients/{id}` | `status`, `q` (nom ou téléphone) | `block_clients`. La fiche résume l'activité (`activity`) |
+| GET | `/clients/{id}/deliveries` | | `block_clients` et `view_orders`. Courses et notes, sans le numéro du destinataire |
 | POST | `/clients/{id}/block` ou `unblock` | `reason`, `note` | `block_clients` |
 | GET | `/recharges`, `/recharges/driver/{code}` | | `recharge_drivers`. La seconde montre le nom et le crédit avant d'encaisser |
 | POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers`. Code 201, ou 200 si la recharge était déjà enregistrée |

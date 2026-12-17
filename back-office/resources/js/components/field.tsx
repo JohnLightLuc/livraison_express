@@ -1,7 +1,6 @@
 import { type InputHTMLAttributes, type ReactNode, useId } from 'react';
 
-export const controlClass =
-    'min-h-11 w-full rounded-xl border border-line-strong bg-card px-3.5 py-2 text-ink aria-invalid:border-danger';
+export const controlClass = 'min-h-11 w-full rounded-xl border border-line-strong bg-card px-3.5 py-2 text-ink aria-invalid:border-danger';
 
 type WrapperProps = {
     label: string;

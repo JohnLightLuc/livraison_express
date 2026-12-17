@@ -10,7 +10,9 @@ export function GuestLayout({ title, intro, children }: Props) {
             <Head title={title} />
             <div className="bg-hero px-6 py-5 text-hero-ink lg:flex lg:flex-col lg:justify-between lg:p-12">
                 <p className="font-display text-3xl font-bold tracking-tighter lg:text-5xl">Express</p>
-                <p className="hidden max-w-xs text-hero-ink/75 lg:block">Espace réservé à l'équipe. Les connexions et les décisions sont inscrites au journal.</p>
+                <p className="hidden max-w-xs text-hero-ink/75 lg:block">
+                    Espace réservé à l'équipe. Les connexions et les décisions sont inscrites au journal.
+                </p>
             </div>
             <main className="flex items-start justify-center px-6 py-10 lg:items-center">
                 <div className="w-full max-w-sm">
