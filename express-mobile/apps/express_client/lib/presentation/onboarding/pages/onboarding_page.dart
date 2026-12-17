@@ -34,12 +34,6 @@ class OnboardingPage extends StatelessWidget {
             glyph: AppGlyphs.e,
           ),
           AppOnboardingSlide(
-            title: l10n.onboardingC2Title,
-            body: l10n.onboardingC2Body,
-            tint: tokens.accentTint,
-            glyph: AppGlyphs.tag,
-          ),
-          AppOnboardingSlide(
             title: l10n.onboardingC3Title,
             body: l10n.onboardingC3Body,
             tint: tokens.infoTint,
@@ -48,7 +42,7 @@ class OnboardingPage extends StatelessWidget {
           AppOnboardingSlide(
             title: l10n.onboardingC4Title,
             body: l10n.onboardingC4Body,
-            tint: tokens.brandTint,
+            tint: tokens.accentTint,
             glyph: AppGlyphs.banknote,
           ),
         ],

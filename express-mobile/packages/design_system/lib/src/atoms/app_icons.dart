@@ -84,6 +84,9 @@ abstract final class AppIcons {
   /// Colis.
   static const IconData parcel = LucideIcons.package;
 
+  /// Livreur à deux-roues.
+  static const IconData bike = LucideIcons.bike;
+
   /// Flèche « suivant ».
   static const IconData next = LucideIcons.chevronRight;
 

@@ -10,18 +10,6 @@ abstract final class AppGlyphs {
   /// Lettre E de Express.
   static final GlyphShape e = GlyphShape.fromPath(LineArtShapes.letterE(_box));
 
-  /// Étiquette de prix : pointe à droite, trou d'attache à gauche.
-  static final GlyphShape tag = GlyphShape.fromPath(
-    Path()
-      ..moveTo(10, 15)
-      ..lineTo(62, 15)
-      ..lineTo(92, 50)
-      ..lineTo(62, 85)
-      ..lineTo(10, 85)
-      ..close()
-      ..addOval(Rect.fromCircle(center: const Offset(30, 50), radius: 7)),
-  );
-
   /// Épingle de lieu.
   static final GlyphShape pin = GlyphShape.fromPath(
     LineArtShapes.pin(const Offset(50, 100), 100),

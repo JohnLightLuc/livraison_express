@@ -368,8 +368,7 @@
   "onboardingStart": "Commencer",
   "onboardingD1Title": "Des courses\nautour de vous",
   "onboardingD1Body": "Passez en ligne : les demandes proches de vous arrivent avec le trajet, la distance et le prix du client.",
-  "onboardingD2Title": "Votre prix,\nvos règles",
-  "onboardingD2Body": "Acceptez au prix du client ou proposez le vôtre. Vous gardez toujours la main sur vos courses.",
+
   "onboardingD3Title": "Encaissez\nen espèces",
   "onboardingD3Body": "Vous recevez l'argent du client directement. Seuls des frais, déduits de votre crédit prépayé, reviennent à Express.",
   "onboardingD4Title": "Vous êtes\nvotre patron",

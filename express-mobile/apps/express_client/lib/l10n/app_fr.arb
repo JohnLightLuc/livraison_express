@@ -357,8 +357,7 @@
   "onboardingStart": "Commencer",
   "onboardingC1Title": "Commandez en\n3 touches",
   "onboardingC1Body": "Choisissez la destination, le mode de livraison et le numéro du destinataire. Votre position sert de départ.",
-  "onboardingC2Title": "Fixez\nvotre prix",
-  "onboardingC2Body": "Proposez ce que vous voulez payer. Les livreurs acceptent, ou répondent avec leur propre prix.",
+
   "onboardingC3Title": "Suivez sur\nla carte",
   "onboardingC3Body": "Voyez votre livreur rejoindre le retrait, puis traverser la ville jusqu'à la destination.",
   "onboardingC4Title": "Payez en\nespèces",

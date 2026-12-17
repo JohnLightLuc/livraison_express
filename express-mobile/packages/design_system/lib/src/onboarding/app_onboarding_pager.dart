@@ -9,10 +9,10 @@ import '../motion/app_motion_x.dart';
 import '../tokens/app_curves.dart';
 import '../tokens/app_durations.dart';
 import '../tokens/app_spacing.dart';
+import 'app_journey_tracker.dart';
 import 'app_morph_glyph.dart';
 import 'app_onboarding_slide.dart';
-import 'app_page_dots.dart';
-import 'depth_field_painter.dart';
+import 'map_backdrop_painter.dart';
 
 /// Introduction en pages : défilement vertical, pictogramme qui se transforme,
 /// décor sur trois plans, texte qui défile et fond qui change de teinte.
@@ -70,11 +70,14 @@ class AppOnboardingPager extends HookWidget {
             children: [
               Positioned.fill(
                 child: CustomPaint(
-                  painter: DepthFieldPainter(
+                  painter: MapBackdropPainter(
                     page: page,
-                    line: tokens.brand,
-                    glow: tokens.brand,
-                    near: tokens.accent,
+                    road: tokens.surface200.withValues(alpha: 0.8),
+                    casing: tokens.brand.withValues(alpha: 0.08),
+                    water: tokens.info.withValues(alpha: 0.18),
+                    park: tokens.brand.withValues(alpha: 0.1),
+                    route: tokens.accent,
+                    fade: tint ?? tokens.surface100,
                   ),
                 ),
               ),
@@ -179,7 +182,7 @@ class AppOnboardingPager extends HookWidget {
                             top: 0,
                             bottom: 0,
                             child: Center(
-                              child: AppPageDots(
+                              child: AppJourneyTracker(
                                 count: slides.length,
                                 page: page,
                               ),
