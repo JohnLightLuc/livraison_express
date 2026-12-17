@@ -34,7 +34,9 @@ class AccountResource extends JsonResource
             'created_at' => $this->created_at->toIso8601String(),
             'code' => $this->when($isDriver, fn () => $this->driverProfile?->code),
             'zone' => $this->when($isDriver, fn () => $this->driverProfile?->zone),
+            'zone_label' => $this->when($isDriver, fn () => config('express.zones')[$this->driverProfile?->zone] ?? null),
             'vehicle' => $this->when($isDriver, fn () => $this->driverProfile?->vehicle),
+            'vehicle_label' => $this->when($isDriver, fn () => $this->driverProfile?->vehicle?->label()),
             'submitted_at' => $this->when($isDriver, fn () => $this->driverProfile?->submitted_at?->toIso8601String()),
             'documents' => $this->whenLoaded('documents', fn () => $this->documents->map(fn (DriverDocument $document) => [
                 'type' => $document->type,

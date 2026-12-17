@@ -41,6 +41,9 @@ class BackOfficeTest extends TestCase
 
         $this->getJson('/api/v1/admin/drivers')->assertOk()->assertJsonCount(2, 'data');
         $this->getJson('/api/v1/admin/drivers?status=pending_review')->assertJsonPath('data.*.id', [$waiting->id]);
+        $this->getJson("/api/v1/admin/drivers/{$active->id}")
+            ->assertJsonPath('data.zone_label', config('express.zones')[$active->driverProfile->zone])
+            ->assertJsonPath('data.vehicle_label', $active->driverProfile->vehicle->label());
         foreach (['yao', $active->driverProfile->code, substr($active->phone, -8)] as $search) {
             $this->getJson('/api/v1/admin/drivers?q='.urlencode($search))->assertJsonPath('data.*.id', [$active->id]);
         }

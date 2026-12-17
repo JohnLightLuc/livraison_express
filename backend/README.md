@@ -68,6 +68,8 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 
 ### Back-office (`/api/v1/admin`)
 
+Les écrans sont dans [`back-office/`](../back-office/README.md), un projet séparé qui appelle ces routes.
+
 Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un ne marche jamais à la place de l'autre.
 
 | Méthode | Route | Corps | Permission |
@@ -196,6 +198,6 @@ Le destinataire reçoit par SMS un lien `APP_URL/suivi/{jeton}`, sans compte ni 
 
 - Brancher un fournisseur SMS : implémenter `App\Contracts\SmsSender` et le déclarer dans `AppServiceProvider`. Le pilote `log` est refusé en production.
 - Conserver `APP_KEY` en lieu sûr : elle chiffre la double authentification de l'équipe. La perdre oblige à la refaire pour tout le monde.
-- Derrière un proxy, déclarer son adresse (`trustProxies`), sinon le journal et les limites de connexion voient l'adresse du proxy.
+- Déclarer dans `TRUSTED_PROXIES` l'adresse du serveur du back-office et celle du proxy, sinon le journal et les limites de connexion voient leur adresse au lieu de celle de l'agent. Ne pas y mettre `*` : n'importe qui pourrait alors annoncer une fausse adresse.
 - Choisir la carte (`MAPS_DRIVER`).
 - Renseigner les variables `SUPPORT_*` affichées aux comptes bloqués.

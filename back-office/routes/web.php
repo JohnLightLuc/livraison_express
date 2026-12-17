@@ -1,0 +1,32 @@
+<?php
+
+use App\Http\Controllers\DriverController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SessionController;
+use Illuminate\Support\Facades\Route;
+
+Route::controller(SessionController::class)->group(function () {
+    Route::get('connexion', 'create')->name('login');
+    Route::post('connexion', 'store');
+    Route::delete('connexion', 'destroy')->name('logout');
+    Route::get('connexion/code', 'code')->name('login.code');
+    Route::post('connexion/code', 'verify');
+});
+
+Route::middleware('signed-in')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('mot-de-passe', [SessionController::class, 'editPassword'])->name('password.edit');
+    Route::put('mot-de-passe', [SessionController::class, 'updatePassword'])->name('password.update');
+
+    Route::controller(DriverController::class)->prefix('livreurs')->name('drivers.')
+        ->where(['id' => '[0-9]{1,18}', 'type' => 'identity|license|registration|insurance|photo'])
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{id}', 'show')->name('show');
+            Route::get('{id}/documents/{type}', 'document')->name('document');
+            Route::post('{id}/documents/{type}/valider', 'approve');
+            Route::post('{id}/documents/{type}/refuser', 'reject');
+            Route::post('{id}/bloquer', 'block');
+            Route::post('{id}/debloquer', 'unblock');
+        });
+});
