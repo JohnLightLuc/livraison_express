@@ -22,6 +22,12 @@ class AuditLog extends Model
         return $this->morphTo();
     }
 
+    /** @return MorphTo<Model, $this> */
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
     /**
      * Inscrit une action au journal, avec le membre connecté et son adresse IP.
      *

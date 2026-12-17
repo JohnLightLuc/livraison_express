@@ -3,7 +3,10 @@ import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/button';
 import { controlClass } from '@/components/field';
 import { PageLinks } from '@/components/page-links';
+import { Table } from '@/components/table';
+import { Tabs } from '@/components/tabs';
 import { AppLayout } from '@/layouts/app-layout';
+import { withQuery } from '@/lib/url';
 import type { AccountFilters, AccountStatus, Pagination } from '@/types';
 
 type Props = {
@@ -24,14 +27,7 @@ type Props = {
 /** Page de recherche des clients ou des livreurs. */
 export function AccountList({ title, label, url, placeholder, tabs, filters, pagination, emptyText, columns, children }: Props) {
     const [search, setSearch] = useState(filters.q ?? '');
-    const listUrl = ({ status, q }: AccountFilters, page = 1) => {
-        const query = new URLSearchParams();
-        if (status) query.set('status', status);
-        if (q) query.set('q', q);
-        if (page > 1) query.set('page', String(page));
-
-        return `${url}${query.size ? `?${query}` : ''}`;
-    };
+    const listUrl = (query: AccountFilters, page = 1) => withQuery(url, { ...query, page });
 
     return (
         <AppLayout title={title}>
@@ -60,22 +56,11 @@ export function AccountList({ title, label, url, placeholder, tabs, filters, pag
                 </form>
             </div>
 
-            <nav aria-label="Filtrer par statut" className="mt-6 flex gap-1 overflow-x-auto border-b border-line">
-                {tabs.map((tab) => {
-                    const active = tab.status === filters.status;
-
-                    return (
-                        <Link
-                            key={tab.label}
-                            href={listUrl({ status: tab.status, q: filters.q })}
-                            aria-current={active ? 'true' : undefined}
-                            className={`-outline-offset-2 border-b-2 px-3 py-2.5 font-semibold whitespace-nowrap ${active ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink'}`}
-                        >
-                            {tab.label}
-                        </Link>
-                    );
-                })}
-            </nav>
+            <Tabs
+                label="Filtrer par statut"
+                active={listUrl({ status: filters.status, q: filters.q })}
+                tabs={tabs.map((tab) => ({ href: listUrl({ status: tab.status, q: filters.q }), label: tab.label }))}
+            />
 
             {children.length === 0 ? (
                 <div className="py-14 text-center">
@@ -88,19 +73,8 @@ export function AccountList({ title, label, url, placeholder, tabs, filters, pag
                 </div>
             ) : (
                 <>
-                    <div className="relative mt-5 overflow-x-auto rounded-2xl border border-line bg-card">
-                        <table className="w-full text-left">
-                            <thead className="text-sm text-muted">
-                                <tr className="border-b border-line">
-                                    {columns.map((column) => (
-                                        <th key={column} className="px-4 py-3 font-semibold">
-                                            {column}
-                                        </th>
-                                    ))}
-                                </tr>
-                            </thead>
-                            <tbody>{children}</tbody>
-                        </table>
+                    <div className="mt-5">
+                        <Table columns={columns}>{children}</Table>
                     </div>
                     <PageLinks pagination={pagination} label={label} href={(page) => listUrl(filters, page)} />
                 </>

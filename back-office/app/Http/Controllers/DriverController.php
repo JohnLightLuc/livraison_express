@@ -29,16 +29,16 @@ class DriverController extends AccountController
         return Inertia::render('drivers/show', ['driver' => $this->account($id)]);
     }
 
-    public function credit(Request $request, int $id): Response
+    public function credit(int $id): Response
     {
-        [$movements, $pagination] = $this->page($request, "drivers/{$id}/transactions");
+        [$movements, $pagination] = $this->api->page("drivers/{$id}/transactions");
 
         return Inertia::render('drivers/credit', ['driver' => $this->account($id), ...compact('movements', 'pagination')]);
     }
 
-    public function deliveries(Request $request, int $id): Response
+    public function deliveries(int $id): Response
     {
-        [$deliveries, $pagination] = $this->page($request, "drivers/{$id}/deliveries");
+        [$deliveries, $pagination] = $this->api->page("drivers/{$id}/deliveries");
 
         return Inertia::render('drivers/deliveries', ['driver' => $this->account($id), ...compact('deliveries', 'pagination')]);
     }

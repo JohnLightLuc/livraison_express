@@ -28,30 +28,15 @@ abstract class AccountController extends Controller
             'q' => is_string($search) && trim($search) !== '' ? Str::limit(trim($search), 100, '') : null,
         ];
 
-        return [...$this->page($request, static::PATH, array_filter($filters)), $filters];
+        [$accounts, $pagination] = $this->api->page(static::PATH, array_filter($filters));
+
+        return [$accounts, $pagination, $filters];
     }
 
     /** @return array<string, mixed> */
     protected function account(int $id): array
     {
         return $this->api->get(static::PATH."/{$id}")->json('data');
-    }
-
-    /**
-     * Une page d'une liste de l'API.
-     *
-     * @param  array<string, string>  $query
-     * @return array{0: list<array<string, mixed>>, 1: array{page: int, last_page: int, total: int}}
-     */
-    protected function page(Request $request, string $path, array $query = []): array
-    {
-        $list = $this->api->get($path, [...$query, 'page' => max(1, $request->integer('page'))])->json();
-
-        return [$list['data'], [
-            'page' => $list['meta']['current_page'],
-            'last_page' => $list['meta']['last_page'],
-            'total' => $list['meta']['total'],
-        ]];
     }
 
     /** @param array<string, mixed> $data */

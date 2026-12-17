@@ -107,3 +107,27 @@ export type Recharge = {
 };
 
 export type AccountFilters = { status: AccountStatus | null; q: string | null };
+
+export type Member = {
+    id: number;
+    email: string;
+    first_name: string;
+    last_name: string;
+    role: string;
+    role_label: string;
+    active: boolean;
+    two_factor_enabled: boolean;
+};
+
+export type Role = { key: string; label: string; editable: boolean; permissions: string[] };
+export type Permission = { key: string; label: string; assignable: boolean };
+
+export type LogEntry = {
+    id: number;
+    label: string;
+    details: string | null;
+    actor: string | null;
+    subject: { kind: 'client' | 'driver' | 'staff' | 'delivery'; id: number | string; name: string } | null;
+    ip_address: string | null;
+    created_at: string;
+};

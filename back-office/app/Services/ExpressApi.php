@@ -44,6 +44,20 @@ class ExpressApi
         return $response;
     }
 
+    /**
+     * Page demandée d'une liste, avec la réponse complète pour ce qui l'accompagne.
+     *
+     * @param  array<string, string>  $query
+     * @return array{0: list<array<string, mixed>>, 1: array{page: int, last_page: int, total: int}, 2: array<string, mixed>}
+     */
+    public function page(string $path, array $query = []): array
+    {
+        $list = $this->get($path, [...$query, 'page' => max(1, $this->request->integer('page'))])->json();
+        $meta = $list['meta'] ?? $list;
+
+        return [$list['data'], ['page' => $meta['current_page'], 'last_page' => $meta['last_page'], 'total' => $meta['total']], $list];
+    }
+
     /** @param array<string, mixed> $data */
     public function send(string $method, string $path, array $data = []): Response
     {

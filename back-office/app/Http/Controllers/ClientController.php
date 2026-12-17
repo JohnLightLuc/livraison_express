@@ -24,7 +24,7 @@ class ClientController extends AccountController
     public function show(Request $request, int $id): Response
     {
         $canViewOrders = in_array('view_orders', $request->attributes->get('staff')['permissions'], true);
-        [$deliveries, $pagination] = $canViewOrders ? $this->page($request, "clients/{$id}/deliveries") : [null, null];
+        [$deliveries, $pagination] = $canViewOrders ? $this->api->page("clients/{$id}/deliveries") : [null, null];
 
         return Inertia::render('clients/show', ['client' => $this->account($id), ...compact('deliveries', 'pagination')]);
     }

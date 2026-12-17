@@ -24,14 +24,14 @@ class RechargeController extends Controller
     {
         $code = $this->code($request->query('code'));
         $driver = $code === '' ? null : $this->findDriver($code);
-        $list = $this->api->get('recharges', ['page' => max(1, $request->integer('page'))])->json();
+        [$recharges, $pagination] = $this->api->page('recharges');
 
         return Inertia::render('recharges', [
             'code' => $code,
             'driver' => $driver,
             'not_found' => $code !== '' && $driver === null,
-            'recharges' => $list['data'],
-            'pagination' => ['page' => $list['current_page'], 'last_page' => $list['last_page'], 'total' => $list['total']],
+            'recharges' => $recharges,
+            'pagination' => $pagination,
         ]);
     }
 

@@ -7,6 +7,8 @@ const menu = [
     { label: 'Livreurs', path: '/livreurs', href: '/livreurs?status=pending_review', permission: 'review_drivers' },
     { label: 'Clients', path: '/clients', href: '/clients', permission: 'block_clients' },
     { label: 'Recharges', path: '/recharges', href: '/recharges', permission: 'recharge_drivers' },
+    { label: 'Équipe', path: '/equipe', href: '/equipe', permission: 'manage_team' },
+    { label: 'Journal', path: '/journal', href: '/journal', permission: 'view_security' },
 ];
 
 export function AppLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -20,7 +22,7 @@ export function AppLayout({ title, children }: { title: string; children: ReactN
                 <Link href="/" className="font-display text-2xl font-bold tracking-tighter outline-hero-gold lg:mb-6 lg:text-3xl">
                     Express
                 </Link>
-                <nav aria-label="Menu principal" className="flex gap-1 lg:flex-1 lg:flex-col">
+                <nav aria-label="Menu principal" className="flex flex-wrap gap-1 lg:flex-1 lg:flex-col lg:flex-nowrap">
                     {menu
                         .filter((item) => staff?.permissions.includes(item.permission))
                         .map((item) => {

@@ -3,8 +3,10 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LogController;
 use App\Http\Controllers\RechargeController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::controller(SessionController::class)->group(function () {
@@ -40,6 +42,16 @@ Route::middleware('signed-in')->group(function () {
         Route::post('{id}/bloquer', 'block');
         Route::post('{id}/debloquer', 'unblock');
     });
+
+    Route::controller(TeamController::class)->prefix('equipe')->name('team.')->where(['id' => '[0-9]{1,18}', 'role' => '[a-z]+'])->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store');
+        Route::get('roles', 'roles')->name('roles');
+        Route::put('roles/{role}', 'updateRole');
+        Route::patch('{id}', 'update');
+        Route::post('{id}/reinitialiser', 'reset');
+    });
+    Route::get('journal', LogController::class)->name('log');
 
     Route::controller(RechargeController::class)->prefix('recharges')->name('recharges.')->group(function () {
         Route::get('/', 'index')->name('index');
