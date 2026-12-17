@@ -48,6 +48,27 @@ class DriversTest extends TestCase
             ->assertInertia(fn (Page $page) => $page->component('drivers/show')->where('driver.code', 'KY-0727'));
     }
 
+    #[TestWith(['credit', 'transactions', 'drivers/credit', 'movements'])]
+    #[TestWith(['courses', 'deliveries', 'drivers/deliveries', 'deliveries'])]
+    public function test_the_activity_of_a_driver_is_shown(string $url, string $path, string $component, string $prop): void
+    {
+        $this->signedIn([
+            'drivers/7' => Http::response(['data' => self::DRIVER]),
+            "drivers/7/{$path}?page=2" => Http::response(['data' => [['id' => 3]], 'meta' => ['current_page' => 2, 'last_page' => 2, 'total' => 21]]),
+        ]);
+
+        $this->get("/livreurs/7/{$url}?page=2")->assertOk()->assertInertia(fn (Page $page) => $page->component($component)
+            ->where('driver.code', 'KY-0727')->where("{$prop}.0.id", 3)->where('pagination', ['page' => 2, 'last_page' => 2, 'total' => 21]));
+    }
+
+    public function test_deliveries_need_their_own_permission(): void
+    {
+        $this->signedIn([
+            'drivers/7' => Http::response(['data' => self::DRIVER]),
+            'drivers/7/deliveries?page=1' => Http::response(['code' => 'permission_denied', 'message' => 'x'], 403),
+        ])->get('/livreurs/7/courses')->assertForbidden();
+    }
+
     public function test_a_document_passes_through_the_back_office(): void
     {
         $this->signedIn(['drivers/7/documents/identity' => Http::response('octets', 200, ['Content-Type' => 'image/jpeg'])]);

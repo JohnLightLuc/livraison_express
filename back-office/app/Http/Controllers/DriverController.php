@@ -31,11 +31,7 @@ class DriverController extends Controller
 
         return Inertia::render('drivers/index', [
             'drivers' => $list['data'],
-            'pagination' => [
-                'page' => $list['meta']['current_page'],
-                'last_page' => $list['meta']['last_page'],
-                'total' => $list['meta']['total'],
-            ],
+            'pagination' => $this->pagination($list['meta']),
             'filters' => $filters,
         ]);
     }
@@ -43,6 +39,16 @@ class DriverController extends Controller
     public function show(int $id): Response
     {
         return Inertia::render('drivers/show', ['driver' => $this->api->get("drivers/{$id}")->json('data')]);
+    }
+
+    public function credit(Request $request, int $id): Response
+    {
+        return $this->activity($request, $id, 'drivers/credit', 'movements', 'transactions');
+    }
+
+    public function deliveries(Request $request, int $id): Response
+    {
+        return $this->activity($request, $id, 'drivers/deliveries', 'deliveries', 'deliveries');
     }
 
     public function document(int $id, string $type): HttpResponse
@@ -72,6 +78,24 @@ class DriverController extends Controller
     public function unblock(int $id): RedirectResponse
     {
         return $this->decide("drivers/{$id}/unblock", 'Livreur débloqué.');
+    }
+
+    /** Onglet du dossier : une liste de l'API, page par page. */
+    private function activity(Request $request, int $id, string $page, string $prop, string $path): Response
+    {
+        $list = $this->api->get("drivers/{$id}/{$path}", ['page' => max(1, $request->integer('page'))])->json();
+
+        return Inertia::render($page, [
+            'driver' => $this->api->get("drivers/{$id}")->json('data'),
+            $prop => $list['data'],
+            'pagination' => $this->pagination($list['meta']),
+        ]);
+    }
+
+    /** @param array<string, mixed> $meta @return array{page: int, last_page: int, total: int} */
+    private function pagination(array $meta): array
+    {
+        return ['page' => $meta['current_page'], 'last_page' => $meta['last_page'], 'total' => $meta['total']];
     }
 
     /** @param array<string, mixed> $data */

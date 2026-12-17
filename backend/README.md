@@ -84,7 +84,9 @@ Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un n
 | POST | `/staff/{id}/reset` | | `manage_team`. Téléphone ou mot de passe perdu |
 | GET, PUT | `/roles`, `/roles/{role}` | `permissions` | `manage_team` |
 | GET | `/audit-logs` | `action`, `from`, `to` | `view_security` |
-| GET | `/drivers`, `/drivers/{id}` | `status`, `q` (nom, code ou téléphone) | `review_drivers` |
+| GET | `/drivers`, `/drivers/{id}` | `status`, `q` (nom, code ou téléphone) | `review_drivers`. Le dossier résume l'activité (`activity` : crédit, note, courses, 30 derniers jours) |
+| GET | `/drivers/{id}/transactions` | | `review_drivers`. Mouvements de crédit, avec l'agent et le motif |
+| GET | `/drivers/{id}/deliveries` | | `review_drivers` et `view_orders`. Courses et notes, sans numéro de téléphone |
 | GET | `/drivers/{id}/documents/{type}` | | `review_drivers`. Affiche l'image et note son ouverture |
 | POST | `/drivers/{id}/documents/{type}/approve` ou `reject` | `reason` (pour `reject`) | `review_drivers` |
 | POST | `/drivers/{id}/block` ou `unblock` | `reason`, `note` | `review_drivers` |

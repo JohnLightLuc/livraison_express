@@ -74,7 +74,7 @@ class RechargeController extends Controller
             'id' => $recharge->id,
             'amount' => $recharge->amount,
             'bonus' => $recharge->bonus?->amount ?? 0,
-            'driver' => ['code' => $recharge->driver->driverProfile->code, 'name' => $recharge->driver->shortName()],
+            'driver' => ['id' => $recharge->driver_id, 'code' => $recharge->driver->driverProfile->code, 'name' => $recharge->driver->shortName()],
             'staff' => $recharge->staff?->fullName(),
             'created_at' => $recharge->created_at->toIso8601String(),
             'correction' => $recharge->correction === null ? null : [

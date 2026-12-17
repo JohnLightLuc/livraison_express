@@ -24,6 +24,8 @@ Route::middleware('signed-in')->group(function () {
         ->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('{id}', 'show')->name('show');
+            Route::get('{id}/credit', 'credit')->name('credit');
+            Route::get('{id}/courses', 'deliveries')->name('deliveries');
             Route::get('{id}/documents/{type}', 'document')->name('document');
             Route::post('{id}/documents/{type}/valider', 'approve');
             Route::post('{id}/documents/{type}/refuser', 'reject');

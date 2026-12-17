@@ -48,6 +48,7 @@ Documents liés : [brainstorming du dispatch](BRAINSTORM-DISPATCH.md), [cahier d
 
 - Un livreur ne peut être activé que si **chaque document a été ouvert et validé** par un administrateur ayant la permission « Valider les livreurs et leurs documents ».
 - Le dossier affiche l'identité du livreur, sa zone, son véhicule, la date de réception, et une vignette par document avec son statut (à vérifier, validé, refusé). Un clic ouvre le document en grand.
+- Le dossier montre aussi son crédit et ses mouvements, sa note, ses courses et ses gains des 30 derniers jours. Les courses demandent en plus la permission « Voir les commandes ».
 - Bloquer un client ou un livreur demande un **motif obligatoire** (documents expirés, comportement, fraude suspectée, non-paiement, autre). Ce motif est affiché à l'utilisateur sur la page de blocage.
 - Tout blocage, déblocage, validation et refus est inscrit dans le journal d'audit.
 - Une assurance ou un permis expiré bloque automatiquement le livreur jusqu'à mise à jour du document.

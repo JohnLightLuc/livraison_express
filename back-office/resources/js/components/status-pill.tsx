@@ -1,8 +1,8 @@
 import type { AccountStatus, DriverDocument } from '@/types';
 
-const neutral = 'bg-sunken text-muted';
-const waiting = 'bg-gold-tint text-gold-ink';
-const good = 'bg-brand-tint text-brand';
+export const neutral = 'bg-sunken text-muted';
+export const waiting = 'bg-gold-tint text-gold-ink';
+export const good = 'bg-brand-tint text-brand';
 export const bad = 'bg-danger-tint text-danger';
 
 export const accountStatuses: Record<AccountStatus, { label: string; tone: string }> = {

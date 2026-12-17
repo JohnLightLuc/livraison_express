@@ -25,6 +25,43 @@ export type DriverDocument = {
     reviewed_at: string | null;
 };
 
+export type DriverActivity = {
+    credit: number;
+    min_credit: number;
+    is_online: boolean;
+    rating: number | null;
+    ratings_count: number;
+    deliveries_count: number;
+    last_30_days: { deliveries: number; cash: number; fees: number; net: number; cancelled: number };
+};
+
+export type CreditMovement = {
+    id: number;
+    type: string;
+    label: string;
+    amount: number;
+    staff: string | null;
+    reason: string | null;
+    created_at: string;
+};
+
+export type DriverDelivery = {
+    id: string;
+    status: string;
+    status_label: string;
+    client: string;
+    pickup: string;
+    dropoff: string;
+    price: number | null;
+    fee: number | null;
+    cancelled_by: 'client' | 'driver' | 'expiration' | null;
+    cancel_reason: string | null;
+    rating: number | null;
+    rating_comment: string | null;
+    accepted_at: string | null;
+    delivered_at: string | null;
+};
+
 export type Driver = {
     id: number;
     phone: string;
@@ -38,6 +75,7 @@ export type Driver = {
     vehicle_label: string | null;
     submitted_at: string | null;
     documents?: DriverDocument[];
+    activity?: DriverActivity;
 };
 
 export type Pagination = { page: number; last_page: number; total: number };
@@ -46,7 +84,7 @@ export type Recharge = {
     id: number;
     amount: number;
     bonus: number;
-    driver: { code: string; name: string };
+    driver: { id: number; code: string; name: string };
     staff: string | null;
     created_at: string;
     correction: { reason: string; staff: string | null; at: string } | null;

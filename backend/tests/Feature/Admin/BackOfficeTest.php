@@ -147,7 +147,7 @@ class BackOfficeTest extends TestCase
 
         $this->getJson('/api/v1/admin/recharges')->assertOk()->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.amount', 10000)
-            ->assertJsonPath('data.0.driver.code', $driver->driverProfile->code)
+            ->assertJsonPath('data.0.driver.id', $driver->id)->assertJsonPath('data.0.driver.code', $driver->driverProfile->code)
             ->assertJsonPath('data.0.staff', $staff->fullName());
     }
 

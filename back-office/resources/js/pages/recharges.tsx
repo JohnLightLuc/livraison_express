@@ -15,7 +15,9 @@ type Props = { code: string; driver: Driver | null; not_found: boolean; recharge
 const usualAmounts = [2000, 5000, 10000, 20000];
 
 export default function Recharges({ code, driver, not_found, recharges, pagination }: Props) {
-    const canCancel = usePage<SharedProps>().props.auth.staff?.permissions.includes('correct_recharges');
+    const permissions = usePage<SharedProps>().props.auth.staff?.permissions ?? [];
+    const canCancel = permissions.includes('correct_recharges');
+    const canOpenFile = permissions.includes('review_drivers');
     const [cancelling, setCancelling] = useState<Recharge | null>(null);
 
     return (
@@ -48,7 +50,13 @@ export default function Recharges({ code, driver, not_found, recharges, paginati
                                 {recharges.map((recharge) => (
                                     <tr key={recharge.id} className="border-b border-line align-top last:border-0">
                                         <td className="px-4 py-3">
-                                            <span className="font-semibold whitespace-nowrap">{recharge.driver.name}</span>
+                                            {canOpenFile ? (
+                                                <Link href={`/livreurs/${recharge.driver.id}/credit`} className="font-semibold whitespace-nowrap hover:underline">
+                                                    {recharge.driver.name}
+                                                </Link>
+                                            ) : (
+                                                <span className="font-semibold whitespace-nowrap">{recharge.driver.name}</span>
+                                            )}
                                             <span className="block text-sm whitespace-nowrap text-muted">{recharge.driver.code}</span>
                                         </td>
                                         <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap tabular-nums ${recharge.correction ? 'text-muted line-through' : ''}`}>

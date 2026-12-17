@@ -1,81 +1,27 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/button';
 import { Dialog, DialogActions } from '@/components/dialog';
 import { Field, controlClass } from '@/components/field';
-import { AccountPill, DocumentPill } from '@/components/status-pill';
-import { AppLayout } from '@/layouts/app-layout';
-import { formatDate, formatDateTime, formatPhone, fullName, isPast } from '@/lib/format';
+import { DocumentPill } from '@/components/status-pill';
+import { DriverLayout } from '@/layouts/driver-layout';
+import { formatDate, formatDateTime, isPast } from '@/lib/format';
 import type { Driver, DriverDocument } from '@/types';
 
 const rejectionExamples = ['Photo floue ou illisible', 'Document expiré', 'Le nom ne correspond pas au compte', 'Document incomplet'];
 
-/** Motifs acceptés par l'API (backend/app/Enums/BlockReason.php). */
-const blockReasons = {
-    behaviour: 'Comportement',
-    fraud: 'Fraude suspectée',
-    non_payment: 'Non-paiement',
-    documents_expired: 'Documents expirés',
-    other: 'Autre',
-};
-
 export default function DriverFile({ driver }: { driver: Driver }) {
     const documents = driver.documents ?? [];
     const [openType, setOpenType] = useState<string | null>(null);
-    const [dialog, setDialog] = useState<'block' | 'unblock' | null>(null);
     const openDocument = documents.find((document) => document.type === openType);
 
     return (
-        <AppLayout title={fullName(driver)}>
-            <Link href="/livreurs?status=pending_review" className="text-sm font-semibold text-brand hover:underline">
-                Retour aux dossiers à valider
-            </Link>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="text-3xl">{fullName(driver)}</h1>
-                    <AccountPill status={driver.status} />
-                </div>
-                {driver.block ? (
-                    <Button variant="secondary" onClick={() => setDialog('unblock')}>
-                        Débloquer
-                    </Button>
-                ) : (
-                    <Button variant="dangerOutline" onClick={() => setDialog('block')}>
-                        Bloquer
-                    </Button>
-                )}
-            </div>
-
-            {driver.block && (
-                <div className="mt-5 rounded-xl bg-danger-tint px-4 py-3 text-danger">
-                    <p className="font-semibold">
-                        Bloqué le {formatDate(driver.block.at)} : {driver.block.label}
-                    </p>
-                    {driver.block.note && <p className="mt-1">{driver.block.note}</p>}
-                </div>
-            )}
-
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-5 sm:grid-cols-3 xl:grid-cols-5">
-                {[
-                    ['Code', driver.code],
-                    ['Téléphone', formatPhone(driver.phone)],
-                    ['Véhicule', driver.vehicle_label],
-                    ['Zone', driver.zone_label],
-                    ['Dossier envoyé', driver.submitted_at && formatDateTime(driver.submitted_at)],
-                ].map(([label, value]) => (
-                    <div key={label}>
-                        <dt className="text-sm text-muted">{label}</dt>
-                        <dd className="mt-0.5 font-semibold">{value || '–'}</dd>
-                    </div>
-                ))}
-            </dl>
-
-            <h2 className="mt-7 text-xl">Documents</h2>
-            <p className="mt-1 text-muted">
+        <DriverLayout driver={driver} tab="documents">
+            <p className="text-muted">
                 {driver.status === 'pending_review'
                     ? 'Une fois tous les documents validés, le compte devient actif et le livreur reçoit un SMS.'
                     : driver.submitted_at
-                      ? 'Ouvrez un document pour le consulter.'
+                      ? `Dossier envoyé le ${formatDateTime(driver.submitted_at)}. Ouvrez un document pour le consulter.`
                       : "Le livreur n'a pas encore envoyé son dossier."}
             </p>
 
@@ -111,10 +57,7 @@ export default function DriverFile({ driver }: { driver: Driver }) {
                     <DocumentViewer key={openDocument.type} driverId={driver.id} document={openDocument} canDecide={driver.submitted_at !== null} />
                 )}
             </div>
-
-            {dialog === 'block' && <BlockDialog driver={driver} onClose={() => setDialog(null)} />}
-            {dialog === 'unblock' && <UnblockDialog driver={driver} onClose={() => setDialog(null)} />}
-        </AppLayout>
+        </DriverLayout>
     );
 }
 
@@ -219,68 +162,6 @@ function RejectDialog({ label, url, onClose }: { label: string; url: string; onC
                     ))}
                 </div>
                 <DialogActions onClose={onClose} label="Refuser le document" danger disabled={form.processing} />
-            </form>
-        </Dialog>
-    );
-}
-
-function BlockDialog({ driver, onClose }: { driver: Driver; onClose: () => void }) {
-    const form = useForm({ reason: '', note: '' });
-
-    return (
-        <Dialog title={`Bloquer ${fullName(driver)}`} onClose={onClose}>
-            <form
-                className="space-y-4"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    form.post(`/livreurs/${driver.id}/bloquer`, { onSuccess: onClose });
-                }}
-            >
-                <Field label="Motif, visible par le livreur" error={form.errors.reason}>
-                    {(control) => (
-                        <select {...control} required className={controlClass} value={form.data.reason} onChange={(event) => form.setData('reason', event.target.value)}>
-                            <option value="" disabled>
-                                Choisir un motif
-                            </option>
-                            {Object.entries(blockReasons).map(([value, label]) => (
-                                <option key={value} value={value}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
-                    )}
-                </Field>
-                <Field label="Précision (facultative)" hint="Le livreur la verra aussi dans son application." error={form.errors.note}>
-                    {(control) => (
-                        <textarea
-                            {...control}
-                            maxLength={500}
-                            rows={3}
-                            className={controlClass}
-                            value={form.data.note}
-                            onChange={(event) => form.setData('note', event.target.value)}
-                        />
-                    )}
-                </Field>
-                <DialogActions onClose={onClose} label="Bloquer le livreur" danger disabled={form.processing} />
-            </form>
-        </Dialog>
-    );
-}
-
-function UnblockDialog({ driver, onClose }: { driver: Driver; onClose: () => void }) {
-    const form = useForm({});
-
-    return (
-        <Dialog title={`Débloquer ${fullName(driver)} ?`} onClose={onClose}>
-            <form
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    form.post(`/livreurs/${driver.id}/debloquer`, { onFinish: onClose });
-                }}
-            >
-                <p className="text-muted">Le compte redevient actif si tous les documents sont validés et à jour.</p>
-                <DialogActions onClose={onClose} label="Débloquer" disabled={form.processing} />
             </form>
         </Dialog>
     );

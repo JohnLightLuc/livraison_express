@@ -18,4 +18,5 @@ export const isPast = (date: string) => date < new Date().toISOString().slice(0,
 
 /** 10 000 : l'espace fine du français est trop étroite dans notre police. */
 export const formatNumber = (value: number) => new Intl.NumberFormat('fr-FR').format(value).replace(/\u202f/g, '\u00a0');
+export const formatRating = (rating: number) => rating.toLocaleString('fr-FR', { minimumFractionDigits: 1 });
 export const formatMoney = (amount: number) => `${formatNumber(amount)}\u00a0F`;
