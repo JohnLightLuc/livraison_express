@@ -1,6 +1,6 @@
 # Express : base de données
 
-État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes, les devis, la négociation, le **suivi des courses**, les **litiges**, les **notes** et le **crédit** (recharges et frais). Le back-office et les courses groupées n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
+État au 16 décembre 2026, relevé sur la base PostgreSQL 17 de développement. La base couvre le socle, les comptes, les devis, la négociation, le **suivi des courses**, les **litiges**, les **notes** le **crédit** (recharges et frais) et l'**équipe** du back-office. Les courses groupées n'y sont pas encore (voir [section 7](#7-ce-qui-nest-pas-encore-en-base)).
 
 Les migrations de `backend/database/migrations` font foi. Toute migration doit mettre ce document à jour.
 
@@ -13,6 +13,7 @@ erDiagram
     users ||--o{ personal_access_tokens : "se connecte avec"
     users ||--o{ quotes : "demande un prix"
     users ||--o{ credit_transactions : "recharge"
+    staff ||--o{ credit_transactions : "encaisse"
     users ||--o{ deliveries : "cliente ou livreuse"
     quotes ||--o{ deliveries : "fixe la fourchette"
     deliveries ||--o{ offers : "recoit"
@@ -105,7 +106,9 @@ erDiagram
 | `otp_codes` | Codes de connexion envoyés par SMS | Demande de code |
 | `personal_access_tokens` | Jetons de connexion, un par appareil connecté | Code vérifié |
 | `settings` | Paramètres modifiés par rapport aux valeurs par défaut | Changement d'un paramètre |
-| `audit_logs` | Journal d'audit | Validations, blocages, paramètres |
+| `audit_logs` | Journal d'audit | Connexions de l'équipe, validations, blocages, recharges, paramètres |
+| `staff` | Membres de l'équipe | Back-office |
+| `role_permissions` | Droits des rôles du back-office | Changement de droits |
 
 Trois tables n'ont volontairement aucune clé étrangère. `otp_codes` existe avant le compte et s'y rattache par le couple `phone` + `account_type`. `personal_access_tokens` et `audit_logs` utilisent des relations polymorphes (`*_type` + `*_id`), que PostgreSQL ne peut pas contrôler.
 
@@ -114,7 +117,7 @@ Trois tables n'ont volontairement aucune clé étrangère. `otp_codes` existe av
 - **Dates** : `timestamp` sans fuseau, enregistré en UTC. Abidjan est à UTC+0 toute l'année, l'heure en base est donc l'heure locale.
 - **Téléphones** : format E.164, `+225` suivi de 10 chiffres (mobiles en 01, 05 et 07).
 - **Listes de valeurs** : stockées en texte et définies par les enums PHP de `backend/app/Enums`. Une contrainte `CHECK` (`<table>_<colonne>_check`) refuse toute autre valeur : ajouter une valeur à un enum demande aussi une migration, et un test le vérifie. Exception : `zone`, dont la liste est dans `config/express.php`.
-- **Relations polymorphes** : `*_type` contient un nom court (`user`, `driver_document`, `dispute`) déclaré dans `AppServiceProvider`, jamais un nom de classe PHP. Tout nouveau modèle lié de cette façon doit y être ajouté.
+- **Relations polymorphes** : `*_type` contient un nom court (`user`, `staff`, `driver_document`, `dispute`) déclaré dans `AppServiceProvider`, jamais un nom de classe PHP. Tout nouveau modèle lié de cette façon doit y être ajouté.
 - **`created_at` et `updated_at`** : gérés par Laravel, présents sur toutes les tables métier. Les historiques (`audit_logs`, `credit_transactions`, `delivery_broadcasts`, `delivery_status_changes`) n'ont que `created_at`. Ils ne sont pas répétés ci-dessous.
 
 ## 3. Tables métier
@@ -299,9 +302,11 @@ Le crédit d'un livreur est la **somme** de ses mouvements. Un mouvement ne se m
 | `type` | varchar(20) | non | `recharge`, `bonus`, `fee` |
 | `amount` | integer | non | Francs CFA, négatif pour un débit |
 | `delivery_id` | character(26) | oui | Course concernée, obligatoire pour `fee` |
+| `staff_id` | bigint | oui | Agent qui a encaissé, vers `staff.id`. Vide pour une commande du serveur |
+| `reference` | uuid | oui | Identifiant d'une recharge du back-office, partagé avec son bonus |
 | `created_at` | timestamp | non | Date du mouvement |
 
-- **Unicité** : un seul mouvement `fee` par course. **Index** : (`driver_id`, `created_at`).
+- **Unicité** : un seul mouvement `fee` par course ; (`reference`, `type`), pour qu'une recharge envoyée deux fois ne compte qu'une fois. **Index** : (`driver_id`, `created_at`).
 - Le solde peut passer légèrement sous zéro : 12 % d'une course chère dépassent le crédit minimum de 500 F.
 
 ### 3.10 `disputes`
@@ -347,6 +352,13 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 
 | `action` | Sujet | `properties` |
 |---|---|---|
+| `staff.login` | Membre | |
+| `staff.login_failed` | Membre, vide si l'adresse est inconnue | `email`, `step` |
+| `staff.created` | Membre | `email`, `role` |
+| `staff.updated` | Membre | Pour chaque champ : ancienne et nouvelle valeur |
+| `staff.access_reset`, `staff.password_changed` | Membre | |
+| `role.updated` | | `role`, `old`, `new` |
+| `document.opened` | Document | `type` (première ouverture seulement) |
 | `document.approved` | Document | `type` |
 | `document.rejected` | Document | `type`, `reason` |
 | `account.activated` | Compte | |
@@ -355,6 +367,33 @@ Ne contient que les valeurs **modifiées** : une table vide est normale. Les val
 | `dispute.resolved` | Litige | `resolution` |
 | `credit.recharged` | Compte | `amount`, `bonus` |
 | `setting.updated` | | `key`, `old`, `new` |
+
+### 3.13 `staff`
+
+Membres de l'équipe, séparés des clients et des livreurs.
+
+| Colonne | Type | Null | Description |
+|---|---|---|---|
+| `id` | bigint | non | Clé primaire |
+| `email` | varchar(255) | non | Identifiant de connexion, en minuscules |
+| `last_name`, `first_name` | varchar(100), varchar(100) | non | Nom et prénom |
+| `role` | varchar(20) | non | `admin`, `operations`, `support`, `finance` |
+| `password` | varchar(255) | non | Empreinte bcrypt |
+| `must_change_password` | boolean | non | Vrai tant que le mot de passe est temporaire |
+| `two_factor_secret` | text | oui | Clé de la double authentification, chiffrée avec `APP_KEY`. Vide avant la première connexion |
+| `two_factor_last_step` | bigint | oui | Période du dernier code accepté : un code ne sert qu'une fois |
+| `disabled_at` | timestamp | oui | Accès retiré |
+
+- **Unicité** : `email`. Un membre ne se supprime pas, il se désactive : le journal et les recharges gardent son nom.
+
+### 3.14 `role_permissions`
+
+| Colonne | Type | Null | Description |
+|---|---|---|---|
+| `role` | varchar(20) | non | `operations`, `support`, `finance` |
+| `permission` | varchar(30) | non | `view_orders`, `manage_pricing`, `review_drivers`, `recharge_drivers`, `block_clients`, `export_data` |
+
+- **Clé primaire** : (`role`, `permission`). Le rôle `admin` a toutes les permissions et n'a pas de ligne ici.
 
 ## 4. Cycle de vie d'un compte
 
@@ -423,7 +462,6 @@ Noms et découpage **proposés**, à préciser au moment de construire chaque pa
 
 | Domaine | Tables envisagées | Règles |
 |---|---|---|
-| Back-office | `staff`, rôles et permissions | Section 12 |
 | Itinéraires groupés | `route_stops` | Sections 7 et 8 |
 
 Deux principes à tenir : les montants en **francs CFA entiers** (jamais de décimales), et un crédit calculé à partir d'un **historique de mouvements** jamais modifié, pour pouvoir justifier chaque solde.

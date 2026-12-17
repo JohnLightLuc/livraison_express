@@ -18,7 +18,10 @@ class DocumentReview
     /** Note que le document a été ouvert : condition obligatoire avant sa validation. */
     public function open(DriverDocument $document): void
     {
-        $document->update(['opened_at' => $document->opened_at ?? now()]);
+        if ($document->opened_at === null) {
+            $document->update(['opened_at' => now()]);
+            AuditLog::record('document.opened', $document, ['type' => $document->type->value]);
+        }
     }
 
     public function approve(DriverDocument $document): void

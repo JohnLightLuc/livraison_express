@@ -1,0 +1,59 @@
+<?php
+
+use App\Http\Controllers\Api\V1\Admin\AccountController;
+use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\RechargeController;
+use App\Http\Controllers\Api\V1\Admin\RoleController;
+use App\Http\Controllers\Api\V1\Admin\SessionController;
+use App\Http\Controllers\Api\V1\Admin\StaffController;
+use Illuminate\Support\Facades\Route;
+
+/*
+ * Back-office (/api/v1/admin). Le garde "staff" refuse les jetons des applications mobiles, et inversement.
+ * Chaque route protégée porte sa permission (docs/REGLES.md, section 12).
+ */
+Route::middleware('throttle:staff-login')->group(function () {
+    Route::post('auth/login', [SessionController::class, 'login']);
+    Route::post('auth/verify', [SessionController::class, 'verify']);
+});
+
+Route::middleware('auth:staff')->group(function () {
+    Route::get('me', [SessionController::class, 'show']);
+    Route::put('auth/password', [SessionController::class, 'changePassword'])->middleware('throttle:staff-login');
+    Route::delete('auth/token', [SessionController::class, 'logout']);
+
+    Route::middleware('password-changed')->group(function () {
+        Route::middleware('permission:manage_team')->group(function () {
+            Route::get('staff', [StaffController::class, 'index']);
+            Route::post('staff', [StaffController::class, 'store']);
+            Route::patch('staff/{staff}', [StaffController::class, 'update'])->whereNumber('staff');
+            Route::post('staff/{staff}/reset', [StaffController::class, 'resetAccess'])->whereNumber('staff');
+            Route::get('roles', [RoleController::class, 'index']);
+            Route::put('roles/{role}', [RoleController::class, 'update']);
+        });
+
+        Route::get('audit-logs', AuditLogController::class)->middleware('permission:view_security');
+
+        Route::prefix('drivers')->middleware('permission:review_drivers')->whereNumber('id')->group(function () {
+            Route::get('/', [AccountController::class, 'drivers']);
+            Route::get('{id}', [AccountController::class, 'showDriver']);
+            Route::get('{id}/documents/{type}', [AccountController::class, 'document']);
+            Route::post('{id}/documents/{type}/approve', [AccountController::class, 'approveDocument']);
+            Route::post('{id}/documents/{type}/reject', [AccountController::class, 'rejectDocument']);
+            Route::post('{id}/block', [AccountController::class, 'blockDriver']);
+            Route::post('{id}/unblock', [AccountController::class, 'unblockDriver']);
+        });
+
+        Route::prefix('clients')->middleware('permission:block_clients')->whereNumber('id')->group(function () {
+            Route::get('/', [AccountController::class, 'clients']);
+            Route::post('{id}/block', [AccountController::class, 'blockClient']);
+            Route::post('{id}/unblock', [AccountController::class, 'unblockClient']);
+        });
+
+        Route::prefix('recharges')->middleware('permission:recharge_drivers')->group(function () {
+            Route::get('/', [RechargeController::class, 'index']);
+            Route::post('/', [RechargeController::class, 'store']);
+            Route::get('driver/{code}', [RechargeController::class, 'driver']);
+        });
+    });
+});

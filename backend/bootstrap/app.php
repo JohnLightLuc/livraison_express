@@ -3,6 +3,8 @@
 use App\Http\Middleware\EnsureAccountType;
 use App\Http\Middleware\EnsureActive;
 use App\Http\Middleware\EnsureNotBlocked;
+use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\EnsurePermission;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'account' => EnsureAccountType::class,
             'active' => EnsureActive::class,
             'not-blocked' => EnsureNotBlocked::class,
+            'password-changed' => EnsurePasswordChanged::class,
+            'permission' => EnsurePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

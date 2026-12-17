@@ -66,6 +66,35 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 | POST | `/driver/documents/{type}` (multipart) | `file`, `expires_at` (permis et assurance) | Étape 2, ou renvoi d'un document refusé |
 | POST | `/driver/submission` | | Envoie le dossier |
 
+### Back-office (`/api/v1/admin`)
+
+Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un ne marche jamais à la place de l'autre.
+
+| Méthode | Route | Corps | Permission |
+|---|---|---|---|
+| POST | `/auth/login` (public) | `email`, `password` | Renvoie `challenge` et `step` : `code`, ou `setup` avec `otpauth_url` (QR code à afficher) et `secret` |
+| POST | `/auth/verify` (public) | `challenge`, `code` (6 chiffres) | Renvoie `token` et `staff` |
+| GET | `/me` | | Toute l'équipe |
+| PUT | `/auth/password` | `current_password`, `password`, `password_confirmation` (12 caractères au moins) | Toute l'équipe. Obligatoire si `must_change_password` |
+| DELETE | `/auth/token` | | Toute l'équipe |
+| GET, POST | `/staff` | `email`, `last_name`, `first_name`, `role` | `manage_team`. La création renvoie `temporary_password`, affiché une seule fois |
+| PATCH | `/staff/{id}` | `last_name`, `first_name`, `role`, `active` | `manage_team` |
+| POST | `/staff/{id}/reset` | | `manage_team`. Téléphone ou mot de passe perdu |
+| GET, PUT | `/roles`, `/roles/{role}` | `permissions` | `manage_team` |
+| GET | `/audit-logs` | `action`, `from`, `to` | `view_security` |
+| GET | `/drivers`, `/drivers/{id}` | `status`, `q` (nom, code ou téléphone) | `review_drivers` |
+| GET | `/drivers/{id}/documents/{type}` | | `review_drivers`. Affiche l'image et note son ouverture |
+| POST | `/drivers/{id}/documents/{type}/approve` ou `reject` | `reason` (pour `reject`) | `review_drivers` |
+| POST | `/drivers/{id}/block` ou `unblock` | `reason`, `note` | `review_drivers` |
+| GET | `/clients` | `status`, `q` | `block_clients` |
+| POST | `/clients/{id}/block` ou `unblock` | `reason`, `note` | `block_clients` |
+| GET | `/recharges`, `/recharges/driver/{code}` | | `recharge_drivers`. La seconde montre le nom et le crédit avant d'encaisser |
+| POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers` |
+
+- **`reference`** : un UUID créé à l'ouverture du formulaire de recharge, renvoyé à l'identique si l'envoi est répété. La recharge n'est enregistrée qu'une fois.
+- **Session** : fermée après 30 minutes sans requête (`staff_session_min`). Une actualisation automatique de l'écran la maintient ouverte.
+- **Premier administrateur** : `php artisan express:admin chef@example.ci Tano Yves` affiche un mot de passe temporaire. La même commande redonne l'accès à un administrateur bloqué dehors.
+
 ### Temps réel
 
 Se connecter à Reverb (protocole Pusher) avec `REVERB_APP_KEY`, puis s'abonner au canal privé `private-user.{id}`. L'autorisation se demande à `POST /api/v1/broadcasting/auth` avec le jeton.
@@ -140,7 +169,7 @@ Au démarrage, `GET /driver/deliveries?state=ongoing` retrouve la course en cour
 
 ### Erreurs
 
-Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Back-office : `login_throttled` (avec `retry_after`), `password_change_required`, `permission_denied`, `own_account`, `role_locked`, `document_not_opened`, `document_expired`, `already_reviewed`, `not_submitted`, `not_blocked`, `reference_reused`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
 
 ## Distances, durées et communes
 
@@ -166,5 +195,7 @@ Le destinataire reçoit par SMS un lien `APP_URL/suivi/{jeton}`, sans compte ni 
 ## Avant la production
 
 - Brancher un fournisseur SMS : implémenter `App\Contracts\SmsSender` et le déclarer dans `AppServiceProvider`. Le pilote `log` est refusé en production.
+- Conserver `APP_KEY` en lieu sûr : elle chiffre la double authentification de l'équipe. La perdre oblige à la refaire pour tout le monde.
+- Derrière un proxy, déclarer son adresse (`trustProxies`), sinon le journal et les limites de connexion voient l'adresse du proxy.
 - Choisir la carte (`MAPS_DRIVER`).
 - Renseigner les variables `SUPPORT_*` affichées aux comptes bloqués.

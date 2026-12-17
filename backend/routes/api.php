@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\V1\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
+    Route::prefix('admin')->group(__DIR__.'/admin.php');
+
     Route::middleware('throttle:otp')->group(function () {
         Route::post('auth/otp', [AuthController::class, 'sendCode']);
         Route::post('auth/otp/verify', [AuthController::class, 'verifyCode']);

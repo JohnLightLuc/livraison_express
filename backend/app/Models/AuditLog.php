@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 #[Fillable(['action', 'actor_type', 'actor_id', 'subject_type', 'subject_id', 'properties', 'ip_address'])]
 class AuditLog extends Model
@@ -15,14 +16,21 @@ class AuditLog extends Model
         return ['properties' => 'array'];
     }
 
+    /** @return MorphTo<Model, $this> */
+    public function actor(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
     /**
      * Inscrit une action au journal, avec le membre connecté et son adresse IP.
      *
      * @param  array<string, mixed>  $properties
+     * @param  Model|null  $actor  Auteur, si personne n'est encore connecté
      */
-    public static function record(string $action, ?Model $subject = null, array $properties = []): void
+    public static function record(string $action, ?Model $subject = null, array $properties = [], ?Model $actor = null): void
     {
-        $actor = auth()->user();
+        $actor ??= auth()->user();
 
         self::create([
             'action' => $action,

@@ -455,6 +455,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `proof_code` | non | Tarification |
 | `geofence_m` | 150 m | Tarification |
 | `dispute_window_h` | 72 h | Tarification |
+| `staff_session_min` | 30 min | Sécurité |
 
 ---
 
@@ -473,11 +474,18 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 
 Le rôle Administrateur garde toutes les permissions et ne peut pas être modifié. La double authentification est obligatoire pour toute l'équipe. Les sessions expirent après 30 minutes d'inactivité **[réglable]**.
 
+Précisions de la version 1 **[à valider]** :
+
+- La double authentification utilise une application (Google Authenticator ou équivalent), sans SMS.
+- Les permissions des trois autres rôles sont modifiables, sauf « Gérer l'équipe et les rôles » et « Accéder à la sécurité et au journal », réservées à l'administrateur.
+- Bloquer ou débloquer un livreur demande la permission « Valider les livreurs et leurs documents ».
+- Un administrateur ne peut pas modifier ses propres droits ni désactiver son compte.
+
 ---
 
 ## 13. Journal d'audit
 
-Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et échecs de connexion, changements de prix et de paramètres, validations et refus de documents, activations et suspensions de livreurs, recharges de crédit, blocages de clients, exports de données, changements de rôles et de permissions.
+Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et échecs de connexion, changements de prix et de paramètres, ouvertures, validations et refus de documents, activations et suspensions de livreurs, recharges de crédit, blocages de clients, exports de données, changements de rôles et de permissions.
 
 ---
 

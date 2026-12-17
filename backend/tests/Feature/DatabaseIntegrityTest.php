@@ -13,6 +13,7 @@ use App\Enums\DisputeParty;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\OfferStatus;
+use App\Enums\StaffRole;
 use App\Enums\Vehicle;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -60,6 +61,7 @@ class DatabaseIntegrityTest extends TestCase
             'disputes.opened_by' => ['disputes', 'opened_by', DisputeParty::class],
             'disputes.category' => ['disputes', 'category', DisputeCategory::class],
             'quotes.vehicle' => ['quotes', 'vehicle', Vehicle::class],
+            'staff.role' => ['staff', 'role', StaffRole::class],
             'otp_codes.account_type' => ['otp_codes', 'account_type', AccountType::class],
         ];
     }
@@ -97,7 +99,7 @@ class DatabaseIntegrityTest extends TestCase
         app(DocumentReview::class)->approve($document);
         app(AccountBlocking::class)->block($driver, BlockReason::Fraud);
 
-        $this->assertSame(['driver_document', 'user'], AuditLog::orderBy('id')->pluck('subject_type')->all());
+        $this->assertSame(['driver_document', 'driver_document', 'user'], AuditLog::orderBy('id')->pluck('subject_type')->all());
         $this->assertSame('user', $driver->tokens()->sole()->tokenable_type);
     }
 
