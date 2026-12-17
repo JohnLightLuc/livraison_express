@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** Dossiers des livreurs. */
+class DriverController extends AccountController
+{
+    protected const PATH = 'drivers';
+
+    protected const STATUSES = ['onboarding', 'pending_review', 'active', 'blocked'];
+
+    public function index(Request $request): Response
+    {
+        [$drivers, $pagination, $filters] = $this->search($request);
+
+        return Inertia::render('drivers/index', compact('drivers', 'pagination', 'filters'));
+    }
+
+    public function show(int $id): Response
+    {
+        return Inertia::render('drivers/show', ['driver' => $this->account($id)]);
+    }
+
+    public function credit(int $id): Response
+    {
+        [$movements, $pagination] = $this->api->page("drivers/{$id}/transactions");
+
+        return Inertia::render('drivers/credit', ['driver' => $this->account($id), ...compact('movements', 'pagination')]);
+    }
+
+    public function deliveries(int $id): Response
+    {
+        [$deliveries, $pagination] = $this->api->page("drivers/{$id}/deliveries");
+
+        return Inertia::render('drivers/deliveries', ['driver' => $this->account($id), ...compact('deliveries', 'pagination')]);
+    }
+
+    public function document(int $id, string $type): HttpResponse
+    {
+        return $this->photo($this->api->get("drivers/{$id}/documents/{$type}"));
+    }
+
+    public function approve(int $id, string $type): RedirectResponse
+    {
+        return $this->decide("{$id}/documents/{$type}/approve", 'Document validé.');
+    }
+
+    public function reject(Request $request, int $id, string $type): RedirectResponse
+    {
+        return $this->decide("{$id}/documents/{$type}/reject", 'Document refusé.', $request->only('reason'));
+    }
+
+    public function block(Request $request, int $id): RedirectResponse
+    {
+        return $this->decide("{$id}/block", 'Livreur bloqué.', $request->only('reason', 'note'));
+    }
+
+    public function unblock(int $id): RedirectResponse
+    {
+        return $this->decide("{$id}/unblock", 'Livreur débloqué.');
+    }
+}

@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Admin\AccountResource;
 use App\Models\DriverDocument;
 use App\Models\User;
+use App\Services\AccountActivity;
 use App\Services\AccountBlocking;
 use App\Services\DocumentReview;
 use App\Services\PrivateFiles;
@@ -23,10 +24,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Comptes des clients et des livreurs. */
 class AccountController extends Controller
 {
-    /** Sous ce nombre de chiffres, une recherche par téléphone n'est pas utile. */
-    private const MIN_PHONE_DIGITS = 4;
-
-    public function __construct(private AccountBlocking $blocking, private DocumentReview $review) {}
+    public function __construct(private AccountBlocking $blocking, private DocumentReview $review, private AccountActivity $activity) {}
 
     public function clients(Request $request): AnonymousResourceCollection
     {
@@ -36,6 +34,13 @@ class AccountController extends Controller
     public function drivers(Request $request): AnonymousResourceCollection
     {
         return $this->list($request, AccountType::Driver);
+    }
+
+    public function showClient(int $id): AccountResource
+    {
+        $client = $this->find(AccountType::Client, $id);
+
+        return AccountResource::make($client)->withActivity($this->activity->ofClient($client));
     }
 
     public function showDriver(int $id): AccountResource
@@ -102,23 +107,12 @@ class AccountController extends Controller
             User::where('account_type', $type)
                 ->when($type === AccountType::Driver, fn (Builder $query) => $query->with('driverProfile'))
                 ->when($data['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
-                ->when(trim($data['q'] ?? ''), fn (Builder $query, string $search) => $this->search($query, $search))
+                ->when(trim($data['q'] ?? ''), fn (Builder $query, string $search) => $query->matching($search))
                 ->latest('id')->paginate(20)->withQueryString(),
         );
     }
 
     /** @param Builder<User> $query */
-    private function search(Builder $query, string $search): void
-    {
-        $pattern = '%'.addcslashes($search, '%_\\').'%';
-        $digits = preg_replace('/\D/', '', $search);
-
-        $query->where(fn (Builder $query) => $query
-            ->whereRaw("concat_ws(' ', first_name, last_name, first_name) ilike ?", [$pattern])
-            ->orWhereHas('driverProfile', fn (Builder $profile) => $profile->whereLike('code', $pattern))
-            ->when(strlen($digits) >= self::MIN_PHONE_DIGITS, fn (Builder $query) => $query->orWhereLike('phone', "%{$digits}%")));
-    }
-
     private function block(Request $request, User $user): AccountResource
     {
         $data = $request->validate([
@@ -142,7 +136,7 @@ class AccountController extends Controller
 
     private function driverFile(User $driver): AccountResource
     {
-        return AccountResource::make($driver->load('driverProfile', 'documents'));
+        return AccountResource::make($driver->load('driverProfile', 'documents'))->withActivity($this->activity->ofDriver($driver));
     }
 
     private function find(AccountType $type, int $id): User

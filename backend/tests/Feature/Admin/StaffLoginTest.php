@@ -8,7 +8,9 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class StaffLoginTest extends TestCase
@@ -197,5 +199,16 @@ class StaffLoginTest extends TestCase
         $this->asToken($staffToken)->getJson('/api/v1/me')->assertUnauthorized();
         $this->asToken($staffToken)->postJson('/api/v1/broadcasting/auth', ['channel_name' => "private-user.{$staff->id}", 'socket_id' => '1.1'])->assertUnauthorized();
         $this->asToken($userToken)->getJson('/api/v1/me')->assertOk();
+    }
+
+    public function test_only_a_declared_proxy_can_forward_the_address_of_a_member(): void
+    {
+        Route::get('/adresse', fn (Request $request) => $request->ip());
+        $address = fn () => $this->withHeader('X-Forwarded-For', '41.66.1.2')->get('/adresse')->getContent();
+
+        config(['trustedproxy.proxies' => null]);
+        $this->assertSame('127.0.0.1', $address());
+        config(['trustedproxy.proxies' => '10.0.0.1, 127.0.0.1']);
+        $this->assertSame('41.66.1.2', $address());
     }
 }

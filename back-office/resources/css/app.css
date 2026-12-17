@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@source '../js';
+
+@font-face {
+    font-family: 'Fraunces';
+    src: url('../fonts/Fraunces.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    src: url('../fonts/InstrumentSans.ttf') format('truetype');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+/* Mêmes couleurs que l'application mobile (express-mobile/packages/design_system/lib/src/tokens). */
+:root {
+    --c-page: #f7f5f0;
+    --c-card: #ffffff;
+    --c-sunken: #ece8df;
+    --c-line: #ddd7ca;
+    --c-line-strong: #7a7567;
+    --c-ink: #0e1a15;
+    --c-muted: #3b3932;
+    --c-brand: #0a3d2e;
+    --c-on-brand: #f7f5f0;
+    --c-brand-tint: #dde9e2;
+    --c-gold-ink: #7a5600;
+    --c-gold-tint: #f3e7c9;
+    --c-danger: #a8321f;
+    --c-on-danger: #ffffff;
+    --c-danger-tint: #f6e0db;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --c-page: #0b1511;
+        --c-card: #121e19;
+        --c-sunken: #1a2a23;
+        --c-line: #263830;
+        --c-line-strong: #7f9a8c;
+        --c-ink: #f2efe8;
+        --c-muted: #c6d0c9;
+        --c-brand: #86d1ae;
+        --c-on-brand: #06150f;
+        --c-brand-tint: #16322a;
+        --c-gold-ink: #ebc36e;
+        --c-gold-tint: #33290f;
+        --c-danger: #f29a8b;
+        --c-on-danger: #1a0805;
+        --c-danger-tint: #3a1b16;
+    }
+}
+
+@theme inline {
+    --font-sans: 'Instrument Sans', system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+    --color-page: var(--c-page);
+    --color-card: var(--c-card);
+    --color-sunken: var(--c-sunken);
+    --color-line: var(--c-line);
+    --color-line-strong: var(--c-line-strong);
+    --color-ink: var(--c-ink);
+    --color-muted: var(--c-muted);
+    --color-brand: var(--c-brand);
+    --color-on-brand: var(--c-on-brand);
+    --color-brand-tint: var(--c-brand-tint);
+    --color-gold-ink: var(--c-gold-ink);
+    --color-gold-tint: var(--c-gold-tint);
+    --color-danger: var(--c-danger);
+    --color-on-danger: var(--c-on-danger);
+    --color-danger-tint: var(--c-danger-tint);
+    --color-hero: #0a2a20;
+    --color-hero-gold: #d9b15c;
+    --color-hero-ink: #f7f5f0;
+}
+
+@layer base {
+    body {
+        @apply bg-page font-sans text-[15px] text-ink antialiased;
+    }
+
+    h1,
+    h2 {
+        @apply font-display font-bold tracking-tight;
+    }
+
+    button,
+    select {
+        @apply cursor-pointer disabled:cursor-not-allowed;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand;
+    }
+
+    dialog {
+        @apply m-auto;
+    }
+
+    dialog::backdrop {
+        background: rgb(16 26 21 / 0.5);
+    }
+}

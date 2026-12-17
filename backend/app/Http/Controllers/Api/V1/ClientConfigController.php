@@ -15,10 +15,10 @@ class ClientConfigController extends Controller
             'support' => config('express.support'),
             'price_step' => $settings->get('rounding_step'),
             'modes' => collect(config('express.modes'))
-                ->filter(fn (string $label, string $key) => $settings->get("mode.{$key}.active"))
-                ->map(fn (string $label, string $key) => [
+                ->filter(fn (string $key) => $settings->get("mode.{$key}.active"))
+                ->map(fn (string $key) => [
                     'key' => $key,
-                    'label' => $label,
+                    'label' => $settings->get("mode.{$key}.label"),
                     'minutes' => $settings->get("mode.{$key}.minutes"),
                     'price_pct' => $settings->get("mode.{$key}.price_pct"),
                 ])->values(),

@@ -68,6 +68,8 @@ Envoyer `Accept: application/json` et, sauf mention « public », `Authorization
 
 ### Back-office (`/api/v1/admin`)
 
+Les écrans sont dans [`back-office/`](../back-office/README.md), un projet séparé qui appelle ces routes.
+
 Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un ne marche jamais à la place de l'autre.
 
 | Méthode | Route | Corps | Permission |
@@ -81,15 +83,27 @@ Les jetons de l'équipe et ceux des applications mobiles sont séparés : l'un n
 | PATCH | `/staff/{id}` | `last_name`, `first_name`, `role`, `active` | `manage_team` |
 | POST | `/staff/{id}/reset` | | `manage_team`. Téléphone ou mot de passe perdu |
 | GET, PUT | `/roles`, `/roles/{role}` | `permissions` | `manage_team` |
-| GET | `/audit-logs` | `action`, `from`, `to` | `view_security` |
-| GET | `/drivers`, `/drivers/{id}` | `status`, `q` (nom, code ou téléphone) | `review_drivers` |
+| GET | `/settings` | | `manage_pricing`. Paramètres par groupe, avec nom, unité, limites et valeur par défaut |
+| PUT | `/settings` | `values` (clé → valeur) | `manage_pricing`. Tout est enregistré, ou rien. La durée des sessions demande aussi `view_security` |
+| POST | `/settings/simulate` | `values`, `trip` | `manage_pricing`. Prix d'un trajet avant et après, sans rien enregistrer |
+| GET | `/exports/{type}` | `from`, `to` (un an au plus) | `export_data`. Fichier CSV de `deliveries`, `credit`, `drivers` ou `clients`, inscrit au journal |
+| GET | `/audit-logs` | `action`, `from`, `to` | `view_security`. Chaque ligne a un `label`, des `details` et la personne concernée (`subject`) |
+| GET | `/drivers`, `/drivers/{id}` | `status`, `q` (nom, code ou téléphone) | `review_drivers`. Le dossier résume l'activité (`activity` : crédit, note, courses, 30 derniers jours) |
+| GET | `/drivers/{id}/transactions` | | `review_drivers`. Mouvements de crédit, avec l'agent et le motif |
+| GET | `/drivers/{id}/deliveries` | | `review_drivers` et `view_orders`. Courses et notes, sans numéro de téléphone |
 | GET | `/drivers/{id}/documents/{type}` | | `review_drivers`. Affiche l'image et note son ouverture |
 | POST | `/drivers/{id}/documents/{type}/approve` ou `reject` | `reason` (pour `reject`) | `review_drivers` |
 | POST | `/drivers/{id}/block` ou `unblock` | `reason`, `note` | `review_drivers` |
-| GET | `/clients` | `status`, `q` | `block_clients` |
+| GET | `/clients`, `/clients/{id}` | `status`, `q` (nom ou téléphone) | `block_clients`. La fiche résume l'activité (`activity`) |
+| GET | `/clients/{id}/deliveries` | | `block_clients` et `view_orders`. Courses et notes, sans le numéro du destinataire |
 | POST | `/clients/{id}/block` ou `unblock` | `reason`, `note` | `block_clients` |
+| GET | `/deliveries` | `state` (`open`, `ongoing`, `delivered`, `disputed`, `cancelled`), `q` (nom, téléphone, code, adresse), `from`, `to` | `view_orders` |
+| GET | `/deliveries/{id}`, `/deliveries/{id}/photos/{pickup ou delivery}` | | `view_orders`. Dossier complet : téléphones, étapes, offres, calcul du prix, litiges |
+| GET | `/disputes` | `status` (`open`, `resolved`) | `resolve_disputes` |
+| POST | `/disputes/{id}/resolve` | `resolution` | `resolve_disputes`. La décision est visible par le client et le livreur |
 | GET | `/recharges`, `/recharges/driver/{code}` | | `recharge_drivers`. La seconde montre le nom et le crédit avant d'encaisser |
-| POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers` |
+| POST | `/recharges` | `code`, `amount`, `reference` | `recharge_drivers`. Code 201, ou 200 si la recharge était déjà enregistrée |
+| POST | `/recharges/{id}/correct` | `reason` | `correct_recharges` (administrateur). Annule la recharge et son bonus par un mouvement inverse |
 
 - **`reference`** : un UUID créé à l'ouverture du formulaire de recharge, renvoyé à l'identique si l'envoi est répété. La recharge n'est enregistrée qu'une fois.
 - **Session** : fermée après 30 minutes sans requête (`staff_session_min`). Une actualisation automatique de l'écran la maintient ouverte.
@@ -169,7 +183,7 @@ Au démarrage, `GET /driver/deliveries?state=ongoing` retrouve la course en cour
 
 ### Erreurs
 
-Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Back-office : `login_throttled` (avec `retry_after`), `password_change_required`, `permission_denied`, `own_account`, `role_locked`, `document_not_opened`, `document_expired`, `already_reviewed`, `not_submitted`, `not_blocked`, `reference_reused`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
+Une erreur métier renvoie un `code` stable et un `message` en français : `otp_throttled` (avec `retry_after`), `wrong_account_type`, `account_not_active`, `account_blocked`, `profile_locked`, `document_locked`, `already_submitted`, `incomplete_application` (avec `missing`), `quote_expired`, `mode_unavailable`, `invalid_price` (avec `min`, `max`, `step`), `already_requested`, `request_closed`, `driver_unavailable`, `no_counters_left`, `offer_unavailable`, `already_cancelled`, `reason_required`, `insufficient_credit` (avec `credit`, `minimum`), `invalid_step` (avec `status` : recharger la course), `too_far` (avec `distance_m`, `maximum_m`), `wrong_code`, `code_locked`, `already_delivered`, `dispute_unavailable`, `rating_unavailable`, `already_rated`, `places_unavailable`, `storage_failed`. Back-office : `login_throttled` (avec `retry_after`), `password_change_required`, `permission_denied`, `own_account`, `role_locked`, `document_not_opened`, `document_expired`, `already_reviewed`, `not_submitted`, `not_blocked`, `reference_reused`, `already_corrected`. Les erreurs de saisie suivent le format 422 de Laravel (`errors`).
 
 ## Distances, durées et communes
 
@@ -196,6 +210,6 @@ Le destinataire reçoit par SMS un lien `APP_URL/suivi/{jeton}`, sans compte ni 
 
 - Brancher un fournisseur SMS : implémenter `App\Contracts\SmsSender` et le déclarer dans `AppServiceProvider`. Le pilote `log` est refusé en production.
 - Conserver `APP_KEY` en lieu sûr : elle chiffre la double authentification de l'équipe. La perdre oblige à la refaire pour tout le monde.
-- Derrière un proxy, déclarer son adresse (`trustProxies`), sinon le journal et les limites de connexion voient l'adresse du proxy.
+- Déclarer dans `TRUSTED_PROXIES` l'adresse du serveur du back-office et celle du proxy, sinon le journal et les limites de connexion voient leur adresse au lieu de celle de l'agent. Ne pas y mettre `*` : n'importe qui pourrait alors annoncer une fausse adresse.
 - Choisir la carte (`MAPS_DRIVER`).
 - Renseigner les variables `SUPPORT_*` affichées aux comptes bloqués.

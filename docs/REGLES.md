@@ -48,6 +48,8 @@ Documents liés : [brainstorming du dispatch](BRAINSTORM-DISPATCH.md), [cahier d
 
 - Un livreur ne peut être activé que si **chaque document a été ouvert et validé** par un administrateur ayant la permission « Valider les livreurs et leurs documents ».
 - Le dossier affiche l'identité du livreur, sa zone, son véhicule, la date de réception, et une vignette par document avec son statut (à vérifier, validé, refusé). Un clic ouvre le document en grand.
+- Le dossier montre aussi son crédit et ses mouvements, sa note, ses courses et ses gains des 30 derniers jours. Les courses demandent en plus la permission « Voir les commandes ».
+- La fiche d'un client montre son numéro, sa note donnée par les livreurs, ses dépenses des 30 derniers jours et ses courses. Elle s'ouvre avec la permission « Bloquer un client » **[à valider]**.
 - Bloquer un client ou un livreur demande un **motif obligatoire** (documents expirés, comportement, fraude suspectée, non-paiement, autre). Ce motif est affiché à l'utilisateur sur la page de blocage.
 - Tout blocage, déblocage, validation et refus est inscrit dans le journal d'audit.
 - Une assurance ou un permis expiré bloque automatiquement le livreur jusqu'à mise à jour du document.
@@ -114,6 +116,13 @@ Le bonus de recharge est un coût marketing : Express encaisse 10 000 F mais cr�
 4. Le livreur reçoit une notification. L'opération apparaît dans l'historique et dans le journal d'audit.
 
 Seuls les rôles qui ont la permission « Enregistrer une recharge livreur » peuvent saisir une recharge.
+
+### 3.2 Recharge saisie par erreur
+
+- Seul un administrateur peut annuler une recharge, avec un **motif obligatoire** inscrit au journal.
+- Toute la recharge est annulée, bonus compris, par un mouvement inverse. La recharge d'origine reste visible. Le bon montant se saisit ensuite comme une nouvelle recharge.
+- Une recharge ne s'annule qu'une fois. Le livreur est prévenu par SMS.
+- Le crédit peut devenir **négatif** si le livreur en a déjà utilisé une partie. Sous le crédit minimum, il passe hors ligne **[à valider]**.
 
 ---
 
@@ -196,7 +205,7 @@ Trajet de 8,4 km, 22 minutes, pluie, demande forte (2 demandes pour 1 livreur), 
 
 ### 4.6 Modes de livraison **[réglables]**
 
-Le client choisit un mode avant de voir le prix. Un mode plus rapide coûte plus cher. Les modes se créent, se renomment, s'activent et se règlent dans le back-office (Tarification, « Modes de livraison »).
+Le client choisit un mode avant de voir le prix. Un mode plus rapide coûte plus cher. Les modes se renomment, s'activent et se règlent dans le back-office (Tarifs). Créer un quatrième mode demande encore une modification du code.
 
 | Mode | Délai annoncé | Coefficient de prix | Regroupement avec d'autres courses | Diffusion de l'offre |
 |---|---|---|---|---|
@@ -394,6 +403,8 @@ Garde-fous : le livreur ne reçoit aucune nouvelle course tant que la précéden
 
 Express ne manipule pas l'argent des courses. En cas de désaccord (cash non remis, colis non reçu, supplément demandé), un **litige** est ouvert depuis la course et traité par le support. Il peut être ouvert par le client, le livreur ou le destinataire, jusqu'à 72 heures après la livraison **[réglable]** **[à valider]**.
 
+Le support voit les numéros du client, du livreur et du destinataire dans le dossier de la commande **[à valider]**. Sa décision est visible par le client et le livreur, et la course revient à « Livrée ».
+
 Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce choix.
 
 ---
@@ -444,6 +455,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `min_credit` | 500 F | Tarification |
 | `bonus_pct` | 10 % | Tarification |
 | `bonus_threshold` | 10 000 F | Tarification |
+| `mode.<nom>.label` | Urgent / Standard / Économique | Tarification, modes de livraison |
 | `mode.<nom>.minutes` | 30 / 60 / 120 | Tarification, modes de livraison |
 | `mode.<nom>.price_pct` | 130 / 100 / 80 | Tarification, modes de livraison |
 | `mode.<nom>.batch` | non / oui / oui | Tarification, modes de livraison |
@@ -457,6 +469,8 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `dispute_window_h` | 72 h | Tarification |
 | `staff_session_min` | 30 min | Sécurité |
 
+Le back-office n'affiche pas les réglages des courses groupées (`max_batch`, `max_detour_*`, `max_client_delay_min`, `mode.<nom>.batch`) : ils n'ont aucun effet tant que le regroupement n'est pas construit. Chaque paramètre a une limite basse et une limite haute, dans `backend/app/Support/SettingsCatalog.php` **[à valider]**.
+
 ---
 
 ## 12. Rôles et permissions
@@ -464,9 +478,11 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | Permission | Administrateur | Opérations | Support | Finance |
 |---|---|---|---|---|
 | Voir les commandes | oui | oui | oui | oui |
+| Traiter les litiges **[à valider]** | oui | oui | oui | non |
 | Modifier les prix et seuils | oui | oui | non | non |
 | Valider les livreurs et leurs documents | oui | oui | non | non |
 | Enregistrer une recharge livreur | oui | oui | non | oui |
+| Annuler une recharge | oui | non | non | non |
 | Bloquer un client | oui | oui | oui | non |
 | Exporter les données | oui | non | non | oui |
 | Gérer l'équipe et les rôles | oui | non | non | non |
@@ -477,15 +493,16 @@ Le rôle Administrateur garde toutes les permissions et ne peut pas être modifi
 Précisions de la version 1 **[à valider]** :
 
 - La double authentification utilise une application (Google Authenticator ou équivalent), sans SMS.
-- Les permissions des trois autres rôles sont modifiables, sauf « Gérer l'équipe et les rôles » et « Accéder à la sécurité et au journal », réservées à l'administrateur.
+- Les permissions des trois autres rôles sont modifiables, sauf « Annuler une recharge », « Gérer l'équipe et les rôles » et « Accéder à la sécurité et au journal », réservées à l'administrateur.
 - Bloquer ou débloquer un livreur demande la permission « Valider les livreurs et leurs documents ».
+- Quatre exports CSV : commandes, mouvements de crédit, livreurs, clients. Les deux derniers contiennent les numéros de téléphone. Une période d'un an au plus.
 - Un administrateur ne peut pas modifier ses propres droits ni désactiver son compte.
 
 ---
 
 ## 13. Journal d'audit
 
-Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et échecs de connexion, changements de prix et de paramètres, ouvertures, validations et refus de documents, activations et suspensions de livreurs, recharges de crédit, blocages de clients, exports de données, changements de rôles et de permissions.
+Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et échecs de connexion, changements de prix et de paramètres, ouvertures, validations et refus de documents, activations et suspensions de livreurs, recharges de crédit et leurs annulations, blocages de clients, exports de données, changements de rôles et de permissions.
 
 ---
 

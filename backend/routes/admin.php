@@ -1,11 +1,17 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AccountActivityController;
 use App\Http\Controllers\Api\V1\Admin\AccountController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\DisputeController;
+use App\Http\Controllers\Api\V1\Admin\ExportController;
+use App\Http\Controllers\Api\V1\Admin\OrderController;
 use App\Http\Controllers\Api\V1\Admin\RechargeController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SessionController;
+use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\StaffController;
+use App\Services\DataExport;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,11 +38,21 @@ Route::middleware('auth:staff')->group(function () {
             Route::put('roles/{role}', [RoleController::class, 'update']);
         });
 
+        Route::prefix('settings')->middleware('permission:manage_pricing')->group(function () {
+            Route::get('/', [SettingController::class, 'index']);
+            Route::put('/', [SettingController::class, 'update']);
+            Route::post('simulate', [SettingController::class, 'simulate']);
+        });
+
+        Route::get('exports/{type}', ExportController::class)->whereIn('type', DataExport::TYPES)->middleware('permission:export_data');
+
         Route::get('audit-logs', AuditLogController::class)->middleware('permission:view_security');
 
         Route::prefix('drivers')->middleware('permission:review_drivers')->whereNumber('id')->group(function () {
             Route::get('/', [AccountController::class, 'drivers']);
             Route::get('{id}', [AccountController::class, 'showDriver']);
+            Route::get('{id}/transactions', [AccountActivityController::class, 'transactions']);
+            Route::get('{id}/deliveries', [AccountActivityController::class, 'driverDeliveries'])->middleware('permission:view_orders');
             Route::get('{id}/documents/{type}', [AccountController::class, 'document']);
             Route::post('{id}/documents/{type}/approve', [AccountController::class, 'approveDocument']);
             Route::post('{id}/documents/{type}/reject', [AccountController::class, 'rejectDocument']);
@@ -46,9 +62,25 @@ Route::middleware('auth:staff')->group(function () {
 
         Route::prefix('clients')->middleware('permission:block_clients')->whereNumber('id')->group(function () {
             Route::get('/', [AccountController::class, 'clients']);
+            Route::get('{id}', [AccountController::class, 'showClient']);
+            Route::get('{id}/deliveries', [AccountActivityController::class, 'clientDeliveries'])->middleware('permission:view_orders');
             Route::post('{id}/block', [AccountController::class, 'blockClient']);
             Route::post('{id}/unblock', [AccountController::class, 'unblockClient']);
         });
+
+        Route::prefix('deliveries')->middleware('permission:view_orders')->whereUlid('id')->group(function () {
+            Route::get('/', [OrderController::class, 'index']);
+            Route::get('{id}', [OrderController::class, 'show']);
+            Route::get('{id}/photos/{photo}', [OrderController::class, 'photo'])->whereIn('photo', ['pickup', 'delivery']);
+        });
+
+        Route::prefix('disputes')->middleware('permission:resolve_disputes')->group(function () {
+            Route::get('/', [DisputeController::class, 'index']);
+            Route::post('{id}/resolve', [DisputeController::class, 'resolve'])->whereNumber('id');
+        });
+
+        Route::post('recharges/{id}/correct', [RechargeController::class, 'correct'])
+            ->whereNumber('id')->middleware('permission:correct_recharges');
 
         Route::prefix('recharges')->middleware('permission:recharge_drivers')->group(function () {
             Route::get('/', [RechargeController::class, 'index']);
