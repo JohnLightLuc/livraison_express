@@ -3,10 +3,15 @@ import 'package:core/core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../domain/entities/auth/photo_source.dart';
+import '../../../domain/entities/job/delivery_proof.dart';
 import '../../../domain/entities/job/job_request.dart';
 import '../../../domain/entities/job/job_stage.dart';
+import '../../../domain/usecases/auth/pick_document_photo_use_case.dart';
+import '../../../domain/usecases/auth/pick_photo_params.dart';
 import '../../../domain/usecases/job/accept_job_params.dart';
 import '../../../domain/usecases/job/accept_job_use_case.dart';
+import '../../../domain/usecases/job/advance_job_params.dart';
 import '../../../domain/usecases/job/advance_job_use_case.dart';
 import '../../../domain/usecases/job/go_online_use_case.dart';
 import '../../../domain/usecases/job/watch_job_requests_use_case.dart';
@@ -18,8 +23,13 @@ import 'dispatch_status.dart';
 @injectable
 class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
   /// Crée le BLoC ; ne reçoit que des use cases.
-  DispatchBloc(this._goOnline, this._watchRequests, this._accept, this._advance)
-    : super(const DispatchState()) {
+  DispatchBloc(
+    this._goOnline,
+    this._watchRequests,
+    this._accept,
+    this._advance,
+    this._pickPhoto,
+  ) : super(const DispatchState()) {
     on<DispatchOnlineToggled>(_onOnlineToggled, transformer: restartable());
     on<DispatchRequestDeclined>(_onDeclined, transformer: sequential());
     on<DispatchRequestExpired>(_onDeclined, transformer: sequential());
@@ -27,12 +37,17 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
     on<DispatchRequestAccepted>(_onAccepted, transformer: droppable());
     on<DispatchJobAdvanced>(_onAdvanced, transformer: droppable());
     on<DispatchJobFinished>(_onFinished, transformer: sequential());
+    on<DispatchProofPhotoRequested>(_onProofPhoto, transformer: droppable());
   }
 
   final GoOnlineUseCase _goOnline;
   final WatchJobRequestsUseCase _watchRequests;
   final AcceptJobUseCase _accept;
   final AdvanceJobUseCase _advance;
+  final PickDocumentPhotoUseCase _pickPhoto;
+
+  /// Demandes déjà refusées ou expirées : on ne les propose plus.
+  final Set<String> _dismissed = {};
 
   Future<void> _onOnlineToggled(
     DispatchOnlineToggled event,
@@ -52,7 +67,9 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
     await emit.forEach<Result<JobRequest>>(
       _watchRequests(),
       onData: (result) => switch (result) {
-        Success(:final value) when state.status == DispatchStatus.waiting =>
+        Success(:final value)
+            when state.status == DispatchStatus.waiting &&
+                !_dismissed.contains(value.id) =>
           state.copyWith(
             status: DispatchStatus.offered,
             request: value,
@@ -68,7 +85,9 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
   }
 
   void _onDeclined(DispatchEvent event, Emitter<DispatchState> emit) {
-    if (state.status != DispatchStatus.offered) return;
+    final current = state.request;
+    if (state.status != DispatchStatus.offered || current == null) return;
+    _dismissed.add(current.id);
     emit(state.copyWith(status: DispatchStatus.waiting, clearRequest: true));
   }
 
@@ -78,8 +97,10 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
   ) {
     final request = state.request;
     if (request == null || state.status != DispatchStatus.offered) return;
-    final next = (state.counterPrice + event.steps * JobRequest.priceStep)
-        .clamp(request.minPrice, request.maxPrice);
+    final next = (state.counterPrice + event.steps * request.step).clamp(
+      request.minPrice,
+      request.maxPrice,
+    );
     emit(state.copyWith(counterPrice: next));
   }
 
@@ -115,7 +136,12 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
   ) async {
     final request = state.request;
     if (request == null || state.status != DispatchStatus.ongoing) return;
-    final result = await _advance(request.id);
+    final result = await _advance(
+      AdvanceJobParams(
+        jobId: request.id,
+        proof: DeliveryProof(code: event.code, photoPath: state.proofPhotoPath),
+      ),
+    );
     switch (result) {
       case Success(:final value):
         emit(
@@ -129,6 +155,18 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
         );
       case ErrorResult(:final failure):
         emit(state.copyWith(failure: failure));
+    }
+  }
+
+  Future<void> _onProofPhoto(
+    DispatchProofPhotoRequested event,
+    Emitter<DispatchState> emit,
+  ) async {
+    final result = await _pickPhoto(
+      const PickPhotoParams(source: PhotoSource.camera),
+    );
+    if (result case Success(:final value?)) {
+      emit(state.copyWith(proofPhotoPath: value));
     }
   }
 

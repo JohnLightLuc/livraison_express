@@ -14,6 +14,9 @@ final class JobRequestModel {
     required this.clientPrice,
     required this.needsInsulatedBag,
     required this.expiresInSeconds,
+    this.minPrice,
+    this.maxPrice,
+    this.priceStep,
   });
 
   /// Identifiant.
@@ -45,4 +48,13 @@ final class JobRequestModel {
 
   /// Délai de réponse, en secondes.
   final int expiresInSeconds;
+
+  /// Prix minimum accepté par le serveur (absent avec les simulacres).
+  final int? minPrice;
+
+  /// Prix maximum accepté par le serveur (absent avec les simulacres).
+  final int? maxPrice;
+
+  /// Pas de variation du prix, fixé par le serveur (absent avec les simulacres).
+  final int? priceStep;
 }

@@ -1,3 +1,4 @@
+import '../../models/job/delivery_proof_model.dart';
 import '../../models/job/job_progress_model.dart';
 import '../../models/job/job_request_model.dart';
 
@@ -10,5 +11,5 @@ abstract interface class DispatchRemoteDataSource {
   Future<void> accept({required String requestId, required int price});
 
   /// Passe la course [jobId] à l'étape suivante.
-  Future<JobProgressModel> advance(String jobId);
+  Future<JobProgressModel> advance(String jobId, {DeliveryProofModel? proof});
 }

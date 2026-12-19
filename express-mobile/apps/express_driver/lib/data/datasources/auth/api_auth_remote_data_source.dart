@@ -160,6 +160,7 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
       vehicleCode: driver?['vehicle'] as String?,
       blockReason: block?['label'] as String?,
       token: token,
+      agencyCode: driver?['code'] as String?,
     );
   }
 }

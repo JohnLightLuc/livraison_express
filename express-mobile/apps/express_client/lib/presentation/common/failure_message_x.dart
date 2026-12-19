@@ -16,6 +16,8 @@ extension FailureMessageX on Failure {
     InsufficientCreditFailure() ||
     NotFoundFailure() => l10n.failureNotFound,
 
-    ValidationFailure() || UnknownFailure() => l10n.failureUnknown,
+    ValidationFailure() ||
+    OfferNotChosenFailure() ||
+    UnknownFailure() => l10n.failureUnknown,
   };
 }

@@ -2,13 +2,18 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:core/core.dart';
+import 'package:express_driver/domain/entities/auth/photo_source.dart';
+import 'package:express_driver/domain/entities/job/delivery_proof.dart';
 import 'package:express_driver/domain/entities/job/geo_point.dart';
 import 'package:express_driver/domain/entities/job/job_progress.dart';
 import 'package:express_driver/domain/entities/job/job_request.dart';
 import 'package:express_driver/domain/entities/job/job_settlement.dart';
 import 'package:express_driver/domain/entities/job/job_stage.dart';
+import 'package:express_driver/domain/usecases/auth/pick_document_photo_use_case.dart';
+import 'package:express_driver/domain/usecases/auth/pick_photo_params.dart';
 import 'package:express_driver/domain/usecases/job/accept_job_params.dart';
 import 'package:express_driver/domain/usecases/job/accept_job_use_case.dart';
+import 'package:express_driver/domain/usecases/job/advance_job_params.dart';
 import 'package:express_driver/domain/usecases/job/advance_job_use_case.dart';
 import 'package:express_driver/domain/usecases/job/go_online_use_case.dart';
 import 'package:express_driver/domain/usecases/job/watch_job_requests_use_case.dart';
@@ -26,6 +31,8 @@ class MockWatch extends Mock implements WatchJobRequestsUseCase {}
 class MockAccept extends Mock implements AcceptJobUseCase {}
 
 class MockAdvance extends Mock implements AdvanceJobUseCase {}
+
+class MockPick extends Mock implements PickDocumentPhotoUseCase {}
 
 const request = JobRequest(
   id: 'job-1',
@@ -46,24 +53,28 @@ void main() {
   late MockWatch watch;
   late MockAccept accept;
   late MockAdvance advance;
+  late MockPick pick;
   late StreamController<Result<JobRequest>> requests;
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
     registerFallbackValue(const AcceptJobParams(requestId: '', price: 0));
+    registerFallbackValue(const AdvanceJobParams(jobId: ''));
+    registerFallbackValue(const PickPhotoParams(source: PhotoSource.camera));
   });
   setUp(() {
     goOnline = MockGoOnline();
     watch = MockWatch();
     accept = MockAccept();
     advance = MockAdvance();
+    pick = MockPick();
     requests = StreamController<Result<JobRequest>>();
     when(() => goOnline(any())).thenAnswer((_) async => const Success(null));
     when(() => watch()).thenAnswer((_) => requests.stream);
   });
   tearDown(() => unawaited(requests.close()));
 
-  DispatchBloc build() => DispatchBloc(goOnline, watch, accept, advance);
+  DispatchBloc build() => DispatchBloc(goOnline, watch, accept, advance, pick);
 
   Future<void> receive(DispatchBloc b) async {
     b.add(const DispatchOnlineToggled(true));
@@ -192,5 +203,57 @@ void main() {
     },
     wait: wait,
     verify: (b) => expect(b.state.status, DispatchStatus.offline),
+  );
+
+  blocTest<DispatchBloc, DispatchState>(
+    'une demande refusée n\'est plus proposée quand le serveur la renvoie',
+    build: build,
+    act: (b) async {
+      await receive(b);
+      b.add(const DispatchRequestDeclined());
+      await Future<void>.delayed(wait);
+      requests.add(const Success(request));
+      await Future<void>.delayed(wait);
+    },
+    wait: wait,
+    verify: (b) {
+      expect(b.state.status, DispatchStatus.waiting);
+      expect(b.state.request, isNull);
+    },
+  );
+
+  blocTest<DispatchBloc, DispatchState>(
+    'livraison : le code saisi et la photo prise partent avec la preuve',
+    build: () {
+      when(() => accept(any())).thenAnswer((_) async => const Success(null));
+      when(() => advance(any())).thenAnswer(
+        (_) async => const Success(JobProgress(stage: JobStage.toDropoff)),
+      );
+      when(
+        () => pick(any()),
+      ).thenAnswer((_) async => const Success('/tmp/p.jpg'));
+      return build();
+    },
+    act: (b) async {
+      await receive(b);
+      b.add(const DispatchRequestAccepted());
+      await Future<void>.delayed(wait);
+      b.add(const DispatchProofPhotoRequested());
+      await Future<void>.delayed(wait);
+      b.add(const DispatchJobAdvanced(code: '1234'));
+      await Future<void>.delayed(wait);
+    },
+    wait: wait,
+    verify: (b) {
+      expect(b.state.proofPhotoPath, '/tmp/p.jpg');
+      verify(
+        () => advance(
+          const AdvanceJobParams(
+            jobId: 'job-1',
+            proof: DeliveryProof(code: '1234', photoPath: '/tmp/p.jpg'),
+          ),
+        ),
+      ).called(1);
+    },
   );
 }

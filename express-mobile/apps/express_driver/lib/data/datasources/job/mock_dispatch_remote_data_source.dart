@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../../models/job/delivery_proof_model.dart';
 import '../../models/job/geo_point_model.dart';
 import '../../models/job/job_progress_model.dart';
 import '../../models/job/job_request_model.dart';
@@ -8,7 +9,7 @@ import 'dispatch_remote_data_source.dart';
 import 'mock_driver_store.dart';
 
 /// Simulacre de la distribution des courses : une demande toutes les 10 s.
-@LazySingleton(as: DispatchRemoteDataSource)
+@lazySingleton
 class MockDispatchRemoteDataSource implements DispatchRemoteDataSource {
   /// Crée le simulacre.
   MockDispatchRemoteDataSource(this._store);
@@ -93,7 +94,10 @@ class MockDispatchRemoteDataSource implements DispatchRemoteDataSource {
   }
 
   @override
-  Future<JobProgressModel> advance(String jobId) async {
+  Future<JobProgressModel> advance(
+    String jobId, {
+    DeliveryProofModel? proof,
+  }) async {
     await Future<void>.delayed(kMockLatency ~/ 2);
     final step = (_steps[jobId] ?? 0) + 1;
     _steps[jobId] = step;

@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 
+import '../entities/job/delivery_proof.dart';
 import '../entities/job/job_progress.dart';
 import '../entities/job/job_request.dart';
 
@@ -12,5 +13,5 @@ abstract interface class DispatchRepository {
   Future<Result<void>> accept({required String requestId, required int price});
 
   /// Passe la course [jobId] à l'étape suivante.
-  Future<Result<JobProgress>> advance(String jobId);
+  Future<Result<JobProgress>> advance(String jobId, {DeliveryProof? proof});
 }

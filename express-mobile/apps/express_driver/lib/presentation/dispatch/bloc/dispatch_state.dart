@@ -15,6 +15,7 @@ final class DispatchState extends Equatable {
     this.counterPrice = 0,
     this.stage = JobStage.toPickup,
     this.settlement,
+    this.proofPhotoPath,
     this.failure,
   });
 
@@ -32,6 +33,9 @@ final class DispatchState extends Equatable {
 
   /// Décompte de la course livrée.
   final JobSettlement? settlement;
+
+  /// Photo du colis livré, prise par le livreur.
+  final String? proofPhotoPath;
 
   /// Échec du dernier appel.
   final Failure? failure;
@@ -51,6 +55,7 @@ final class DispatchState extends Equatable {
     int? counterPrice,
     JobStage? stage,
     JobSettlement? settlement,
+    String? proofPhotoPath,
     Failure? failure,
   }) => DispatchState(
     status: status ?? this.status,
@@ -58,6 +63,7 @@ final class DispatchState extends Equatable {
     counterPrice: counterPrice ?? this.counterPrice,
     stage: stage ?? this.stage,
     settlement: settlement ?? this.settlement,
+    proofPhotoPath: proofPhotoPath ?? this.proofPhotoPath,
     failure: failure,
   );
 
@@ -68,6 +74,7 @@ final class DispatchState extends Equatable {
     counterPrice,
     stage,
     settlement,
+    proofPhotoPath,
     failure,
   ];
 }

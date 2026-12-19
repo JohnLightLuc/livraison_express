@@ -11,6 +11,7 @@ final class AccountModel {
     this.vehicleCode,
     this.blockReason,
     this.token,
+    this.agencyCode,
   });
 
   /// Identifiant.
@@ -40,6 +41,9 @@ final class AccountModel {
   /// Jeton d'accès à l'API (absent avec les simulacres).
   final String? token;
 
+  /// Code de recharge à l'agence (absent avec les simulacres).
+  final String? agencyCode;
+
   /// Copie avec modifications.
   AccountModel copyWith({
     String? statusCode,
@@ -57,6 +61,7 @@ final class AccountModel {
     vehicleCode: vehicleCode ?? this.vehicleCode,
     blockReason: blockReason,
     token: token,
+    agencyCode: agencyCode,
   );
 
   /// Même compte, avec le jeton d'accès [value].
@@ -70,6 +75,7 @@ final class AccountModel {
     vehicleCode: vehicleCode,
     blockReason: blockReason,
     token: value,
+    agencyCode: agencyCode,
   );
 
   /// Compte relu depuis le stockage local.
@@ -83,6 +89,7 @@ final class AccountModel {
     vehicleCode: json['vehicle'] as String?,
     blockReason: json['block_reason'] as String?,
     token: json['token'] as String?,
+    agencyCode: json['agency_code'] as String?,
   );
 
   /// Forme enregistrée dans le stockage local.
@@ -96,5 +103,6 @@ final class AccountModel {
     'vehicle': vehicleCode,
     'block_reason': blockReason,
     'token': token,
+    'agency_code': agencyCode,
   };
 }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/l10n_x.dart';
 import '../../common/failure_message_x.dart';
+import '../../session/bloc/session_bloc.dart';
 import '../../wallet/bloc/wallet_bloc.dart';
 import '../../wallet/bloc/wallet_event.dart';
 import '../../wallet/bloc/wallet_state.dart';
@@ -48,6 +49,9 @@ class EarningsPage extends StatelessWidget {
           },
           builder: (context, state) {
             final wallet = state.wallet;
+            final agencyCode = context.select(
+              (SessionBloc b) => b.state.account?.agencyCode,
+            );
             return ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.gutter,
@@ -68,6 +72,7 @@ class EarningsPage extends StatelessWidget {
                       context: context,
                       showDragHandle: true,
                       builder: (sheetContext) => RechargeSheet(
+                        agencyCode: agencyCode,
                         onAmount: (amount) {
                           Navigator.of(sheetContext).pop();
                           context.read<WalletBloc>().add(

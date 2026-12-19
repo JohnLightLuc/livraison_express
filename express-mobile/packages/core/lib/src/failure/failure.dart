@@ -5,6 +5,7 @@ part 'insufficient_credit_failure.dart';
 part 'invalid_code_failure.dart';
 part 'network_failure.dart';
 part 'not_found_failure.dart';
+part 'offer_not_chosen_failure.dart';
 part 'rate_limited_failure.dart';
 part 'server_failure.dart';
 part 'timeout_failure.dart';
