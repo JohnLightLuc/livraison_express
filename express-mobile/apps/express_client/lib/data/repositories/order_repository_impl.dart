@@ -72,8 +72,9 @@ class OrderRepositoryImpl implements OrderRepository {
   @override
   Future<Result<PlacedOrder>> placeOrder(OrderDraft draft) => _guard(() async {
     final model = await _remote.placeOrder(
-      pickupId: draft.pickup.id,
-      dropoffId: draft.dropoff.id,
+      quoteId: draft.quoteId,
+      pickupAddress: _address(draft.pickup),
+      dropoffAddress: _address(draft.dropoff),
       modeCode: draft.mode.code,
       needsInsulatedBag: draft.needsInsulatedBag,
       recipientPhone: draft.recipientPhone,
@@ -81,6 +82,9 @@ class OrderRepositoryImpl implements OrderRepository {
     );
     return PlacedOrderMapper.toEntity(model);
   });
+
+  String _address(Place place) =>
+      place.area.isEmpty ? place.name : '${place.name}, ${place.area}';
 
   PlaceModel _model(Place place) => PlaceModel(
     id: place.id,

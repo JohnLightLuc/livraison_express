@@ -13,7 +13,7 @@ import 'ride_timing.dart';
 /// Trois livreurs répondent l'un après l'autre (dont une contre-offre plus
 /// chère) ; puis un livreur rejoint le retrait, récupère le colis et livre en
 /// suivant le tracé.
-@LazySingleton(as: RideRemoteDataSource)
+@lazySingleton
 class MockRideRemoteDataSource implements RideRemoteDataSource {
   /// Crée le simulacre au rythme normal.
   MockRideRemoteDataSource() : _timing = RideTiming.normal;

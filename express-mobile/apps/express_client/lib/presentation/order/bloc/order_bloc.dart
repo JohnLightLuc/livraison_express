@@ -195,10 +195,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     );
     switch (result) {
       case Success(:final value):
-        final range = _computeRange(
-          standardPrice: value.standardPrice,
-          mode: state.mode,
-        );
+        final range = _computeRange.forQuote(value, state.mode);
         emit(
           state.copyWith(
             status: OrderStatus.quoted,
@@ -218,10 +215,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       emit(state.copyWith(mode: event.mode));
       return;
     }
-    final range = _computeRange(
-      standardPrice: quote.standardPrice,
-      mode: event.mode,
-    );
+    final range = _computeRange.forQuote(quote, event.mode);
     emit(
       state.copyWith(mode: event.mode, range: range, price: range.recommended),
     );
@@ -271,6 +265,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         needsInsulatedBag: state.needsInsulatedBag,
         recipientPhone: state.recipientPhone,
         price: state.price,
+        quoteId: state.quote?.id ?? '',
       ),
     );
     switch (result) {
