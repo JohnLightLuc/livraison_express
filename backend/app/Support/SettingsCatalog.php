@@ -59,6 +59,7 @@ class SettingsCatalog
                 'offer_duration_s' => $number('Durée d\'une offre', 's', 20, 600),
                 'choice_duration_s' => $number('Délai de choix du client', 's', 0, 600),
                 'max_counters' => $number('Contre-offres par livreur', null, 0, 10),
+                'max_active_orders' => $number('Commandes en cours par client', null, 1, 10, 'Une nouvelle commande est refusée tant que le client en a autant en cours.'),
             ]],
             'broadcast' => ['label' => 'Recherche de livreurs', 'settings' => [
                 'radius_km' => $number('Rayon de départ', 'km', 1, 50),

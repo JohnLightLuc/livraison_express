@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ClientConfigController;
 use App\Http\Controllers\Api\V1\ClientDeliveryController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\DriverDeliveryController;
 use App\Http\Controllers\Api\V1\PlaceController;
@@ -26,6 +27,8 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::delete('auth/token', [AuthController::class, 'logout']);
         Route::get('me', [AccountController::class, 'show']);
+        Route::put('devices', [DeviceController::class, 'store']);
+        Route::delete('devices', [DeviceController::class, 'destroy']);
 
         Route::put('client/profile', [AccountController::class, 'updateClient'])
             ->middleware(['account:client', 'not-blocked']);

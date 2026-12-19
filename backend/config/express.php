@@ -29,6 +29,11 @@ return [
         'google_key' => env('GOOGLE_MAPS_KEY'),
     ],
 
+    'push' => [
+        'driver' => env('PUSH_DRIVER', 'log'), // "log" (journaux) ou "fcm" (Firebase)
+        'firebase_credentials' => env('FIREBASE_CREDENTIALS'), // Chemin du compte de service JSON
+    ],
+
     'modes' => ['urgent', 'standard', 'economy'],
 
     // Zones de travail proposées aux livreurs [à valider]
@@ -89,6 +94,7 @@ return [
         'high_pct' => 150,
         'offer_duration_s' => 90,
         'max_counters' => 3,
+        'max_active_orders' => 1,
         'radius_km' => 2,
         'radius_step_km' => 1,
         'radius_max_km' => 5,
