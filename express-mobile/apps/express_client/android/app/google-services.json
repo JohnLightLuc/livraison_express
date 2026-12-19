@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "27550464945",
+    "project_id": "expressci",
+    "storage_bucket": "expressci.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:27550464945:android:2b89af8f8e5bc497599b90",
+        "android_client_info": {
+          "package_name": "ci.express.express_client"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEOJfmgMBG5EVMGJIcU3Y9Jcz_45VxokY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:27550464945:android:48f8b16e68fd863f599b90",
+        "android_client_info": {
+          "package_name": "ci.express.express_driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEOJfmgMBG5EVMGJIcU3Y9Jcz_45VxokY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

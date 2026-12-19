@@ -2,6 +2,9 @@ import 'package:core/core.dart';
 import 'package:express_client/app/router/app_redirect.dart';
 import 'package:express_client/app/router/app_routes.dart';
 import 'package:express_client/domain/entities/auth/account.dart';
+import 'package:express_client/presentation/order/pages/order_searching_page.dart';
+import 'package:express_client/presentation/ride/pages/ride_open_page.dart';
+import 'package:express_client/presentation/ride/pages/ride_tracking_page.dart';
 import 'package:express_client/presentation/session/bloc/session_state.dart';
 import 'package:express_client/presentation/session/bloc/session_status.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +40,14 @@ void main() {
     expect(redirect(s, AppRoutes.home), isNull);
     expect(redirect(s, AppRoutes.phone), AppRoutes.home);
     expect(redirect(s, AppRoutes.splash), AppRoutes.home);
+    // Parcours de commande et reprise d'une course : jamais renvoyés à l'accueil.
+    for (final path in [
+      OrderSearchingPage.path,
+      RideTrackingPage.path,
+      RideOpenPage.path,
+    ]) {
+      expect(redirect(s, path), isNull, reason: path);
+    }
   });
 
   test('profil incomplet : inscription obligatoire', () {

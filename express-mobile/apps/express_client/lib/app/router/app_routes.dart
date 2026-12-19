@@ -17,6 +17,7 @@ import '../../presentation/order/pages/order_details_page.dart';
 import '../../presentation/order/pages/order_price_page.dart';
 import '../../presentation/order/pages/order_route_page.dart';
 import '../../presentation/order/pages/order_searching_page.dart';
+import '../../presentation/ride/pages/ride_open_page.dart';
 import '../../presentation/ride/pages/ride_tracking_page.dart';
 import '../../presentation/splash/pages/splash_page.dart';
 
@@ -65,6 +66,7 @@ abstract final class AppRoutes {
     OrderPricePage.path,
     OrderSearchingPage.path,
     RideTrackingPage.path,
+    RideOpenPage.path,
   };
 
   /// Vrai si [path] est accessible sans session.

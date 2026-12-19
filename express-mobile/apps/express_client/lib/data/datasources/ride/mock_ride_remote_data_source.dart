@@ -2,7 +2,9 @@ import 'package:injectable/injectable.dart';
 
 import '../../mappers/path_interpolator.dart';
 import '../../models/order/geo_point_model.dart';
+import '../../models/order/place_model.dart';
 import '../../models/ride/driver_offer_model.dart';
+import '../../models/ride/open_ride_model.dart';
 import '../../models/ride/tracking_model.dart';
 import '../auth/mock_latency.dart';
 import 'ride_remote_data_source.dart';
@@ -125,7 +127,36 @@ class MockRideRemoteDataSource implements RideRemoteDataSource {
   }
 
   @override
+  Future<OpenRideModel> open(String orderId) async {
+    await Future<void>.delayed(kMockLatency ~/ 2);
+    return OpenRideModel(
+      orderId: orderId,
+      statusCode: 'requested',
+      pickup: const PlaceModel(
+        id: 'mock-pickup',
+        name: 'Plateau Cathédrale',
+        area: 'Plateau',
+        latitude: 5.3245,
+        longitude: -4.0190,
+      ),
+      dropoff: const PlaceModel(
+        id: 'mock-dropoff',
+        name: 'Angré 8e tranche',
+        area: 'Cocody',
+        latitude: 5.4067,
+        longitude: -3.9936,
+      ),
+      path: const [],
+      price: 1500,
+    );
+  }
+
+  @override
   Future<void> cancel(String orderId) =>
+      Future<void>.delayed(kMockLatency ~/ 2);
+
+  @override
+  Future<void> rateDriver({required String orderId, required int score}) =>
       Future<void>.delayed(kMockLatency ~/ 2);
 
   int _roundToStep(double value) => (value / _priceStep).round() * _priceStep;

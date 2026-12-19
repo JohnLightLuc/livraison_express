@@ -11,6 +11,7 @@ import '../../models/order/quote_mode_model.dart';
 import '../../models/order/quote_model.dart';
 import '../../models/order/text_match_model.dart';
 import '../auth/network_exception.dart';
+import 'active_order_limit_exception.dart';
 import 'order_remote_data_source.dart';
 
 /// Lieux, devis et commande auprès du serveur Express (API v1).
@@ -169,6 +170,10 @@ class ApiOrderRemoteDataSource implements OrderRemoteDataSource {
       return (await request()).data ?? const {};
     } on DioException catch (e) {
       if (e.response == null) throw const NetworkException();
+      final body = e.response?.data;
+      if (body is Map && body['code'] == 'too_many_active_orders') {
+        throw const ActiveOrderLimitException();
+      }
       rethrow;
     }
   }

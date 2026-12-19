@@ -9,6 +9,7 @@ import '../../domain/entities/order/placed_order.dart';
 import '../../domain/entities/order/route_quote.dart';
 import '../../domain/repositories/order_repository.dart';
 import '../datasources/auth/network_exception.dart';
+import '../datasources/order/active_order_limit_exception.dart';
 import '../datasources/order/location_data_source.dart';
 import '../datasources/order/order_remote_data_source.dart';
 import '../mappers/place_mapper.dart';
@@ -99,6 +100,8 @@ class OrderRepositoryImpl implements OrderRepository {
       return Success(await action());
     } on NetworkException {
       return const ErrorResult(NetworkFailure());
+    } on ActiveOrderLimitException {
+      return const ErrorResult(ActiveOrderLimitFailure());
     } catch (_) {
       return const ErrorResult(UnknownFailure());
     }

@@ -60,4 +60,12 @@ void main() {
     expect(points.first.longitude, closeTo(-120.2, 1e-6));
     expect(points.last.latitude, closeTo(43.252, 1e-6));
   });
+
+  test('le simulacre accepte la note du livreur', () async {
+    final repo = RideRepositoryImpl(MockRideRemoteDataSource.withTiming(fast));
+    expect(
+      await repo.rateDriver(orderId: 'order-1', score: 5),
+      isA<Success<void>>(),
+    );
+  });
 }

@@ -74,9 +74,12 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final ValidateOrderUseCase _validate;
 
   Future<void> _onStarted(OrderStarted event, Emitter<OrderState> emit) async {
-    // Lieux populaires affichés tout de suite (local, sans requête facturée).
+    // La position se cherche pendant l'affichage des lieux populaires
+    // (locaux, sans requête facturée).
+    emit(state.copyWith(isLocating: true));
+    final located = _getCurrentPlace(const NoParams());
     await _search('', emit);
-    final result = await _getCurrentPlace(const NoParams());
+    final result = await located;
     if (emit.isDone) return;
     if (result case Success(:final value) when value != null) {
       emit(
@@ -84,8 +87,11 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
           currentPlace: value,
           pickup: state.pickup == null ? value : null,
           pickupIsCurrent: state.pickup == null ? true : null,
+          isLocating: false,
         ),
       );
+    } else {
+      emit(state.copyWith(isLocating: false));
     }
   }
 
@@ -195,11 +201,13 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     );
     switch (result) {
       case Success(:final value):
-        final range = _computeRange.forQuote(value, state.mode);
+        final mode = value.pick(state.mode);
+        final range = _computeRange.forQuote(value, mode);
         emit(
           state.copyWith(
             status: OrderStatus.quoted,
             quote: value,
+            mode: mode,
             range: range,
             price: range.recommended,
           ),
@@ -215,6 +223,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
       emit(state.copyWith(mode: event.mode));
       return;
     }
+    if (!quote.availableModes.contains(event.mode)) return;
     final range = _computeRange.forQuote(quote, event.mode);
     emit(
       state.copyWith(mode: event.mode, range: range, price: range.recommended),

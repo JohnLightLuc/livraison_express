@@ -1,4 +1,5 @@
 import 'package:express_client/data/datasources/ride/api_ride_remote_data_source.dart';
+import 'package:express_client/data/datasources/ride/ride_closed_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/routed_server.dart';
@@ -95,11 +96,19 @@ void main() {
     expect(snapshots.first.position.latitude, 5.31);
   });
 
-  test('suivi : une course annulée arrête le flux', () async {
+  test('suivi : une course annulée ferme le flux par une erreur', () async {
     server.on('GET client/deliveries/42', delivery('cancelled'));
     expect(
-      await source.watchTracking(orderId: '42', path: const []).toList(),
-      isEmpty,
+      source.watchTracking(orderId: '42', path: const []).toList(),
+      throwsA(isA<RideClosedException>()),
+    );
+  });
+
+  test('offres : une demande expirée ferme le flux par une erreur', () async {
+    server.on('GET client/deliveries/42', delivery('cancelled'));
+    expect(
+      source.watchOffers(orderId: '42', price: 1500).toList(),
+      throwsA(isA<RideClosedException>()),
     );
   });
 
@@ -113,5 +122,50 @@ void main() {
       'client/deliveries/42/offers/7/accept',
       'client/deliveries/42/cancel',
     ]);
+    // Motif exigé par le serveur dès qu'un livreur a été choisi.
+    expect(
+      (server.requests.last.data as Map<String, dynamic>)['reason'],
+      isNotEmpty,
+    );
   });
+
+  test('note du livreur envoyée ; une note déjà enregistrée passe', () async {
+    server.on('POST client/deliveries/42/rating', <String, dynamic>{});
+    await source.rateDriver(orderId: '42', score: 5);
+    expect(server.requests.last.data, {'score': 5});
+    server.routes.clear();
+    server.on('POST client/deliveries/42/rating', {
+      'code': 'already_rated',
+    }, status: 409);
+    await expectLater(source.rateDriver(orderId: '42', score: 5), completes);
+  });
+
+  test(
+    'relit une course pour la reprendre : lieux, tracé, prix et livreur',
+    () async {
+      server.on('GET client/deliveries/42', {
+        'data': {
+          ...delivery('to_pickup')['data'] as Map<String, dynamic>,
+          'pickup': {'lat': 5.32, 'lng': -4.02, 'address': 'Plateau'},
+          'dropoff': {'lat': 5.40, 'lng': -3.99, 'address': 'Angré'},
+          'polyline': '_p~iF~ps|U_ulLnnqC_mqNvxq`@',
+          'proposed_price': 1500,
+          'final_price': 1700,
+          'driver': {
+            'name': 'Yao K.',
+            'rating': 4.8,
+            'vehicle': 'moto',
+            'eta_s': 300,
+          },
+        },
+      });
+      final ride = await source.open('42');
+      expect(ride.statusCode, 'to_pickup');
+      expect(ride.pickup.name, 'Plateau');
+      expect(ride.path, hasLength(3));
+      expect(ride.price, 1700);
+      expect(ride.driver?.driverName, 'Yao K.');
+      expect(ride.driver?.etaMinutes, 5);
+    },
+  );
 }

@@ -9,7 +9,6 @@ import '../../../l10n/l10n_x.dart';
 import '../../common/failure_message_x.dart';
 import '../../common/ride_stage_label_x.dart';
 import '../../home/pages/home_page.dart';
-import '../../order/bloc/order_bloc.dart';
 import '../../order/widgets/order_route_map.dart';
 import '../bloc/ride_bloc.dart';
 import '../bloc/ride_event.dart';
@@ -33,15 +32,17 @@ class RideTrackingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final size = MediaQuery.sizeOf(context);
-    final order = context.read<OrderBloc>().state;
     return BlocConsumer<RideBloc, RideState>(
-      listenWhen: (p, n) => p.status != n.status,
+      listenWhen: (p, n) =>
+          p.status != n.status || (n.failure != null && p.failure != n.failure),
       listener: (context, state) {
         if (state.status == RideStatus.cancelled) {
           showAppToast(context, l10n.rideCancelledToast);
           context.go(HomePage.path);
-        } else if (state.status == RideStatus.failure &&
-            state.failure != null) {
+        } else if (state.status == RideStatus.finished) {
+          showAppToast(context, l10n.rideRatingThanks);
+          context.go(HomePage.path);
+        } else if (state.failure != null) {
           AppHaptics.error();
           showAppToast(
             context,
@@ -55,15 +56,17 @@ class RideTrackingPage extends StatelessWidget {
       builder: (context, ride) {
         final stage = ride.snapshot?.stage ?? RideStage.toPickup;
         final offer = ride.acceptedOffer;
-        final delivered = ride.status == RideStatus.delivered;
+        final delivered =
+            ride.status == RideStatus.delivered ||
+            ride.status == RideStatus.finished;
         return Scaffold(
           backgroundColor: context.tokens.surface100,
           body: Stack(
             children: [
               Positioned.fill(
                 child: OrderRouteMap(
-                  pickup: order.pickup,
-                  dropoff: order.dropoff,
+                  pickup: ride.pickup,
+                  dropoff: ride.dropoff,
                   path: ride.path.isEmpty ? const [] : ride.path,
                   driver: ride.snapshot?.driverPosition,
                   padding: EdgeInsets.only(
@@ -107,9 +110,29 @@ class RideTrackingPage extends StatelessWidget {
                             style: context.text.bodyMuted,
                           ),
                           const SizedBox(height: AppSpacing.s4),
+                          Text(
+                            l10n.rideRateDriver(offer?.driverName ?? ''),
+                            style: context.text.label,
+                          ),
+                          const SizedBox(height: AppSpacing.s1),
+                          AppRatingInput(
+                            value: ride.driverRating,
+                            starLabel: l10n.ratingStar,
+                            onChanged: ride.isRating
+                                ? null
+                                : (score) => context.read<RideBloc>().add(
+                                    RideDriverRated(score),
+                                  ),
+                          ),
+                          const SizedBox(height: AppSpacing.s3),
                           AppButton(
                             label: l10n.rideFinish,
-                            onPressed: () => context.go(HomePage.path),
+                            isLoading: ride.isRating,
+                            onPressed: ride.driverRating == 0
+                                ? null
+                                : () => context.read<RideBloc>().add(
+                                    const RideFinishRequested(),
+                                  ),
                           ),
                         ] else ...[
                           Text(

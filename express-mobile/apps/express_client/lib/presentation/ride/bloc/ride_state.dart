@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/order/geo_point.dart';
+import '../../../domain/entities/order/place.dart';
 import '../../../domain/entities/ride/driver_offer.dart';
 import '../../../domain/entities/ride/tracking_snapshot.dart';
 import 'ride_status.dart';
@@ -18,6 +19,10 @@ final class RideState extends Equatable {
     this.acceptedOffer,
     this.snapshot,
     this.failure,
+    this.driverRating = 0,
+    this.isRating = false,
+    this.pickup,
+    this.dropoff,
   });
 
   /// Phase courante.
@@ -44,6 +49,18 @@ final class RideState extends Equatable {
   /// Échec du dernier appel.
   final Failure? failure;
 
+  /// Note donnée au livreur après la livraison (0 : pas encore choisie).
+  final int driverRating;
+
+  /// Vrai pendant l'envoi de la note.
+  final bool isRating;
+
+  /// Lieu de retrait.
+  final Place? pickup;
+
+  /// Lieu de livraison.
+  final Place? dropoff;
+
   /// Copie ; [failure] retombe à `null` sauf s'il est fourni.
   RideState copyWith({
     RideStatus? status,
@@ -54,6 +71,10 @@ final class RideState extends Equatable {
     DriverOffer? acceptedOffer,
     TrackingSnapshot? snapshot,
     Failure? failure,
+    int? driverRating,
+    bool? isRating,
+    Place? pickup,
+    Place? dropoff,
   }) => RideState(
     status: status ?? this.status,
     orderId: orderId ?? this.orderId,
@@ -63,6 +84,10 @@ final class RideState extends Equatable {
     acceptedOffer: acceptedOffer ?? this.acceptedOffer,
     snapshot: snapshot ?? this.snapshot,
     failure: failure,
+    driverRating: driverRating ?? this.driverRating,
+    isRating: isRating ?? this.isRating,
+    pickup: pickup ?? this.pickup,
+    dropoff: dropoff ?? this.dropoff,
   );
 
   @override
@@ -75,5 +100,9 @@ final class RideState extends Equatable {
     acceptedOffer,
     snapshot,
     failure,
+    driverRating,
+    isRating,
+    pickup,
+    dropoff,
   ];
 }
