@@ -10,15 +10,15 @@ use InvalidArgumentException;
 /** Paramètres réglables : valeurs par défaut dans config/express.php, modifications en base. */
 class Settings
 {
-    /** @var array<string, int|float|bool>|null */
+    /** @var array<string, int|float|bool|string>|null */
     private ?array $values = null;
 
-    public function get(string $key): int|float|bool
+    public function get(string $key): int|float|bool|string
     {
         return $this->all()[$key] ?? throw new InvalidArgumentException("Paramètre inconnu : {$key}");
     }
 
-    /** @return array<string, int|float|bool> */
+    /** @return array<string, int|float|bool|string> */
     public function all(): array
     {
         $defaults = config('express.settings');
@@ -29,10 +29,27 @@ class Settings
         ];
     }
 
+    /**
+     * Copie avec d'autres valeurs, sans rien enregistrer.
+     *
+     * @param  array<string, int|float|bool|string>  $values
+     */
+    public function with(array $values): self
+    {
+        $copy = new self;
+        $copy->values = [...$this->all(), ...$values];
+
+        return $copy;
+    }
+
     public function set(string $key, mixed $value): void
     {
         $old = $this->get($key);
-        $valid = is_bool($old) ? is_bool($value) : (is_int($value) || is_float($value)) && $value >= 0;
+        $valid = match (true) {
+            is_bool($old) => is_bool($value),
+            is_string($old) => is_string($value),
+            default => (is_int($value) || is_float($value)) && $value >= 0,
+        };
 
         if (! $valid) {
             throw new InvalidArgumentException("Valeur invalide pour le paramètre {$key}");

@@ -18,7 +18,7 @@ class DriverOnboardingTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PROFILE = ['last_name' => 'Kouassi', 'first_name' => 'Yao', 'zone' => 'cocody', 'vehicle' => 'motorcycle'];
+    private const PROFILE = ['last_name' => 'Kouassi', 'first_name' => 'Yao', 'zone' => 'cocody', 'vehicle' => 'moto'];
 
     protected function setUp(): void
     {
@@ -30,7 +30,7 @@ class DriverOnboardingTest extends TestCase
     {
         return $this->post("/api/v1/driver/documents/$type", [
             'file' => UploadedFile::fake()->image('photo.jpg'),
-            'expires_at' => in_array($type, ['driving_license', 'insurance']) ? now()->addYear()->toDateString() : null,
+            'expires_at' => in_array($type, ['license', 'insurance']) ? now()->addYear()->toDateString() : null,
             ...$data,
         ], ['Accept' => 'application/json']);
     }
@@ -39,8 +39,8 @@ class DriverOnboardingTest extends TestCase
     {
         $this->getJson('/api/v1/driver/options')->assertOk()
             ->assertJsonFragment(['value' => 'cocody', 'label' => 'Cocody'])
-            ->assertJsonPath('vehicles.*.value', ['motorcycle', 'tricycle', 'car'])
-            ->assertJsonPath('documents.*.value', ['identity', 'driving_license', 'vehicle_registration', 'insurance', 'profile_photo']);
+            ->assertJsonPath('vehicles.*.value', ['moto', 'tricycle', 'car'])
+            ->assertJsonPath('documents.*.value', ['identity', 'license', 'registration', 'insurance', 'photo']);
     }
 
     public function test_step_one_saves_the_profile_and_assigns_a_driver_code(): void
@@ -50,7 +50,7 @@ class DriverOnboardingTest extends TestCase
         $response = $this->putJson('/api/v1/driver/profile', self::PROFILE)->assertOk()
             ->assertJsonPath('data.status', 'onboarding')
             ->assertJsonPath('data.driver.zone', 'cocody')
-            ->assertJsonPath('data.driver.vehicle', 'motorcycle');
+            ->assertJsonPath('data.driver.vehicle', 'moto');
 
         $this->assertMatchesRegularExpression('/^KY-\d{4}$/', $response->json('data.driver.code'));
     }
@@ -104,7 +104,7 @@ class DriverOnboardingTest extends TestCase
         Sanctum::actingAs(User::factory()->driver()->onboarding()->create());
 
         $this->upload('insurance', ['expires_at' => null])->assertJsonValidationErrors('expires_at');
-        $this->upload('driving_license', ['expires_at' => now()->subDay()->toDateString()])->assertJsonValidationErrors('expires_at');
+        $this->upload('license', ['expires_at' => now()->subDay()->toDateString()])->assertJsonValidationErrors('expires_at');
     }
 
     public function test_an_unknown_document_type_is_not_found(): void
@@ -135,7 +135,7 @@ class DriverOnboardingTest extends TestCase
 
         $this->postJson('/api/v1/driver/submission')->assertUnprocessable()
             ->assertJsonPath('code', 'incomplete_application')
-            ->assertJsonPath('missing', ['driving_license', 'vehicle_registration', 'insurance', 'profile_photo']);
+            ->assertJsonPath('missing', ['license', 'registration', 'insurance', 'photo']);
     }
 
     public function test_the_profile_is_required_to_submit(): void

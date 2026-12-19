@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Enums\AccountType;
 use App\Models\User;
+use App\Services\DriverCredit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,7 +30,10 @@ class UserResource extends JsonResource
                 'code' => $this->driverProfile?->code,
                 'zone' => $this->driverProfile?->zone,
                 'vehicle' => $this->driverProfile?->vehicle,
+                'has_insulated_bag' => (bool) $this->driverProfile?->has_insulated_bag,
                 'submitted_at' => $this->driverProfile?->submitted_at?->toIso8601String(),
+                'is_online' => (bool) $this->driverProfile?->is_online,
+                'credit' => app(DriverCredit::class)->balance($this->resource),
                 'documents' => DriverDocumentResource::collection($this->documents),
             ] : null,
         ];
