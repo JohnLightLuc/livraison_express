@@ -27,6 +27,7 @@ void main() {
 
   setUp(() {
     remote = MockRemote();
+    when(() => remote.revokeSession()).thenAnswer((_) async {});
     repository = AuthRepositoryImpl(remote, MemorySessionStore());
   });
 

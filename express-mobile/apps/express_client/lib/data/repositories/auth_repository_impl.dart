@@ -66,6 +66,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> signOut() => _guard(() async {
+    await _remote.revokeSession();
     await _store.write(null);
     _publish(null);
   });

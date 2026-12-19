@@ -12,7 +12,7 @@ import 'rate_limited_exception.dart';
 /// Numéros de test : se terminant par `11` = client existant, par `00` = compte
 /// bloqué, par `13` = trop de demandes ; tout autre numéro = nouveau client.
 /// Le code `0000` est refusé ; tout autre code à 4 chiffres est accepté.
-@LazySingleton(as: AuthRemoteDataSource)
+@lazySingleton
 class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   final Map<String, AccountModel> _accounts = {};
 
@@ -72,4 +72,7 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
     }
     return AccountModel(id: id, phone: phone, statusCode: 'active');
   }
+
+  @override
+  Future<void> revokeSession() async {}
 }

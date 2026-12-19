@@ -15,4 +15,7 @@ abstract interface class AuthRemoteDataSource {
     required String firstName,
     required String lastName,
   });
+
+  /// Révoque le jeton d'accès côté serveur (sans effet avec les simulacres).
+  Future<void> revokeSession();
 }
