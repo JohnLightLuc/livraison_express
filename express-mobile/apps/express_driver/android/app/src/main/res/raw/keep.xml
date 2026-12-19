@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ressources lues par leur nom depuis Dart ou le serveur : la compilation de production ne doit pas les retirer. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/course,@drawable/ic_stat_express" />

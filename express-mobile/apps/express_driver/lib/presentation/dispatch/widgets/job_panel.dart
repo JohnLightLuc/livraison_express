@@ -50,9 +50,11 @@ class JobPanel extends StatelessWidget {
           const SizedBox(height: AppSpacing.s4),
           AppButton(
             label: toPickup ? l10n.jobPickedUp : l10n.jobConfirmDelivery,
+            isLoading: state.isAdvancing,
             onPressed: () {
               final bloc = context.read<DispatchBloc>();
-              if (toPickup) {
+              // Sans code ni photo exigés, la livraison se confirme d'un appui.
+              if (toPickup || !state.needsProof) {
                 bloc.add(const DispatchJobAdvanced());
                 return;
               }
@@ -63,6 +65,8 @@ class JobPanel extends StatelessWidget {
                 builder: (_) => BlocProvider.value(
                   value: bloc,
                   child: DeliveryProofSheet(
+                    requiresCode: state.requiresCode,
+                    requiresPhoto: state.requiresPhoto,
                     onConfirm: (code) =>
                         bloc.add(DispatchJobAdvanced(code: code)),
                   ),

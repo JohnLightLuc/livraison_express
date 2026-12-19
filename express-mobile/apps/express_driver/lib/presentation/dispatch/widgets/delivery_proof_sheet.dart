@@ -8,12 +8,23 @@ import '../../../l10n/l10n_x.dart';
 import '../bloc/dispatch_bloc.dart';
 import '../bloc/dispatch_event.dart';
 
-/// Preuve de livraison : code du destinataire et photo du colis (facultatifs côté appli).
+/// Preuve de livraison exigée par Express : code du destinataire et/ou photo du colis.
 class DeliveryProofSheet extends HookWidget {
   /// Crée le panneau ; [onConfirm] reçoit le code saisi, le cas échéant.
-  const DeliveryProofSheet({required this.onConfirm, super.key});
+  const DeliveryProofSheet({
+    required this.requiresCode,
+    required this.requiresPhoto,
+    required this.onConfirm,
+    super.key,
+  });
 
-  /// Appelé à la confirmation, avec le code saisi (peut être vide).
+  /// Vrai si le code du destinataire est exigé.
+  final bool requiresCode;
+
+  /// Vrai si la photo du colis est exigée.
+  final bool requiresPhoto;
+
+  /// Appelé à la confirmation, avec le code saisi (vide s'il n'est pas exigé).
   final ValueChanged<String> onConfirm;
 
   static const int _codeLength = 4;
@@ -22,7 +33,11 @@ class DeliveryProofSheet extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final code = useTextEditingController();
+    final typed = useValueListenable(code);
     final photo = context.select((DispatchBloc b) => b.state.proofPhotoPath);
+    final ready =
+        (!requiresCode || typed.text.length == _codeLength) &&
+        (!requiresPhoto || photo != null);
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -37,28 +52,35 @@ class DeliveryProofSheet extends HookWidget {
           children: [
             Text(l10n.proofTitle, style: context.text.heading),
             const SizedBox(height: AppSpacing.s4),
-            TextField(
-              controller: code,
-              keyboardType: TextInputType.number,
-              maxLength: _codeLength,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(labelText: l10n.proofCodeLabel),
-            ),
-            const SizedBox(height: AppSpacing.s2),
-            AppButton(
-              label: photo == null ? l10n.proofPhotoAdd : l10n.proofPhotoDone,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => context.read<DispatchBloc>().add(
-                const DispatchProofPhotoRequested(),
+            if (requiresCode) ...[
+              TextField(
+                controller: code,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                maxLength: _codeLength,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(labelText: l10n.proofCodeLabel),
               ),
-            ),
-            const SizedBox(height: AppSpacing.s3),
+              const SizedBox(height: AppSpacing.s2),
+            ],
+            if (requiresPhoto) ...[
+              AppButton(
+                label: photo == null ? l10n.proofPhotoAdd : l10n.proofPhotoDone,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => context.read<DispatchBloc>().add(
+                  const DispatchProofPhotoRequested(),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s3),
+            ],
             AppButton(
               label: l10n.jobConfirmDelivery,
-              onPressed: () {
-                Navigator.of(context).pop();
-                onConfirm(code.text);
-              },
+              onPressed: ready
+                  ? () {
+                      Navigator.of(context).pop();
+                      onConfirm(code.text);
+                    }
+                  : null,
             ),
           ],
         ),

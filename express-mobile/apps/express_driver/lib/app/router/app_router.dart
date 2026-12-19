@@ -23,6 +23,9 @@ import '../../presentation/auth/pages/phone_page.dart';
 import '../../presentation/auth/pages/signup_page.dart';
 import '../../presentation/auth/pages/welcome_page.dart';
 import '../../presentation/dispatch/bloc/dispatch_bloc.dart';
+import '../../presentation/dispatch/bloc/dispatch_event.dart';
+import '../../presentation/history/bloc/history_bloc.dart';
+import '../../presentation/history/bloc/history_event.dart';
 import '../../presentation/home/pages/account_page.dart';
 import '../../presentation/home/pages/earnings_page.dart';
 import '../../presentation/home/pages/home_page.dart';
@@ -177,7 +180,9 @@ GoRouter createAppRouter(
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => MultiBlocProvider(
         providers: [
-          BlocProvider<DispatchBloc>(create: (_) => getIt<DispatchBloc>()),
+          BlocProvider<DispatchBloc>(
+            create: (_) => getIt<DispatchBloc>()..add(const DispatchStarted()),
+          ),
           BlocProvider<WalletBloc>.value(
             value: getIt<WalletBloc>()..add(const WalletStarted()),
           ),
@@ -202,7 +207,11 @@ GoRouter createAppRouter(
               path: OrdersPage.path,
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: const OrdersPage(),
+                child: BlocProvider<HistoryBloc>(
+                  create: (_) =>
+                      getIt<HistoryBloc>()..add(const HistoryStarted()),
+                  child: const OrdersPage(),
+                ),
               ),
             ),
           ],

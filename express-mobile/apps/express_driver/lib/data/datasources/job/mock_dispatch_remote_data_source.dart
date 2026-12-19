@@ -1,9 +1,11 @@
 import 'package:injectable/injectable.dart';
 
 import '../../models/job/delivery_proof_model.dart';
+import '../../models/job/driver_availability_model.dart';
 import '../../models/job/geo_point_model.dart';
 import '../../models/job/job_progress_model.dart';
 import '../../models/job/job_request_model.dart';
+import '../../models/job/ongoing_job_model.dart';
 import '../auth/mock_latency.dart';
 import 'dispatch_remote_data_source.dart';
 import 'mock_driver_store.dart';
@@ -64,7 +66,7 @@ class MockDispatchRemoteDataSource implements DispatchRemoteDataSource {
   ];
 
   @override
-  Stream<JobRequestModel> watchRequests() async* {
+  Stream<JobRequestModel> watchRequests({required bool insulatedBag}) async* {
     var i = 0;
     await Future<void>.delayed(_firstRequest);
     while (true) {
@@ -113,4 +115,15 @@ class MockDispatchRemoteDataSource implements DispatchRemoteDataSource {
       commission: commission,
     );
   }
+
+  @override
+  Future<DriverAvailabilityModel> availability() async =>
+      const DriverAvailabilityModel(online: false, hasInsulatedBag: false);
+
+  @override
+  Future<OngoingJobModel?> ongoing() async => null;
+
+  @override
+  Future<void> rateClient({required String jobId, required int score}) =>
+      Future<void>.delayed(kMockLatency ~/ 2);
 }

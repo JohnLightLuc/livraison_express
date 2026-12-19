@@ -1,10 +1,12 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:push/push.dart';
 
 import '../di/injection.dart';
 import '../domain/usecases/auth/verify_otp_params.dart';
 import '../domain/usecases/auth/verify_otp_use_case.dart';
+import '../firebase_options.dart';
 import '../presentation/onboarding/bloc/onboarding_bloc.dart';
 import '../presentation/onboarding/bloc/onboarding_event.dart';
 import '../presentation/session/bloc/session_bloc.dart';
@@ -24,6 +26,7 @@ Future<void> bootstrap({required String environment}) async {
     ),
   );
   await AppGlassScope.initialize();
+  await initializePush(DefaultFirebaseOptions.currentPlatform);
   await configureDependencies(environment);
   // Développement : `--dart-define=MOCK_PHONE=0708091011` ouvre la session sans passer par l'OTP.
   const mockPhone = String.fromEnvironment('MOCK_PHONE');

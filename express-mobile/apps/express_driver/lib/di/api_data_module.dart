@@ -1,10 +1,17 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
+import 'package:realtime/realtime.dart';
 
 import '../data/datasources/auth/api_auth_remote_data_source.dart';
 import '../data/datasources/auth/auth_remote_data_source.dart';
 import '../data/datasources/auth/mock_auth_remote_data_source.dart';
+import '../data/datasources/history/api_history_remote_data_source.dart';
+import '../data/datasources/history/history_remote_data_source.dart';
+import '../data/datasources/history/mock_history_remote_data_source.dart';
 import '../data/datasources/job/api_dispatch_remote_data_source.dart';
 import '../data/datasources/job/api_wallet_remote_data_source.dart';
 import '../data/datasources/job/dispatch_remote_data_source.dart';
@@ -13,9 +20,18 @@ import '../data/datasources/job/mock_dispatch_remote_data_source.dart';
 import '../data/datasources/job/mock_wallet_remote_data_source.dart';
 import '../data/datasources/job/position_data_source.dart';
 import '../data/datasources/job/wallet_remote_data_source.dart';
+import '../data/datasources/live/live_updates_data_source.dart';
+import '../data/datasources/live/polling_live_updates_data_source.dart';
+import '../data/datasources/live/realtime_live_updates_data_source.dart';
+import '../data/datasources/push/api_device_remote_data_source.dart';
+import '../data/datasources/push/device_remote_data_source.dart';
+import '../data/datasources/push/firebase_push_data_source.dart';
+import '../data/datasources/push/mock_device_remote_data_source.dart';
+import '../data/datasources/push/push_data_source.dart';
 import '../data/local/session_store.dart';
 import 'api_config.dart';
 import 'bearer_token_interceptor.dart';
+import 'realtime_config.dart';
 
 /// Accès au serveur Express : l'API réelle si `API_BASE_URL` est fournie,
 /// sinon les simulacres.
@@ -26,16 +42,33 @@ abstract class ApiDataModule {
   FlutterSecureStorage get secureStorage => const FlutterSecureStorage();
 
   /// Client HTTP du serveur Express, jeton d'accès ajouté à chaque appel.
+  ///
+  /// En debug, requêtes, réponses et erreurs sont tracées dans la console
+  /// (canal `HTTP`). Les en-têtes ne le sont pas : ils portent le jeton d'accès.
   @Named('api')
   @lazySingleton
-  Dio api(SessionStore store) => Dio(
-    BaseOptions(
-      baseUrl: ApiConfig.baseUrl,
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 15),
-      headers: const {'Accept': 'application/json'},
-    ),
-  )..interceptors.add(BearerTokenInterceptor(store));
+  Dio api(SessionStore store) {
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: ApiConfig.baseUrl,
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 15),
+        headers: const {'Accept': 'application/json'},
+      ),
+    )..interceptors.add(BearerTokenInterceptor(store));
+    if (kDebugMode) {
+      dio.interceptors.add(
+        LogInterceptor(
+          requestHeader: false,
+          requestBody: true,
+          responseHeader: false,
+          responseBody: true,
+          logPrint: (object) => log(object.toString(), name: 'HTTP'),
+        ),
+      );
+    }
+    return dio;
+  }
 
   /// Authentification.
   @lazySingleton
@@ -53,8 +86,11 @@ abstract class ApiDataModule {
   DispatchRemoteDataSource dispatchRemote(
     @Named('api') Dio api,
     PositionDataSource position,
+    LiveUpdatesDataSource live,
     MockDispatchRemoteDataSource mock,
-  ) => ApiConfig.hasServer ? ApiDispatchRemoteDataSource(api, position) : mock;
+  ) => ApiConfig.hasServer
+      ? ApiDispatchRemoteDataSource(api, position, live: live)
+      : mock;
 
   /// Crédit prépayé.
   @lazySingleton
@@ -62,4 +98,42 @@ abstract class ApiDataModule {
     @Named('api') Dio api,
     MockWalletRemoteDataSource mock,
   ) => ApiConfig.hasServer ? ApiWalletRemoteDataSource(api) : mock;
+
+  /// Historique des courses.
+  @lazySingleton
+  HistoryRemoteDataSource historyRemote(
+    @Named('api') Dio api,
+    MockHistoryRemoteDataSource mock,
+  ) => ApiConfig.hasServer ? ApiHistoryRemoteDataSource(api) : mock;
+
+  /// Notifications push du téléphone.
+  @lazySingleton
+  PushDataSource get push => FirebasePushDataSource();
+
+  /// Réveil des relectures : Reverb et push au premier plan, sinon simple délai.
+  @lazySingleton
+  LiveUpdatesDataSource liveUpdates(
+    @Named('api') Dio api,
+    SessionStore store,
+    PushDataSource push,
+  ) => ApiConfig.hasServer && RealtimeConfig.isEnabled
+      ? RealtimeLiveUpdatesDataSource(
+          endpoint: RealtimeClient.endpoint(
+            host: RealtimeConfig.host,
+            port: RealtimeConfig.port,
+            key: RealtimeConfig.key,
+            secure: RealtimeConfig.scheme == 'https',
+          ),
+          api: api,
+          store: store,
+          push: push,
+        )
+      : const PollingLiveUpdatesDataSource();
+
+  /// Téléphones enregistrés pour les notifications.
+  @lazySingleton
+  DeviceRemoteDataSource deviceRemote(
+    @Named('api') Dio api,
+    MockDeviceRemoteDataSource mock,
+  ) => ApiConfig.hasServer ? ApiDeviceRemoteDataSource(api) : mock;
 }

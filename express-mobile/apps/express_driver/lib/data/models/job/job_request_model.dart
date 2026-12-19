@@ -17,7 +17,11 @@ final class JobRequestModel {
     this.minPrice,
     this.maxPrice,
     this.priceStep,
+    this.path = const [],
   });
+
+  /// Tracé routier du retrait à la livraison (vide si inconnu).
+  final List<GeoPointModel> path;
 
   /// Identifiant.
   final String id;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:geolocator/geolocator.dart' hide PermissionDeniedException;
 
 import '../../models/job/geo_point_model.dart';
@@ -24,14 +26,25 @@ class GeolocatorPositionDataSource implements PositionDataSource {
         permission == LocationPermission.deniedForever) {
       throw const PermissionDeniedException();
     }
-    final position =
-        await Geolocator.getLastKnownPosition() ??
-        await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: _fixTimeout,
-          ),
-        );
+    final position = await _fresh() ?? await Geolocator.getLastKnownPosition();
+    if (position == null) {
+      throw const PermissionDeniedException();
+    }
     return GeoPointModel(position.latitude, position.longitude);
+  }
+
+  /// Position mesurée maintenant ; la dernière connue peut dater de plusieurs
+  /// kilomètres. `null` si le GPS ne répond pas à temps.
+  Future<Position?> _fresh() async {
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: _fixTimeout,
+        ),
+      );
+    } on TimeoutException {
+      return null;
+    }
   }
 }

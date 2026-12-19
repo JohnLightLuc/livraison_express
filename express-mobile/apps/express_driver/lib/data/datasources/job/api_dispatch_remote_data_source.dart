@@ -1,30 +1,46 @@
 import 'package:dio/dio.dart';
 
+import '../../mappers/polyline_decoder.dart';
 import '../../models/job/delivery_proof_model.dart';
+import '../../models/job/driver_availability_model.dart';
 import '../../models/job/geo_point_model.dart';
 import '../../models/job/job_progress_model.dart';
 import '../../models/job/job_request_model.dart';
+import '../../models/job/ongoing_job_model.dart';
 import '../auth/network_exception.dart';
+import '../live/live_updates_data_source.dart';
+import '../live/polling_live_updates_data_source.dart';
 import 'dispatch_remote_data_source.dart';
 import 'offer_not_chosen_exception.dart';
 import 'position_data_source.dart';
+import 'ride_closed_exception.dart';
+import 'too_far_exception.dart';
 
 /// Distribution des courses auprès du serveur Express (API v1).
 ///
-/// Le serveur n'envoie rien de lui-même : on relit les demandes à intervalle
-/// régulier, en envoyant la position du livreur.
+/// Les demandes sont relues à intervalle régulier avec la position du livreur ;
+/// un signal temps réel (Reverb ou push) avance la relecture.
 class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
   /// Crée la source ; [dio] porte l'URL de base et le jeton d'accès.
   ApiDispatchRemoteDataSource(
     this._dio,
     this._position, {
     this.pollEvery = defaultPoll,
+    this.livePollEvery = defaultLivePoll,
+    this._live = const PollingLiveUpdatesDataSource(),
   });
 
   /// Intervalle de relecture par défaut.
   static const Duration defaultPoll = Duration(seconds: 4);
 
+  /// Intervalle quand le temps réel est connecté : la relecture n'est plus
+  /// qu'un filet de sécurité (et la position reste fraîche pour l'attribution).
+  static const Duration defaultLivePoll = Duration(seconds: 10);
+
   static const int _metersPerKm = 1000;
+  static const int _defaultChooseSeconds = 120;
+  static const int _conflict = 409;
+  static const Set<String> _closedStatuses = {'cancelled', 'disputed'};
   static const int _secondsPerMinute = 60;
   static const Set<String> _chosenStatuses = {
     'accepted',
@@ -35,20 +51,30 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
 
   final Dio _dio;
   final PositionDataSource _position;
+  final LiveUpdatesDataSource _live;
 
   /// Délai entre deux relectures.
   final Duration pollEvery;
 
-  final Map<String, DateTime> _deadlines = {};
+  /// Délai entre deux relectures quand le temps réel est connecté.
+  final Duration livePollEvery;
+
+  Duration get _nextPoll => _live.isLive ? livePollEvery : pollEvery;
+
   final Map<String, String> _stages = {};
 
   @override
-  Stream<JobRequestModel> watchRequests() async* {
+  Stream<JobRequestModel> watchRequests({required bool insulatedBag}) async* {
     final here = await _position.current();
     await _send(
       () => _dio.put<void>(
         'driver/availability',
-        data: {'online': true, 'lat': here.latitude, 'lng': here.longitude},
+        data: {
+          'online': true,
+          'lat': here.latitude,
+          'lng': here.longitude,
+          'insulated_bag': insulatedBag,
+        },
       ),
     );
     try {
@@ -60,13 +86,10 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
           final request = item as Map<String, dynamic>;
           // Une offre déjà envoyée attend le choix du client.
           if (request['my_offer'] != null) continue;
-          final model = _request(request);
-          _deadlines[model.id] = DateTime.now().add(
-            Duration(seconds: model.expiresInSeconds),
-          );
-          yield model;
+          yield _request(request);
         }
-        await Future<void>.delayed(pollEvery);
+        // Reverb ou la push réveillent tout de suite ; sinon, relecture au délai.
+        await _live.wait(_nextPoll);
         await _locate();
       }
     } finally {
@@ -75,16 +98,67 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
   }
 
   @override
+  Future<DriverAvailabilityModel> availability() async {
+    final data = await _send(() => _dio.get<Map<String, dynamic>>('me'));
+    final driver =
+        (data['data'] as Map<String, dynamic>?)?['driver']
+            as Map<String, dynamic>?;
+    return DriverAvailabilityModel(
+      online: driver?['is_online'] == true,
+      hasInsulatedBag: driver?['has_insulated_bag'] == true,
+    );
+  }
+
+  @override
+  Future<OngoingJobModel?> ongoing() async {
+    final data = await _send(
+      () => _dio.get<Map<String, dynamic>>(
+        'driver/deliveries',
+        queryParameters: const {'state': 'ongoing'},
+      ),
+    );
+    final items = data['data'] as List<dynamic>? ?? const [];
+    if (items.isEmpty) return null;
+    final d = items.first as Map<String, dynamic>;
+    final id = '${d['id']}';
+    var status = '${d['status']}';
+    if (status == 'accepted') {
+      await _send(() => _dio.post<void>('driver/deliveries/$id/start'));
+      status = 'to_pickup';
+    }
+    // Colis récupéré mais départ non signalé : seul le départ reste à envoyer.
+    _stages[id] = switch (status) {
+      'to_pickup' || 'picked_up' => status,
+      _ => 'to_dropoff',
+    };
+    final price = ((d['final_price'] ?? d['proposed_price']) as num).toInt();
+    return OngoingJobModel(
+      request: _request({...d, 'price': price, 'respond_in_s': 0}),
+      progress: JobProgressModel(
+        stageCode: status == 'to_pickup' ? 'to_pickup' : 'to_dropoff',
+        requiresCode: d['requires_code'] == true,
+        requiresPhoto: d['requires_photo'] == true,
+      ),
+      price: price,
+    );
+  }
+
+  @override
   Future<void> accept({required String requestId, required int price}) async {
-    await _send(
-      () => _dio.post<void>(
+    final offer = await _send(
+      () => _dio.post<Map<String, dynamic>>(
         'driver/requests/$requestId/offers',
         data: {'price': price},
       ),
     );
-    final deadline =
-        _deadlines[requestId] ?? DateTime.now().add(const Duration(minutes: 2));
-    while (DateTime.now().isBefore(deadline)) {
+    // Le client peut choisir jusqu'à la fin de son délai de choix, pas seulement
+    // jusqu'à la fin du délai de réponse du livreur.
+    final chooseIn =
+        ((offer['data'] as Map<String, dynamic>?)?['choose_in_s'] as num?)
+            ?.toInt() ??
+        _defaultChooseSeconds;
+    final deadline = DateTime.now().add(Duration(seconds: chooseIn));
+    while (true) {
       final delivery = await _find(requestId);
       if (delivery != null && _chosenStatuses.contains(delivery['status'])) {
         if (delivery['status'] == 'accepted') {
@@ -95,7 +169,9 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
         _stages[requestId] = 'to_pickup';
         return;
       }
-      await Future<void>.delayed(pollEvery);
+      // Une dernière relecture après l'échéance couvre un choix de dernière seconde.
+      if (DateTime.now().isAfter(deadline)) break;
+      await _live.wait(_nextPoll);
     }
     throw const OfferNotChosenException();
   }
@@ -105,12 +181,49 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
     String jobId, {
     DeliveryProofModel? proof,
   }) async {
+    try {
+      return await _advance(jobId, proof);
+    } on DioException catch (e) {
+      // Refus pour statut : la course a peut-être été annulée par le client entre-temps.
+      final body = e.response?.data;
+      if (body is Map && body['code'] == 'too_far') {
+        throw TooFarException(
+          distanceMeters: (body['distance_m'] as num?)?.toInt() ?? 0,
+          maximumMeters: (body['maximum_m'] as num?)?.toInt() ?? 0,
+        );
+      }
+      if (e.response?.statusCode == _conflict) {
+        final delivery = await _find(jobId);
+        final status = '${delivery?['status']}';
+        if (delivery == null || _closedStatuses.contains(status)) {
+          _stages.remove(jobId);
+          throw RideClosedException(status);
+        }
+      }
+      rethrow;
+    }
+  }
+
+  Future<JobProgressModel> _advance(
+    String jobId,
+    DeliveryProofModel? proof,
+  ) async {
     final stage = _stages[jobId] ?? 'to_pickup';
-    if (stage == 'to_pickup') {
-      await _send(() => _dio.post<void>('driver/deliveries/$jobId/pickup'));
-      await _send(() => _dio.post<void>('driver/deliveries/$jobId/depart'));
+    if (stage == 'to_pickup' || stage == 'picked_up') {
+      if (stage == 'to_pickup') {
+        await _send(() => _dio.post<void>('driver/deliveries/$jobId/pickup'));
+      }
+      final departed = await _send(
+        () =>
+            _dio.post<Map<String, dynamic>>('driver/deliveries/$jobId/depart'),
+      );
       _stages[jobId] = 'to_dropoff';
-      return const JobProgressModel(stageCode: 'to_dropoff');
+      final delivery = departed['data'] as Map<String, dynamic>? ?? const {};
+      return JobProgressModel(
+        stageCode: 'to_dropoff',
+        requiresCode: delivery['requires_code'] == true,
+        requiresPhoto: delivery['requires_photo'] == true,
+      );
     }
     final here = await _position.current();
     final photo = proof?.photoPath;
@@ -137,6 +250,23 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
     );
   }
 
+  @override
+  Future<void> rateClient({required String jobId, required int score}) async {
+    try {
+      await _send(
+        () => _dio.post<void>(
+          'driver/deliveries/$jobId/rating',
+          data: {'score': score},
+        ),
+      );
+    } on DioException catch (e) {
+      // Une note déjà enregistrée (double appui, nouvel essai) n'est pas une erreur.
+      final body = e.response?.data;
+      if (body is Map && body['code'] == 'already_rated') return;
+      rethrow;
+    }
+  }
+
   JobRequestModel _request(Map<String, dynamic> r) {
     final pickup = r['pickup'] as Map<String, dynamic>;
     final dropoff = r['dropoff'] as Map<String, dynamic>;
@@ -161,6 +291,7 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
       minPrice: (r['min_price'] as num?)?.toInt(),
       maxPrice: (r['max_price'] as num?)?.toInt(),
       priceStep: (r['price_step'] as num?)?.toInt(),
+      path: PolylineDecoder.decode(r['polyline'] as String? ?? ''),
     );
   }
 

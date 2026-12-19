@@ -19,7 +19,11 @@ final class JobRequest extends Equatable {
     this.serverMinPrice,
     this.serverMaxPrice,
     this.step = priceStep,
+    this.path = const [],
   });
+
+  /// Tracé routier du retrait à la livraison (vide si inconnu).
+  final List<GeoPoint> path;
 
   /// Identifiant.
   final String id;
@@ -85,5 +89,6 @@ final class JobRequest extends Equatable {
     serverMinPrice,
     serverMaxPrice,
     step,
+    path,
   ];
 }

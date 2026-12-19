@@ -17,6 +17,12 @@ final class DispatchState extends Equatable {
     this.settlement,
     this.proofPhotoPath,
     this.failure,
+    this.hasInsulatedBag = false,
+    this.requiresCode = false,
+    this.requiresPhoto = false,
+    this.clientRating = 0,
+    this.isRating = false,
+    this.isAdvancing = false,
   });
 
   /// Phase courante.
@@ -40,6 +46,27 @@ final class DispatchState extends Equatable {
   /// Échec du dernier appel.
   final Failure? failure;
 
+  /// Vrai si le livreur a un sac isotherme.
+  final bool hasInsulatedBag;
+
+  /// Vrai si la livraison exige le code du destinataire.
+  final bool requiresCode;
+
+  /// Vrai si la livraison exige une photo du colis.
+  final bool requiresPhoto;
+
+  /// Note donnée au client après la livraison (0 : pas encore choisie).
+  final int clientRating;
+
+  /// Vrai pendant l'envoi de la note.
+  final bool isRating;
+
+  /// Vrai pendant le passage à l'étape suivante (retrait, livraison).
+  final bool isAdvancing;
+
+  /// Vrai si la livraison demande une preuve (code ou photo).
+  bool get needsProof => requiresCode || requiresPhoto;
+
   /// Vrai si le prix proposé diffère de celui du client.
   bool get isCounterOffer =>
       request != null && counterPrice != request!.clientPrice;
@@ -57,6 +84,12 @@ final class DispatchState extends Equatable {
     JobSettlement? settlement,
     String? proofPhotoPath,
     Failure? failure,
+    bool? hasInsulatedBag,
+    bool? requiresCode,
+    bool? requiresPhoto,
+    int? clientRating,
+    bool? isRating,
+    bool? isAdvancing,
   }) => DispatchState(
     status: status ?? this.status,
     request: clearRequest ? null : request ?? this.request,
@@ -65,6 +98,12 @@ final class DispatchState extends Equatable {
     settlement: settlement ?? this.settlement,
     proofPhotoPath: proofPhotoPath ?? this.proofPhotoPath,
     failure: failure,
+    hasInsulatedBag: hasInsulatedBag ?? this.hasInsulatedBag,
+    requiresCode: requiresCode ?? this.requiresCode,
+    requiresPhoto: requiresPhoto ?? this.requiresPhoto,
+    clientRating: clientRating ?? this.clientRating,
+    isRating: isRating ?? this.isRating,
+    isAdvancing: isAdvancing ?? this.isAdvancing,
   );
 
   @override
@@ -76,5 +115,11 @@ final class DispatchState extends Equatable {
     settlement,
     proofPhotoPath,
     failure,
+    hasInsulatedBag,
+    requiresCode,
+    requiresPhoto,
+    clientRating,
+    isRating,
+    isAdvancing,
   ];
 }
