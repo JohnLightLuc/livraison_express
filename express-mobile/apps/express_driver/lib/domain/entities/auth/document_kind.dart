@@ -19,4 +19,7 @@ enum DocumentKind {
 
   /// Code du contrat API.
   final String code;
+
+  /// Vrai si le document a une date d'expiration à renseigner.
+  bool get requiresExpiry => this == license || this == insurance;
 }

@@ -43,6 +43,17 @@ final class AccountModel {
     token: token,
   );
 
+  /// Même compte, avec le jeton d'accès [value].
+  AccountModel withToken(String value) => AccountModel(
+    id: id,
+    phone: phone,
+    statusCode: statusCode,
+    firstName: firstName,
+    lastName: lastName,
+    blockReason: blockReason,
+    token: value,
+  );
+
   /// Compte relu depuis le stockage local.
   factory AccountModel.fromJson(Map<String, dynamic> json) => AccountModel(
     id: json['id'] as String,

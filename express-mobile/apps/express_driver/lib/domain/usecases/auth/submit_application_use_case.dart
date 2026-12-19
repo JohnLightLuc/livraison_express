@@ -22,6 +22,7 @@ class SubmitApplicationUseCase implements UseCase<Account, DriverApplication> {
           zone: params.zone,
           vehicle: params.vehicle,
           documents: params.documents,
+          expiries: params.expiries,
         ),
       );
 }

@@ -23,4 +23,22 @@ void main() {
       ApplicationFormError.documentsMissing,
     });
   });
+
+  test('dates d\'expiration : permis et assurance les exigent', () {
+    final all = DocumentKind.values.toSet();
+    expect(useCase.expiries(documents: all, expiries: {DocumentKind.license}), {
+      ApplicationFormError.expiryMissing,
+    });
+    expect(
+      useCase.expiries(
+        documents: all,
+        expiries: {DocumentKind.license, DocumentKind.insurance},
+      ),
+      isEmpty,
+    );
+    expect(
+      useCase.expiries(documents: {DocumentKind.identity}, expiries: {}),
+      isEmpty,
+    );
+  });
 }

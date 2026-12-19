@@ -6,6 +6,7 @@ import 'auth_remote_data_source.dart';
 import 'invalid_code_exception.dart';
 import 'network_exception.dart';
 import 'rate_limited_exception.dart';
+import 'session_expired_exception.dart';
 
 /// Authentification auprès du serveur Express (API v1, code SMS à 4 chiffres).
 class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
@@ -68,6 +69,19 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
       ),
     );
     return _account(data['data'] as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AccountModel> fetchAccount() async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('me');
+      return _account(response.data!['data'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401) throw const SessionExpiredException();
+      if (status == null) throw const NetworkException();
+      rethrow;
+    }
   }
 
   @override

@@ -74,5 +74,8 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
+  Future<AccountModel> fetchAccount() async => _accounts.values.last;
+
+  @override
   Future<void> revokeSession() async {}
 }

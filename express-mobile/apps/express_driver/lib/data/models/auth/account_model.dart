@@ -10,6 +10,7 @@ final class AccountModel {
     this.zoneCode,
     this.vehicleCode,
     this.blockReason,
+    this.token,
   });
 
   /// Identifiant.
@@ -36,6 +37,9 @@ final class AccountModel {
   /// Motif de blocage.
   final String? blockReason;
 
+  /// Jeton d'accès à l'API (absent avec les simulacres).
+  final String? token;
+
   /// Copie avec modifications.
   AccountModel copyWith({
     String? statusCode,
@@ -52,5 +56,45 @@ final class AccountModel {
     zoneCode: zoneCode ?? this.zoneCode,
     vehicleCode: vehicleCode ?? this.vehicleCode,
     blockReason: blockReason,
+    token: token,
   );
+
+  /// Même compte, avec le jeton d'accès [value].
+  AccountModel withToken(String value) => AccountModel(
+    id: id,
+    phone: phone,
+    statusCode: statusCode,
+    firstName: firstName,
+    lastName: lastName,
+    zoneCode: zoneCode,
+    vehicleCode: vehicleCode,
+    blockReason: blockReason,
+    token: value,
+  );
+
+  /// Compte relu depuis le stockage local.
+  factory AccountModel.fromJson(Map<String, dynamic> json) => AccountModel(
+    id: json['id'] as String,
+    phone: json['phone'] as String,
+    statusCode: json['status'] as String,
+    firstName: json['first_name'] as String? ?? '',
+    lastName: json['last_name'] as String? ?? '',
+    zoneCode: json['zone'] as String?,
+    vehicleCode: json['vehicle'] as String?,
+    blockReason: json['block_reason'] as String?,
+    token: json['token'] as String?,
+  );
+
+  /// Forme enregistrée dans le stockage local.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'phone': phone,
+    'status': statusCode,
+    'first_name': firstName,
+    'last_name': lastName,
+    'zone': zoneCode,
+    'vehicle': vehicleCode,
+    'block_reason': blockReason,
+    'token': token,
+  };
 }

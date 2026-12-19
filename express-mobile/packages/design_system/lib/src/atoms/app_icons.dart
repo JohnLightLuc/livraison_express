@@ -81,6 +81,9 @@ abstract final class AppIcons {
   /// Marche / arrêt.
   static const IconData power = LucideIcons.power;
 
+  /// Calendrier.
+  static const IconData calendar = LucideIcons.calendar;
+
   /// Colis.
   static const IconData parcel = LucideIcons.package;
 

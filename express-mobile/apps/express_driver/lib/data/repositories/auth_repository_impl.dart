@@ -11,6 +11,7 @@ import '../datasources/auth/auth_remote_data_source.dart';
 import '../datasources/auth/invalid_code_exception.dart';
 import '../datasources/auth/network_exception.dart';
 import '../datasources/auth/rate_limited_exception.dart';
+import '../datasources/auth/session_expired_exception.dart';
 import '../local/session_store.dart';
 import '../mappers/account_mapper.dart';
 import '../mappers/otp_challenge_mapper.dart';
@@ -54,7 +55,13 @@ class AuthRepositoryImpl implements AuthRepository {
           lastName: application.lastName,
           zoneCode: application.zone.code,
           vehicleCode: application.vehicle.code,
-          documentCodes: application.documents.keys.map((d) => d.code).toList(),
+          documentPaths: {
+            for (final e in application.documents.entries) e.key.code: e.value,
+          },
+          expiryDates: {
+            for (final e in application.expiries.entries)
+              e.key.code: _isoDate(e.value),
+          },
         );
         return _open(model);
       });
@@ -68,13 +75,26 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<Account?>> restoreSession() => _guard(() async {
-    final model = await _store.read();
+    var model = await _store.read();
+    final token = model?.token;
+    if (token != null) {
+      try {
+        model = (await _remote.fetchAccount()).withToken(token);
+        await _store.write(model);
+      } on SessionExpiredException {
+        model = null;
+        await _store.write(null);
+      } on Object {
+        // Hors ligne ou jeton refusé : on garde la session enregistrée.
+      }
+    }
     _current = model == null ? null : AccountMapper.toEntity(model);
     return _current;
   });
 
   @override
   Future<Result<void>> signOut() => _guard(() async {
+    await _remote.revokeSession();
     await _store.write(null);
     _publish(null);
   });
@@ -84,6 +104,11 @@ class AuthRepositoryImpl implements AuthRepository {
     yield _current;
     yield* _controller.stream;
   }
+
+  String _isoDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   Future<Account> _open(AccountModel model) async {
     await _store.write(model);
