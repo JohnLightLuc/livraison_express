@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -134,4 +135,7 @@ abstract final class AppIcons {
 
   /// Arrivée.
   static const IconData flag = LucideIcons.flag;
+
+  /// Étoile pleine (notes) : Lucide n'a pas d'étoile remplie.
+  static const IconData star = Icons.star_rounded;
 }

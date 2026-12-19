@@ -1,0 +1,16 @@
+name: realtime
+publish_to: none
+description: Temps réel Express — client websocket Reverb (protocole Pusher), canaux privés, reconnexion.
+
+environment:
+  sdk: ^3.12.2
+
+resolution: workspace
+
+dependencies:
+  stream_channel: ^2.1.0
+  web_socket_channel: ^3.0.3
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  test: ^1.25.0
