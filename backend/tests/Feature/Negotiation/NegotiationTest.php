@@ -54,6 +54,14 @@ class NegotiationTest extends TestCase
             ->assertJsonMissingPath('data.offers.0.driver.phone');
     }
 
+    public function test_the_offer_tells_the_driver_how_long_the_client_may_choose(): void
+    {
+        $response = $this->offer($this->driver, $this->delivery, 2000)->assertCreated();
+
+        // Au moins la durée de choix réglée, puisque le délai de réponse n'est pas écoulé.
+        $this->assertGreaterThanOrEqual(60, $response->json('data.choose_in_s'));
+    }
+
     public function test_a_new_counter_offer_replaces_the_previous_one(): void
     {
         $this->offer($this->driver, $this->delivery, 2500)->assertJsonPath('data.is_counter', true)->assertJsonPath('data.counters_left', 2);

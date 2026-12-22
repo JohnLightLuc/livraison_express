@@ -12,7 +12,7 @@ class DeliveryRequested implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable;
 
-    public function __construct(private string $deliveryId, private int $driverId) {}
+    public function __construct(public readonly string $deliveryId, public readonly int $driverId) {}
 
     public function broadcastOn(): PrivateChannel
     {

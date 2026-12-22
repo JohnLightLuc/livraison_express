@@ -16,5 +16,9 @@ abstract final class JobRequestMapper {
     clientPrice: model.clientPrice,
     needsInsulatedBag: model.needsInsulatedBag,
     expiresInSeconds: model.expiresInSeconds,
+    serverMinPrice: model.minPrice,
+    serverMaxPrice: model.maxPrice,
+    step: model.priceStep ?? JobRequest.priceStep,
+    path: [for (final p in model.path) GeoPoint(p.latitude, p.longitude)],
   );
 }

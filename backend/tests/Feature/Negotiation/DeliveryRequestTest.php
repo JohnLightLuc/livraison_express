@@ -101,10 +101,41 @@ class DeliveryRequestTest extends TestCase
         $delivery = $this->newDelivery();
 
         $this->getJson("/api/v1/client/deliveries/{$delivery->id}")->assertOk();
-        $this->getJson('/api/v1/client/deliveries')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/client/deliveries')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonStructure(['data' => [['id', 'status', 'created_at']], 'meta' => ['current_page', 'last_page']]);
 
         Sanctum::actingAs(User::factory()->create());
         $this->getJson("/api/v1/client/deliveries/{$delivery->id}")->assertNotFound();
         $this->getJson('/api/v1/client/deliveries')->assertJsonCount(0, 'data');
+    }
+
+    public function test_a_client_cannot_order_again_while_a_ride_is_ongoing(): void
+    {
+        $client = User::factory()->create();
+        $this->requestDelivery($client, $this->quoteFor($client))->assertCreated();
+
+        $this->getJson('/api/v1/client/deliveries')->assertJsonPath('can_order', false);
+        $this->requestDelivery($client, $this->quoteFor($client))->assertConflict()
+            ->assertJsonPath('code', 'too_many_active_orders');
+    }
+
+    public function test_the_limit_of_ongoing_orders_is_a_setting(): void
+    {
+        app(\App\Services\Settings::class)->set('max_active_orders', 2);
+        $client = User::factory()->create();
+
+        $this->requestDelivery($client, $this->quoteFor($client))->assertCreated();
+        $this->getJson('/api/v1/client/deliveries')->assertJsonPath('can_order', true);
+        $this->requestDelivery($client, $this->quoteFor($client))->assertCreated();
+        $this->requestDelivery($client, $this->quoteFor($client))->assertConflict();
+    }
+
+    public function test_an_expired_request_no_longer_blocks_a_new_order(): void
+    {
+        $client = User::factory()->create();
+        $this->requestDelivery($client, $this->quoteFor($client))->assertCreated();
+
+        $this->travel(10)->minutes();
+        $this->requestDelivery($client, $this->quoteFor($client))->assertCreated();
     }
 }

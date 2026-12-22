@@ -12,10 +12,16 @@ extension FailureMessageX on Failure {
     RateLimitedFailure() => l10n.failureRateLimited,
     InvalidCodeFailure() => l10n.failureInvalidCode,
     UnauthorizedFailure() => l10n.failureUnauthorized,
+    TooFarFailure(:final distanceMeters, :final maximumMeters) =>
+      l10n.failureTooFar(distanceMeters, maximumMeters),
+    ActiveOrderLimitFailure() => l10n.failureActiveOrderLimit,
+    RideClosedFailure() => l10n.rideCancelledToast,
     ForbiddenFailure() ||
     InsufficientCreditFailure() ||
     NotFoundFailure() => l10n.failureNotFound,
 
-    ValidationFailure() || UnknownFailure() => l10n.failureUnknown,
+    ValidationFailure() ||
+    OfferNotChosenFailure() ||
+    UnknownFailure() => l10n.failureUnknown,
   };
 }

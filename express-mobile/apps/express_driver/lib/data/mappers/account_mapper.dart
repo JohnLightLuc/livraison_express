@@ -17,5 +17,6 @@ abstract final class AccountMapper {
     zone: DriverZone.fromCode(model.zoneCode),
     vehicle: VehicleKind.fromCode(model.vehicleCode),
     blockReason: model.blockReason,
+    agencyCode: model.agencyCode,
   );
 }

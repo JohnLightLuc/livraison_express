@@ -88,8 +88,9 @@ class MockOrderRemoteDataSource implements OrderRemoteDataSource {
 
   @override
   Future<PlacedOrderModel> placeOrder({
-    required String pickupId,
-    required String dropoffId,
+    required String quoteId,
+    required String pickupAddress,
+    required String dropoffAddress,
     required String modeCode,
     required bool needsInsulatedBag,
     required String recipientPhone,

@@ -8,6 +8,7 @@ import '../../../l10n/l10n_x.dart';
 import '../bloc/dispatch_bloc.dart';
 import '../bloc/dispatch_event.dart';
 import '../bloc/dispatch_state.dart';
+import 'delivery_proof_sheet.dart';
 import 'job_route_summary.dart';
 
 /// Panneau de la course en cours : étape, trajet, encaissement et action suivante.
@@ -49,8 +50,29 @@ class JobPanel extends StatelessWidget {
           const SizedBox(height: AppSpacing.s4),
           AppButton(
             label: toPickup ? l10n.jobPickedUp : l10n.jobConfirmDelivery,
-            onPressed: () =>
-                context.read<DispatchBloc>().add(const DispatchJobAdvanced()),
+            isLoading: state.isAdvancing,
+            onPressed: () {
+              final bloc = context.read<DispatchBloc>();
+              // Sans code ni photo exigés, la livraison se confirme d'un appui.
+              if (toPickup || !state.needsProof) {
+                bloc.add(const DispatchJobAdvanced());
+                return;
+              }
+              showModalBottomSheet<void>(
+                context: context,
+                showDragHandle: true,
+                isScrollControlled: true,
+                builder: (_) => BlocProvider.value(
+                  value: bloc,
+                  child: DeliveryProofSheet(
+                    requiresCode: state.requiresCode,
+                    requiresPhoto: state.requiresPhoto,
+                    onConfirm: (code) =>
+                        bloc.add(DispatchJobAdvanced(code: code)),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

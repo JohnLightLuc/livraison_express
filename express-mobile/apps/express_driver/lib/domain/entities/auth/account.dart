@@ -16,6 +16,7 @@ final class Account extends Equatable {
     this.zone,
     this.vehicle,
     this.blockReason,
+    this.agencyCode,
   });
 
   /// Identifiant serveur.
@@ -42,6 +43,9 @@ final class Account extends Equatable {
   /// Motif de blocage affiché au livreur.
   final String? blockReason;
 
+  /// Code à donner à l'agence pour recharger le crédit (ex. `KY-4408`), connu du serveur.
+  final String? agencyCode;
+
   /// Vrai si le dossier d'inscription a été envoyé.
   bool get isProfileComplete => firstName.isNotEmpty && lastName.isNotEmpty;
 
@@ -62,6 +66,7 @@ final class Account extends Equatable {
     zone: zone,
     vehicle: vehicle,
     blockReason: blockReason,
+    agencyCode: agencyCode,
   );
 
   @override
@@ -74,5 +79,6 @@ final class Account extends Equatable {
     zone,
     vehicle,
     blockReason,
+    agencyCode,
   ];
 }

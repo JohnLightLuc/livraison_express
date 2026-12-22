@@ -14,7 +14,7 @@ class DeliveryUpdated implements ShouldBroadcast, ShouldDispatchAfterCommit
     use Dispatchable;
 
     /** @param list<int> $userIds */
-    public function __construct(private string $deliveryId, private DeliveryStatus $status, private array $userIds) {}
+    public function __construct(public readonly string $deliveryId, public readonly DeliveryStatus $status, public readonly array $userIds) {}
 
     /** @return list<PrivateChannel> */
     public function broadcastOn(): array

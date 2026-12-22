@@ -7,6 +7,7 @@ import 'package:express_client/domain/entities/order/order_form_error.dart';
 import 'package:express_client/domain/entities/order/place.dart';
 import 'package:express_client/domain/entities/order/place_suggestion.dart';
 import 'package:express_client/domain/entities/order/placed_order.dart';
+import 'package:express_client/domain/entities/order/price_range.dart';
 import 'package:express_client/domain/entities/order/route_quote.dart';
 import 'package:express_client/domain/usecases/order/compute_price_range_use_case.dart';
 import 'package:express_client/domain/usecases/order/get_current_place_use_case.dart';
@@ -139,6 +140,51 @@ void main() {
   );
 
   blocTest<OrderBloc, OrderState>(
+    'mode retiré par le serveur : repli sur le standard, et non sélectionnable',
+    build: () {
+      when(() => getQuote(any())).thenAnswer(
+        (_) async => const Success(
+          RouteQuote(
+            distanceKm: 8.4,
+            durationMinutes: 22,
+            standardPrice: 1300,
+            id: 'q1',
+            modes: {
+              DeliveryMode.urgent: PriceRange(
+                recommended: 1700,
+                min: 1200,
+                max: 2550,
+              ),
+              DeliveryMode.standard: PriceRange(
+                recommended: 1300,
+                min: 950,
+                max: 1950,
+              ),
+            },
+          ),
+        ),
+      );
+      return build();
+    },
+    act: (b) async {
+      b.add(const OrderModeSelected(DeliveryMode.economy));
+      await pickRoute(b);
+      b.add(const OrderRouteSubmitted());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const OrderModeSelected(DeliveryMode.economy));
+    },
+    wait: const Duration(milliseconds: 20),
+    verify: (b) {
+      expect(b.state.mode, DeliveryMode.standard);
+      expect(b.state.price, 1300);
+      expect(b.state.quote!.availableModes, [
+        DeliveryMode.urgent,
+        DeliveryMode.standard,
+      ]);
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
     'changer de mode remet le prix au recommandé du nouveau mode',
     build: build,
     act: (b) async {
@@ -242,6 +288,27 @@ void main() {
       expect(bloc.state.pickup, a);
       expect(bloc.state.pickupIsCurrent, isTrue);
       expect(bloc.state.currentPlace, a);
+    },
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'au démarrage, la recherche de position est signalée jusqu’à la réponse',
+    build: () {
+      when(() => current(any())).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        return const Success(null);
+      });
+      return build();
+    },
+    act: (b) async {
+      b.add(const OrderStarted());
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(b.state.isLocating, isTrue);
+    },
+    wait: const Duration(milliseconds: 50),
+    verify: (bloc) {
+      expect(bloc.state.isLocating, isFalse);
+      expect(bloc.state.pickup, isNull);
     },
   );
 

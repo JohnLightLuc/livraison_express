@@ -61,10 +61,26 @@ class SettlementPanel extends StatelessWidget {
             emphasis: true,
           ),
           const SizedBox(height: AppSpacing.s4),
+          Text(l10n.settlementRateClient, style: context.text.label),
+          const SizedBox(height: AppSpacing.s1),
+          AppRatingInput(
+            value: state.clientRating,
+            starLabel: l10n.ratingStar,
+            onChanged: state.isRating
+                ? null
+                : (score) => context.read<DispatchBloc>().add(
+                    DispatchClientRated(score),
+                  ),
+          ),
+          const SizedBox(height: AppSpacing.s3),
           AppButton(
             label: l10n.settlementFinish,
-            onPressed: () =>
-                context.read<DispatchBloc>().add(const DispatchJobFinished()),
+            isLoading: state.isRating,
+            onPressed: state.clientRating == 0
+                ? null
+                : () => context.read<DispatchBloc>().add(
+                    const DispatchJobFinished(),
+                  ),
           ),
         ],
       ),

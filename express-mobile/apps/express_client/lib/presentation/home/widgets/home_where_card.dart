@@ -8,7 +8,10 @@ import '../../order/pages/order_route_page.dart';
 /// Panneau en verre « Où livrer ? » : point d'entrée de la commande.
 class HomeWhereCard extends StatelessWidget {
   /// Crée le panneau.
-  const HomeWhereCard({super.key});
+  const HomeWhereCard({this.onBlocked, super.key});
+
+  /// Si renseigné, une nouvelle commande est impossible : appelé à la place.
+  final VoidCallback? onBlocked;
 
   static const double _fieldHeight = 56;
 
@@ -27,7 +30,7 @@ class HomeWhereCard extends StatelessWidget {
           Text(l10n.homeWhereTitle, style: context.text.heading),
           const SizedBox(height: AppSpacing.s4),
           AppPressable(
-            onPressed: () => context.push(OrderRoutePage.path),
+            onPressed: onBlocked ?? () => context.push(OrderRoutePage.path),
             semanticLabel: l10n.homeWherePlaceholder,
             child: Container(
               height: _fieldHeight,

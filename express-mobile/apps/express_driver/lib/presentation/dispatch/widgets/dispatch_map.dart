@@ -36,7 +36,10 @@ class DispatchMap extends StatelessWidget {
         if (to != null)
           AppMapPin(id: 'dropoff', position: to, kind: AppPinKind.dropoff),
       ],
-      route: [?from, ?to],
+      // Tracé routier du serveur ; à défaut, une ligne entre les deux points.
+      route: job != null && job.path.length > 1
+          ? [for (final p in job.path) LatLng(p.latitude, p.longitude)]
+          : [?from, ?to],
     );
   }
 }

@@ -35,7 +35,7 @@ class ClientDeliveryController extends Controller
                 ->where('client_id', $request->user()->id)
                 ->inState($state)
                 ->latest('id')->paginate(20)->withQueryString(),
-        );
+        )->additional(['can_order' => $this->negotiation->ordersLeft($request->user()) > 0]);
     }
 
     public function store(DeliveryRequest $request): DeliveryResource

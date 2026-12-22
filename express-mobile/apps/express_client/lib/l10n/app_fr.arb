@@ -34,7 +34,6 @@
   "phoneSubtitle": "Nous vous envoyons un code par SMS pour vous connecter.",
   "phonePlaceholder": "07 08 09 10 11",
   "phoneContinue": "Recevoir le code",
-  "phoneDebugHint": "Numéros de test : …11 compte existant, …00 compte bloqué, …13 trop de demandes, autre = nouveau client.",
   "otpTitle": "Entrez le code",
   "otpSubtitle": "Envoyé par SMS au {phone}",
   "@otpSubtitle": {
@@ -94,6 +93,47 @@
   "homeWhereTitle": "Où livrer ?",
   "homeWherePlaceholder": "Quartier, carrefour, repère",
   "ordersTitle": "Mes courses",
+  "historyStatusSearching": "Recherche",
+  "historyStatusOngoing": "En cours",
+  "historyStatusDelivered": "Livrée",
+  "historyStatusCancelled": "Annulée",
+  "historyStatusDisputed": "Litige",
+  "historyTo": "→ {place}",
+  "@historyTo": {
+    "placeholders": {
+      "place": {"type": "String"}
+    }
+  },
+  "historyWith": "avec {name}",
+  "@historyWith": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "historyRated": "{score} ★",
+  "@historyRated": {
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "historySeparator": " · ",
+  "historyOpen": "Course de {pickup} à {dropoff}",
+  "@historyOpen": {
+    "placeholders": {
+      "pickup": {"type": "String"},
+      "dropoff": {"type": "String"}
+    }
+  },
+  "historyDetailsTitle": "Détails de la course",
+  "historyDate": "Date",
+  "historyPrice": "Prix",
+  "historyDriver": "Livreur",
+  "historyMyRating": "Votre note",
+  "homeActiveRideTitle": "Course en cours",
+  "homeActiveRideHint": "Touchez pour suivre votre course",
+  "homeActiveRideOpen": "Ouvrir la course en cours",
+  "historyRetry": "Réessayer",
+  "historyRetryHint": "Vérifiez votre connexion puis réessayez.",
   "ordersEmpty": "Aucune course pour l'instant.",
   "ordersEmptyHint": "Vos livraisons apparaîtront ici.",
   "accountTitle": "Compte",
@@ -101,6 +141,14 @@
   "failureNetwork": "Pas de connexion. Vérifiez votre réseau et réessayez.",
   "failureTimeout": "Le serveur met trop de temps à répondre. Réessayez.",
   "failureServer": "Le serveur ne répond pas pour le moment. Réessayez plus tard.",
+  "failureTooFar": "Vous êtes à {distance} m de la destination. Approchez-vous à moins de {maximum} m pour confirmer.",
+  "@failureTooFar": {
+    "placeholders": {
+      "distance": {"type": "int"},
+      "maximum": {"type": "int"}
+    }
+  },
+  "failureActiveOrderLimit": "Vous avez déjà une course en cours. Terminez-la avant d'en commander une autre.",
   "failureRateLimited": "Trop de tentatives. Patientez quelques minutes.",
   "failureInvalidCode": "Code incorrect. Réessayez.",
   "failureUnauthorized": "Votre session a expiré. Reconnectez-vous.",
@@ -108,6 +156,7 @@
   "orderRouteTitle": "Où livrer ?",
   "orderPickupLabel": "Départ",
   "orderPickupHint": "Lieu de retrait",
+  "orderLocating": "Recherche de votre position…",
   "orderDropoffLabel": "Destination",
   "orderDropoffHint": "Où livrer ?",
   "orderSuggestionsTitle": "Lieux proposés",
@@ -254,7 +303,20 @@
       }
     }
   },
-  "rideFinish": "Terminer",
+  "rideFinish": "Envoyer la note",
+  "rideRateDriver": "Comment s'est passée la livraison avec {name} ?",
+  "@rideRateDriver": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "rideRatingThanks": "Merci pour votre note !",
+  "ratingStar": "{score, plural, =1{1 étoile} other{{score} étoiles}}",
+  "@ratingStar": {
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
   "settingsAppearance": "Apparence",
   "themeSystem": "Automatique",
   "themeLight": "Clair",
@@ -357,8 +419,7 @@
   "onboardingStart": "Commencer",
   "onboardingC1Title": "Commandez en\n3 touches",
   "onboardingC1Body": "Choisissez la destination, le mode de livraison et le numéro du destinataire. Votre position sert de départ.",
-  "onboardingC2Title": "Fixez\nvotre prix",
-  "onboardingC2Body": "Proposez ce que vous voulez payer. Les livreurs acceptent, ou répondent avec leur propre prix.",
+
   "onboardingC3Title": "Suivez sur\nla carte",
   "onboardingC3Body": "Voyez votre livreur rejoindre le retrait, puis traverser la ville jusqu'à la destination.",
   "onboardingC4Title": "Payez en\nespèces",

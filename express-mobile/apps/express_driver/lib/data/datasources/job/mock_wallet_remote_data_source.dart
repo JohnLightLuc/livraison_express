@@ -7,7 +7,7 @@ import 'mock_driver_store.dart';
 import 'wallet_remote_data_source.dart';
 
 /// Simulacre du crédit prépayé du livreur.
-@LazySingleton(as: WalletRemoteDataSource)
+@lazySingleton
 class MockWalletRemoteDataSource implements WalletRemoteDataSource {
   /// Crée le simulacre.
   const MockWalletRemoteDataSource(this._store);

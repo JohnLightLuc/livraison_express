@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -81,8 +82,14 @@ abstract final class AppIcons {
   /// Marche / arrêt.
   static const IconData power = LucideIcons.power;
 
+  /// Calendrier.
+  static const IconData calendar = LucideIcons.calendar;
+
   /// Colis.
   static const IconData parcel = LucideIcons.package;
+
+  /// Livreur à deux-roues.
+  static const IconData bike = LucideIcons.bike;
 
   /// Flèche « suivant ».
   static const IconData next = LucideIcons.chevronRight;
@@ -128,4 +135,7 @@ abstract final class AppIcons {
 
   /// Arrivée.
   static const IconData flag = LucideIcons.flag;
+
+  /// Étoile pleine (notes) : Lucide n'a pas d'étoile remplie.
+  static const IconData star = Icons.star_rounded;
 }

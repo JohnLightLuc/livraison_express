@@ -49,6 +49,7 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        // Les jetons Firebase de cette session partent avec elle (suppression en cascade).
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();

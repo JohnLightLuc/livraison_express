@@ -2,12 +2,18 @@
 
 namespace App\Providers;
 
+use App\Contracts\PushSender;
 use App\Contracts\RouteProvider;
 use App\Contracts\SmsSender;
+use App\Events\DeliveryRequested;
+use App\Events\DeliveryUpdated;
 use App\Models\Dispute;
 use App\Models\DriverDocument;
 use App\Models\Staff;
 use App\Models\User;
+use App\Services\Push\DeliveryNotifier;
+use App\Services\Push\FcmPushSender;
+use App\Services\Push\LogPushSender;
 use App\Services\Routing\EstimatedRouteProvider;
 use App\Services\Routing\GoogleRouteProvider;
 use App\Services\Settings;
@@ -16,6 +22,7 @@ use App\Services\Staff\RolePermissions;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -38,6 +45,12 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return new LogSmsSender;
+        });
+
+        $this->app->bind(PushSender::class, fn () => match ($driver = config('express.push.driver')) {
+            'log' => new LogPushSender,
+            'fcm' => FcmPushSender::fromFile(config('express.push.firebase_credentials') ?: throw new RuntimeException('FIREBASE_CREDENTIALS est vide')),
+            default => throw new RuntimeException("Pilote de notifications inconnu : {$driver}"),
         });
 
         $this->app->bind(RouteProvider::class, function () {
@@ -73,6 +86,9 @@ class AppServiceProvider extends ServiceProvider
             return $token->tokenable->disabled_at === null
                 && ($token->last_used_at ?? $token->created_at)->gt(now()->subMinutes($this->app->make(Settings::class)->get('staff_session_min')));
         });
+
+        Event::listen(DeliveryRequested::class, [DeliveryNotifier::class, 'requested']);
+        Event::listen(DeliveryUpdated::class, [DeliveryNotifier::class, 'updated']);
 
         RateLimiter::for('staff-login', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));

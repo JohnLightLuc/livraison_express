@@ -10,6 +10,7 @@ import '../datasources/auth/auth_remote_data_source.dart';
 import '../datasources/auth/invalid_code_exception.dart';
 import '../datasources/auth/network_exception.dart';
 import '../datasources/auth/rate_limited_exception.dart';
+import '../datasources/auth/session_expired_exception.dart';
 import '../local/session_store.dart';
 import '../mappers/account_mapper.dart';
 import '../mappers/otp_challenge_mapper.dart';
@@ -59,13 +60,27 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<Account?>> restoreSession() => _guard(() async {
-    final model = await _store.read();
+    var model = await _store.read();
+    final token = model?.token;
+    if (token != null) {
+      try {
+        final fresh = await _remote.fetchAccount();
+        model = fresh.withToken(token);
+        await _store.write(model);
+      } on SessionExpiredException {
+        model = null;
+        await _store.write(null);
+      } on Object {
+        // Hors ligne : on garde la session enregistrée.
+      }
+    }
     _current = model == null ? null : AccountMapper.toEntity(model);
     return _current;
   });
 
   @override
   Future<Result<void>> signOut() => _guard(() async {
+    await _remote.revokeSession();
     await _store.write(null);
     _publish(null);
   });

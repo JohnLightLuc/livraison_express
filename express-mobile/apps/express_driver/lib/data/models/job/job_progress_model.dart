@@ -5,6 +5,8 @@ final class JobProgressModel {
     required this.stageCode,
     this.cashCollected,
     this.commission,
+    this.requiresCode = false,
+    this.requiresPhoto = false,
   });
 
   /// Code de l'étape.
@@ -15,4 +17,10 @@ final class JobProgressModel {
 
   /// Frais prélevés sur le crédit (à la livraison).
   final int? commission;
+
+  /// Vrai si la livraison exige le code du destinataire.
+  final bool requiresCode;
+
+  /// Vrai si la livraison exige une photo du colis.
+  final bool requiresPhoto;
 }

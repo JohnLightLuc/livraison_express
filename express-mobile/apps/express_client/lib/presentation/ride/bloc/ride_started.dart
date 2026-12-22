@@ -7,6 +7,8 @@ final class RideStarted extends RideEvent {
     required this.orderId,
     required this.path,
     required this.price,
+    this.pickup,
+    this.dropoff,
   });
 
   /// Valeur de orderId.
@@ -18,6 +20,12 @@ final class RideStarted extends RideEvent {
   /// Valeur de price.
   final int price;
 
+  /// Lieu de retrait.
+  final Place? pickup;
+
+  /// Lieu de livraison.
+  final Place? dropoff;
+
   @override
-  List<Object?> get props => [orderId, path, price];
+  List<Object?> get props => [orderId, path, price, pickup, dropoff];
 }

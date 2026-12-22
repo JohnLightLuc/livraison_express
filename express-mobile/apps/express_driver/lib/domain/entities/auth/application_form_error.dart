@@ -8,4 +8,7 @@ enum ApplicationFormError {
 
   /// Au moins un document manque.
   documentsMissing,
+
+  /// La date d'expiration d'un document manque.
+  expiryMissing,
 }

@@ -37,12 +37,15 @@ class OrderSearchingPage extends HookWidget {
     final rideBloc = context.read<RideBloc>();
     useEffect(() {
       final placed = order.placedOrder;
-      if (placed != null) {
+      // Une course rouverte est déjà suivie par le BLoC.
+      if (placed != null && rideBloc.state.orderId != placed.id) {
         rideBloc.add(
           RideStarted(
             orderId: placed.id,
             path: order.quote?.path ?? const [],
             price: placed.price,
+            pickup: order.pickup,
+            dropoff: order.dropoff,
           ),
         );
       }
@@ -66,17 +69,21 @@ class OrderSearchingPage extends HookWidget {
                 tone: AppToastTone.error,
               );
             }
-          case RideStatus.searching ||
+          case RideStatus.opening ||
+              RideStatus.searching ||
               RideStatus.accepting ||
-              RideStatus.delivered:
+              RideStatus.delivered ||
+              RideStatus.finished:
             break;
         }
       },
       builder: (context, ride) {
-        final price = order.placedOrder?.price ?? order.price;
+        final price = ride.price == 0
+            ? (order.placedOrder?.price ?? order.price)
+            : ride.price;
         final route = l10n.orderSearchingRoute(
-          order.pickup?.name ?? '',
-          order.dropoff?.name ?? '',
+          ride.pickup?.name ?? '',
+          ride.dropoff?.name ?? '',
         );
         return Scaffold(
           backgroundColor: context.tokens.surface100,
@@ -84,9 +91,9 @@ class OrderSearchingPage extends HookWidget {
             children: [
               Positioned.fill(
                 child: OrderRouteMap(
-                  pickup: order.pickup,
-                  dropoff: order.dropoff,
-                  path: order.quote?.path ?? const [],
+                  pickup: ride.pickup,
+                  dropoff: ride.dropoff,
+                  path: ride.path,
                   padding: EdgeInsets.only(
                     bottom: size.height * _mapBottomRatio,
                   ),

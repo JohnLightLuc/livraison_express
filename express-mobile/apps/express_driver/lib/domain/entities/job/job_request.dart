@@ -16,7 +16,14 @@ final class JobRequest extends Equatable {
     required this.clientPrice,
     required this.needsInsulatedBag,
     required this.expiresInSeconds,
+    this.serverMinPrice,
+    this.serverMaxPrice,
+    this.step = priceStep,
+    this.path = const [],
   });
+
+  /// Tracé routier du retrait à la livraison (vide si inconnu).
+  final List<GeoPoint> path;
 
   /// Identifiant.
   final String id;
@@ -48,14 +55,24 @@ final class JobRequest extends Equatable {
   /// Délai pour répondre, en secondes.
   final int expiresInSeconds;
 
+  /// Prix minimum fixé par le serveur, le cas échéant.
+  final int? serverMinPrice;
+
+  /// Prix maximum fixé par le serveur, le cas échéant.
+  final int? serverMaxPrice;
+
+  /// Pas de variation du prix.
+  final int step;
+
   /// Pas des contre-offres, en FCFA.
   static const int priceStep = 50;
 
   /// Contre-offre minimale : le prix du client.
-  int get minPrice => clientPrice;
+  int get minPrice => serverMinPrice ?? clientPrice;
 
   /// Contre-offre maximale : 150 % du prix du client, arrondi au pas.
-  int get maxPrice => (clientPrice * 1.5 / priceStep).round() * priceStep;
+  int get maxPrice =>
+      serverMaxPrice ?? (clientPrice * 1.5 / priceStep).round() * priceStep;
 
   @override
   List<Object?> get props => [
@@ -69,5 +86,9 @@ final class JobRequest extends Equatable {
     clientPrice,
     needsInsulatedBag,
     expiresInSeconds,
+    serverMinPrice,
+    serverMaxPrice,
+    step,
+    path,
   ];
 }

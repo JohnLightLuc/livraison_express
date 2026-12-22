@@ -20,6 +20,10 @@ import '../../presentation/auth/pages/otp_page.dart';
 import '../../presentation/auth/pages/phone_page.dart';
 import '../../presentation/auth/pages/signup_page.dart';
 import '../../presentation/auth/pages/welcome_page.dart';
+import '../../presentation/history/bloc/history_bloc.dart';
+import '../../presentation/history/bloc/history_event.dart';
+import '../../presentation/home/bloc/active_rides_bloc.dart';
+import '../../presentation/home/bloc/active_rides_event.dart';
 import '../../presentation/home/pages/account_page.dart';
 import '../../presentation/home/pages/home_page.dart';
 import '../../presentation/home/pages/orders_page.dart';
@@ -32,6 +36,7 @@ import '../../presentation/order/pages/order_price_page.dart';
 import '../../presentation/order/pages/order_route_page.dart';
 import '../../presentation/order/pages/order_searching_page.dart';
 import '../../presentation/ride/bloc/ride_bloc.dart';
+import '../../presentation/ride/pages/ride_open_page.dart';
 import '../../presentation/ride/pages/ride_tracking_page.dart';
 import '../../presentation/session/bloc/session_bloc.dart';
 import '../../presentation/shell/app_shell.dart';
@@ -158,6 +163,15 @@ GoRouter createAppRouter(
               buildAppPage(state: state, child: const RideTrackingPage()),
         ),
         GoRoute(
+          path: RideOpenPage.path,
+          redirect: (context, state) =>
+              state.extra is String ? null : HomePage.path,
+          pageBuilder: (context, state) => buildAppPage(
+            state: state,
+            child: RideOpenPage(orderId: state.extra! as String),
+          ),
+        ),
+        GoRoute(
           path: OrderSearchingPage.path,
           pageBuilder: (context, state) =>
               buildAppPage(state: state, child: const OrderSearchingPage()),
@@ -208,7 +222,11 @@ GoRouter createAppRouter(
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
-          AppShell(navigationShell: navigationShell),
+          BlocProvider<ActiveRidesBloc>(
+            create: (_) =>
+                getIt<ActiveRidesBloc>()..add(const ActiveRidesStarted()),
+            child: AppShell(navigationShell: navigationShell),
+          ),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -227,7 +245,11 @@ GoRouter createAppRouter(
               path: OrdersPage.path,
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: const OrdersPage(),
+                child: BlocProvider<HistoryBloc>(
+                  create: (_) =>
+                      getIt<HistoryBloc>()..add(const HistoryStarted()),
+                  child: const OrdersPage(),
+                ),
               ),
             ),
           ],

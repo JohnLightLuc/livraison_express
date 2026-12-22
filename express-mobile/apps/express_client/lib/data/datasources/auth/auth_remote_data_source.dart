@@ -15,4 +15,10 @@ abstract interface class AuthRemoteDataSource {
     required String firstName,
     required String lastName,
   });
+
+  /// Relit le compte sur le serveur (statut, motif de blocage).
+  Future<AccountModel> fetchAccount();
+
+  /// Révoque le jeton d'accès côté serveur (sans effet avec les simulacres).
+  Future<void> revokeSession();
 }

@@ -19,6 +19,7 @@ final class SignupState extends Equatable {
     this.zone = DriverZone.cocody,
     this.vehicle = VehicleKind.moto,
     this.documents = const {},
+    this.expiries = const {},
     this.errors = const {},
     this.failure,
   });
@@ -44,6 +45,9 @@ final class SignupState extends Equatable {
   /// Photos ajoutées (chemin local par document).
   final Map<DocumentKind, String> documents;
 
+  /// Dates d'expiration saisies (permis, assurance).
+  final Map<DocumentKind, DateTime> expiries;
+
   /// Erreurs de saisie, affichées après une tentative.
   final Set<ApplicationFormError> errors;
 
@@ -62,6 +66,7 @@ final class SignupState extends Equatable {
     DriverZone? zone,
     VehicleKind? vehicle,
     Map<DocumentKind, String>? documents,
+    Map<DocumentKind, DateTime>? expiries,
     Set<ApplicationFormError>? errors,
     Failure? failure,
   }) => SignupState(
@@ -72,6 +77,7 @@ final class SignupState extends Equatable {
     zone: zone ?? this.zone,
     vehicle: vehicle ?? this.vehicle,
     documents: documents ?? this.documents,
+    expiries: expiries ?? this.expiries,
     errors: errors ?? this.errors,
     failure: failure,
   );
@@ -85,6 +91,7 @@ final class SignupState extends Equatable {
     zone,
     vehicle,
     documents,
+    expiries,
     errors,
     failure,
   ];

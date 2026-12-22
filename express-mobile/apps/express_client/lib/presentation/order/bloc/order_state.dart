@@ -23,6 +23,7 @@ final class OrderState extends Equatable {
     this.isSearching = false,
     this.currentPlace,
     this.pickupIsCurrent = false,
+    this.isLocating = false,
     this.mode = DeliveryMode.standard,
     this.needsInsulatedBag = false,
     this.recipientPhone = '',
@@ -57,6 +58,9 @@ final class OrderState extends Equatable {
 
   /// Vrai si le lieu de retrait est la position actuelle.
   final bool pickupIsCurrent;
+
+  /// Vrai pendant la recherche de la position actuelle.
+  final bool isLocating;
 
   /// Mode de livraison.
   final DeliveryMode mode;
@@ -102,6 +106,7 @@ final class OrderState extends Equatable {
     bool? isSearching,
     Place? currentPlace,
     bool? pickupIsCurrent,
+    bool? isLocating,
     DeliveryMode? mode,
     bool? needsInsulatedBag,
     String? recipientPhone,
@@ -122,6 +127,7 @@ final class OrderState extends Equatable {
     pickupIsCurrent: clearPickup
         ? false
         : pickupIsCurrent ?? this.pickupIsCurrent,
+    isLocating: isLocating ?? this.isLocating,
     mode: mode ?? this.mode,
     needsInsulatedBag: needsInsulatedBag ?? this.needsInsulatedBag,
     recipientPhone: recipientPhone ?? this.recipientPhone,
@@ -143,6 +149,7 @@ final class OrderState extends Equatable {
     isSearching,
     currentPlace,
     pickupIsCurrent,
+    isLocating,
     mode,
     needsInsulatedBag,
     recipientPhone,

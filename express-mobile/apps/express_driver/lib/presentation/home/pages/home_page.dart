@@ -10,6 +10,7 @@ import '../../dispatch/bloc/dispatch_state.dart';
 import '../../dispatch/bloc/dispatch_status.dart';
 import '../../dispatch/widgets/dispatch_idle_panel.dart';
 import '../../dispatch/widgets/dispatch_map.dart';
+import '../../dispatch/widgets/insulated_bag_switch.dart';
 import '../../dispatch/widgets/job_panel.dart';
 import '../../dispatch/widgets/job_request_panel.dart';
 import '../../dispatch/widgets/online_toggle.dart';
@@ -35,9 +36,16 @@ class HomePage extends StatelessWidget {
     return AppSystemOverlay(
       onDark: dark,
       child: BlocConsumer<DispatchBloc, DispatchState>(
-        listenWhen: (p, n) => p.status != n.status,
+        listenWhen: (p, n) =>
+            p.status != n.status ||
+            (n.failure != null && p.failure != n.failure),
         listener: (context, state) {
-          if (state.status == DispatchStatus.failure && state.failure != null) {
+          // Un échec en course ou au décompte laisse l'écran affiché, avec le message.
+          final shown =
+              state.status == DispatchStatus.failure ||
+              state.status == DispatchStatus.ongoing ||
+              state.status == DispatchStatus.delivered;
+          if (shown && state.failure != null) {
             AppHaptics.error();
             showAppToast(
               context,
@@ -64,6 +72,12 @@ class HomePage extends StatelessWidget {
               illustration: AppIllustrationKind.offline,
               title: l10n.homeOfflineTitle,
               hint: l10n.homeOfflineBody,
+              footer: InsulatedBagSwitch(
+                value: state.hasInsulatedBag,
+                onChanged: (v) => context.read<DispatchBloc>().add(
+                  DispatchInsulatedBagToggled(v),
+                ),
+              ),
             ),
           };
           return Scaffold(
