@@ -1,0 +1,235 @@
+# Déploiement sur Render : https://render.com/docs/blueprint-spec
+# Les valeurs « sync: false » sont demandées dans le tableau de bord à la création.
+
+databases:
+  - name: express-db
+    region: frankfurt
+    plan: 0.1c-256mb
+    postgresMajorVersion: '17'
+    databaseName: express
+    user: express
+    ipAllowList: [] # Base joignable seulement depuis les services Render
+
+envVarGroups:
+  - name: express-backend
+    envVars:
+      - key: APP_NAME
+        value: Express
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: 'false'
+      - key: APP_LOCALE
+        value: fr
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: SESSION_DRIVER
+        value: database
+      - key: BROADCAST_CONNECTION
+        value: reverb
+      - key: DOCUMENTS_DISK
+        value: local
+      # Refusé quand APP_ENV vaut production : brancher un vrai fournisseur avant l'ouverture
+      - key: SMS_DRIVER
+        value: log
+      - key: MAPS_DRIVER
+        value: estimate
+      - key: REVERB_APP_ID
+        value: express
+      # Clé publique, connue des applications mobiles
+      - key: REVERB_APP_KEY
+        value: express-app-key
+      - key: REVERB_PORT
+        value: '443'
+      - key: REVERB_SCHEME
+        value: https
+      - key: REVERB_APP_SECRET
+        generateValue: true
+      # Réseau privé de Render, puis adresses de Cloudflare (https://www.cloudflare.com/ips)
+      - key: TRUSTED_PROXIES
+        value: 10.0.0.0/8,173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32
+
+services:
+  # API et page de suivi des colis
+  - type: web
+    name: express-api
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    preDeployCommand: php artisan migrate --force
+    # Photos des livreurs et preuves de livraison
+    disk:
+      name: documents
+      mountPath: /var/www/html/storage/app/private
+      sizeGB: 1
+    envVars:
+      - fromGroup: express-backend
+      - key: APP_KEY
+        sync: false
+      - key: DB_URL
+        fromDatabase:
+          name: express-db
+          property: connectionString
+      - key: REVERB_HOST
+        fromService:
+          name: express-reverb
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: SUPPORT_PHONE
+        sync: false
+      - key: SUPPORT_WHATSAPP
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: SUPPORT_HOURS
+        sync: false
+      - key: SUPPORT_AGENCY
+        sync: false
+
+  # File d'attente : diffusion des demandes, expirations, temps réel, SMS
+  - type: worker
+    name: express-worker
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: php artisan queue:work --sleep=0.5 --max-time=3600
+    envVars:
+      - fromGroup: express-backend
+      - key: APP_KEY
+        fromService:
+          name: express-api
+          type: web
+          envVarKey: APP_KEY
+      - key: DB_URL
+        fromDatabase:
+          name: express-db
+          property: connectionString
+      - key: APP_URL
+        fromService:
+          name: express-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: REVERB_HOST
+        fromService:
+          name: express-reverb
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+  # Temps réel (WebSocket)
+  - type: web
+    name: express-reverb
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: php artisan reverb:start
+    envVars:
+      - fromGroup: express-backend
+      - key: APP_KEY
+        fromService:
+          name: express-api
+          type: web
+          envVarKey: APP_KEY
+      - key: DB_URL
+        fromDatabase:
+          name: express-db
+          property: connectionString
+      - key: REVERB_HOST
+        fromService:
+          name: express-reverb
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: REVERB_SERVER_PORT
+        value: '10000'
+
+  # Tâches quotidiennes, à 00:05 (heure d'Abidjan = UTC)
+  - type: cron
+    name: express-daily
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    schedule: '5 0 * * *'
+    dockerCommand: docker/render/daily.sh
+    envVars:
+      - fromGroup: express-backend
+      - key: APP_KEY
+        fromService:
+          name: express-api
+          type: web
+          envVarKey: APP_KEY
+      - key: DB_URL
+        fromDatabase:
+          name: express-db
+          property: connectionString
+      - key: APP_URL
+        fromService:
+          name: express-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: REVERB_HOST
+        fromService:
+          name: express-reverb
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+  # Back-office
+  - type: web
+    name: express-back-office
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    rootDir: back-office
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: APP_KEY
+        sync: false
+      # Par le réseau privé : l'API voit ainsi la vraie adresse de l'agent
+      - key: API_HOSTPORT
+        fromService:
+          name: express-api
+          type: web
+          property: hostport
+      - key: APP_NAME
+        value: Express back-office
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: 'false'
+      - key: APP_LOCALE
+        value: fr
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: SESSION_DRIVER
+        value: file
+      - key: SESSION_ENCRYPT
+        value: 'true'
+      - key: SESSION_SECURE_COOKIE
+        value: 'true'
+      - key: CACHE_STORE
+        value: file
+      - key: TRUSTED_PROXIES
+        value: 10.0.0.0/8,173.245.48.0/20,103.21.244.0/22,103.22.200.0/22,103.31.4.0/22,141.101.64.0/18,108.162.192.0/18,190.93.240.0/20,188.114.96.0/20,197.234.240.0/22,198.41.128.0/17,162.158.0.0/15,104.16.0.0/13,104.24.0.0/14,172.64.0.0/13,131.0.72.0/22,2400:cb00::/32,2606:4700::/32,2803:f800::/32,2405:b500::/32,2405:8100::/32,2a06:98c0::/29,2c0f:f248::/32
