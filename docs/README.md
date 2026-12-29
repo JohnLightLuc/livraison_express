@@ -10,3 +10,4 @@ Application de livraison en Côte d'Ivoire avec prix négociable (type inDrive).
 - [Cahier des charges et roadmap](https://claude.ai/artifact/4ekyj1QUo5BLbP2LeqSYCc)
 - [Maquettes : app client, app livreur, back-office](https://claude.ai/artifact/ENuT4XW2FQDgg25LydosyB)
 - [Design system](https://claude.ai/artifact/3wW5hzGsBWKmz458Tf3BZ8)
+- [Landing page](https://claude.ai/artifact/NiHhm9nb4R9iaeM2biDBvp) : page d'accueil publique pour les clients et les livreurs (clair et sombre)
