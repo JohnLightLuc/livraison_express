@@ -1,5 +1,4 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -67,10 +66,6 @@ class PhonePage extends StatelessWidget {
                   enabled: !state.isBusy,
                   onChanged: (v) => bloc.add(PhoneChanged(v)),
                 ),
-                if (kDebugMode) ...[
-                  const SizedBox(height: AppSpacing.s4),
-                  Text(l10n.phoneDebugHint, style: context.text.bodySm),
-                ],
               ],
             ),
           ),

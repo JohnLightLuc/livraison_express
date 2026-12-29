@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../context/app_context_x.dart';
+import '../motion/app_motion_x.dart';
+import '../tokens/app_durations.dart';
 import '../tokens/app_spacing.dart';
 import 'app_icons.dart';
 import 'app_pressable.dart';
+import 'app_spinner.dart';
 
 /// Champ d'adresse sans bordure : icône, texte, croix d'effacement.
 ///
@@ -22,6 +25,7 @@ class AppAddressField extends HookWidget {
     this.onCleared,
     this.iconColor,
     this.textInputAction = TextInputAction.search,
+    this.isLoading = false,
     super.key,
   });
 
@@ -52,6 +56,11 @@ class AppAddressField extends HookWidget {
   /// Action du clavier.
   final TextInputAction textInputAction;
 
+  /// Vrai pendant un chargement (ex. localisation) : un spinner remplace l'icône.
+  final bool isLoading;
+
+  static const double _icon = 22;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -75,7 +84,27 @@ class AppAddressField extends HookWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
       child: Row(
         children: [
-          Icon(icon, size: 22, color: iconColor ?? tokens.inkMuted),
+          SizedBox.square(
+            dimension: _icon,
+            child: AnimatedSwitcher(
+              duration: context.motion(AppDurations.fast),
+              child: isLoading
+                  ? Padding(
+                      key: const ValueKey('loading'),
+                      padding: const EdgeInsets.all(AppSpacing.s1 / 2),
+                      child: AppSpinner(
+                        color: iconColor ?? tokens.brand,
+                        size: _icon - AppSpacing.s1,
+                      ),
+                    )
+                  : Icon(
+                      icon,
+                      key: ValueKey(icon),
+                      size: _icon,
+                      color: iconColor ?? tokens.inkMuted,
+                    ),
+            ),
+          ),
           const SizedBox(width: AppSpacing.s3),
           Expanded(
             child: TextField(

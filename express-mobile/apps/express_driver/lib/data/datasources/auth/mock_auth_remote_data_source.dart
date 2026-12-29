@@ -12,7 +12,7 @@ import 'rate_limited_exception.dart';
 /// Numéros de test : se terminant par `11` = livreur actif, `77` = dossier en
 /// validation, `00` = compte bloqué, `13` = trop de demandes ; tout autre
 /// numéro = nouveau livreur. Le code `0000` est refusé, tout autre est accepté.
-@LazySingleton(as: AuthRemoteDataSource)
+@lazySingleton
 class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   final Map<String, AccountModel> _accounts = {};
 
@@ -40,7 +40,8 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
     required String lastName,
     required String zoneCode,
     required String vehicleCode,
-    required List<String> documentCodes,
+    required Map<String, String> documentPaths,
+    required Map<String, String> expiryDates,
   }) async {
     await Future<void>.delayed(kMockLatency);
     return _update(
@@ -109,4 +110,10 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
     }
     return AccountModel(id: id, phone: phone, statusCode: 'pending');
   }
+
+  @override
+  Future<AccountModel> fetchAccount() async => _accounts.values.last;
+
+  @override
+  Future<void> revokeSession() async {}
 }

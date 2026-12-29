@@ -14,7 +14,14 @@ final class JobRequestModel {
     required this.clientPrice,
     required this.needsInsulatedBag,
     required this.expiresInSeconds,
+    this.minPrice,
+    this.maxPrice,
+    this.priceStep,
+    this.path = const [],
   });
+
+  /// Tracé routier du retrait à la livraison (vide si inconnu).
+  final List<GeoPointModel> path;
 
   /// Identifiant.
   final String id;
@@ -45,4 +52,13 @@ final class JobRequestModel {
 
   /// Délai de réponse, en secondes.
   final int expiresInSeconds;
+
+  /// Prix minimum accepté par le serveur (absent avec les simulacres).
+  final int? minPrice;
+
+  /// Prix maximum accepté par le serveur (absent avec les simulacres).
+  final int? maxPrice;
+
+  /// Pas de variation du prix, fixé par le serveur (absent avec les simulacres).
+  final int? priceStep;
 }

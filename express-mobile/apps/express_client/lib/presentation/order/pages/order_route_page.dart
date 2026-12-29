@@ -109,10 +109,11 @@ class OrderRoutePage extends HookWidget {
                     ? pickupCtl.text
                     : dropoffCtl.text)
                 .trim();
+        // « Ma position » reste proposée au retrait, même déjà choisie.
         final showCurrent =
             state.activeField == OrderField.pickup &&
-            state.currentPlace != null &&
-            !state.pickupIsCurrent;
+            (state.currentPlace != null || state.isLocating);
+        final locatingPickup = state.isLocating && state.pickup == null;
         return Scaffold(
           backgroundColor: context.tokens.surface100,
           resizeToAvoidBottomInset: false,
@@ -166,7 +167,10 @@ class OrderRoutePage extends HookWidget {
                                       ? AppIcons.locate
                                       : AppIcons.circle,
                                   iconColor: context.tokens.brand,
-                                  hintText: l10n.orderPickupHint,
+                                  isLoading: locatingPickup,
+                                  hintText: locatingPickup
+                                      ? l10n.orderLocating
+                                      : l10n.orderPickupHint,
                                   clearLabel: l10n.orderClearField,
                                   onFocused: () {
                                     bloc.add(
@@ -223,7 +227,9 @@ class OrderRoutePage extends HookWidget {
                             const SizedBox(height: AppSpacing.s3),
                             if (showCurrent)
                               OrderCurrentPlaceTile(
-                                address: state.currentPlace!.name,
+                                address: state.currentPlace?.name ?? '',
+                                isLoading: state.currentPlace == null,
+                                selected: state.pickupIsCurrent,
                                 onPressed: () {
                                   bloc.add(const OrderCurrentPlaceChosen());
                                   restSheet();

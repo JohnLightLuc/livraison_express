@@ -28,4 +28,12 @@ class ValidateApplicationUseCase {
       provided.containsAll(DocumentKind.values)
       ? const {}
       : const {ApplicationFormError.documentsMissing};
+
+  /// Erreur de date : chaque document qui expire doit avoir sa date.
+  Set<ApplicationFormError> expiries({
+    required Set<DocumentKind> documents,
+    required Set<DocumentKind> expiries,
+  }) => documents.where((d) => d.requiresExpiry).every(expiries.contains)
+      ? const {}
+      : const {ApplicationFormError.expiryMissing};
 }

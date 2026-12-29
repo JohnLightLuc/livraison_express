@@ -54,6 +54,8 @@ class Negotiation
                 }
             }
 
+            $this->ensureCanOrder($client);
+
             $respondUntil = now()->addSeconds($this->settings->get('offer_duration_s'));
             $delivery = new Delivery([
                 ...$quote->only([
@@ -197,6 +199,23 @@ class Negotiation
                 $this->close($delivery, CancelledBy::Expiration, null, null);
             }
         });
+    }
+
+    /** Nombre de commandes que le client peut encore passer en même temps. */
+    public function ordersLeft(User $client): int
+    {
+        $active = Delivery::where('client_id', $client->id)->inState('ongoing')->count();
+
+        return max(0, $this->settings->get('max_active_orders') - $active);
+    }
+
+    /** Le verrou sur le client empêche deux commandes simultanées de passer toutes les deux. */
+    private function ensureCanOrder(User $client): void
+    {
+        User::whereKey($client->id)->lockForUpdate()->sole();
+        if ($this->ordersLeft($client) === 0) {
+            throw new DomainException('too_many_active_orders', 'Vous avez déjà une course en cours. Terminez-la avant d\'en commander une autre.');
+        }
     }
 
     public function countersLeft(Delivery $delivery, User $driver): int

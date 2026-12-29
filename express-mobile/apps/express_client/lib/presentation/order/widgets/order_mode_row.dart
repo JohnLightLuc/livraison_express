@@ -5,14 +5,18 @@ import '../../../domain/entities/order/delivery_mode.dart';
 import '../../../l10n/l10n_x.dart';
 import '../../common/delivery_mode_label_x.dart';
 
-/// Les trois modes de livraison côte à côte.
+/// Les modes de livraison côte à côte.
 class OrderModeRow extends StatelessWidget {
   /// Crée la rangée.
   const OrderModeRow({
     required this.selected,
     required this.onSelected,
+    this.modes = DeliveryMode.values,
     super.key,
   });
+
+  /// Modes proposés (tous avant le devis, ceux du serveur ensuite).
+  final List<DeliveryMode> modes;
 
   /// Mode choisi.
   final DeliveryMode selected;
@@ -27,9 +31,8 @@ class OrderModeRow extends StatelessWidget {
     final l10n = context.l10n;
     return Row(
       children: [
-        for (final mode in DeliveryMode.values) ...[
-          if (mode != DeliveryMode.values.first)
-            const SizedBox(width: AppSpacing.s2),
+        for (final mode in modes) ...[
+          if (mode != modes.first) const SizedBox(width: AppSpacing.s2),
           Expanded(
             child: AppChoiceCard(
               label: mode.label(l10n),

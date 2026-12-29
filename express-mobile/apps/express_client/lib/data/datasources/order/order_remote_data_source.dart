@@ -24,8 +24,9 @@ abstract interface class OrderRemoteDataSource {
 
   /// Enregistre la commande.
   Future<PlacedOrderModel> placeOrder({
-    required String pickupId,
-    required String dropoffId,
+    required String quoteId,
+    required String pickupAddress,
+    required String dropoffAddress,
     required String modeCode,
     required bool needsInsulatedBag,
     required String recipientPhone,

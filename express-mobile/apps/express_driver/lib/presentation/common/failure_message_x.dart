@@ -15,7 +15,11 @@ extension FailureMessageX on Failure {
     ForbiddenFailure() => l10n.failurePermission,
     InsufficientCreditFailure() => l10n.failureInsufficientCredit,
     NotFoundFailure() => l10n.failureNotFound,
-
+    OfferNotChosenFailure() => l10n.failureOfferNotChosen,
+    TooFarFailure(:final distanceMeters, :final maximumMeters) =>
+      l10n.failureTooFar(distanceMeters, maximumMeters),
+    ActiveOrderLimitFailure() => l10n.failureActiveOrderLimit,
+    RideClosedFailure() => l10n.failureRideClosed,
     ValidationFailure() || UnknownFailure() => l10n.failureUnknown,
   };
 }

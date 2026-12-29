@@ -11,6 +11,7 @@ import '../bloc/signup_event.dart';
 import '../bloc/signup_state.dart';
 import 'document_source_sheet.dart';
 import 'signup_document_tile.dart';
+import 'signup_expiry_row.dart';
 
 /// Étape 2 : documents à fournir pour activer le compte.
 class SignupDocumentsStep extends StatelessWidget {
@@ -55,7 +56,20 @@ class SignupDocumentsStep extends StatelessWidget {
               ),
             ),
           ),
+          if (kind.requiresExpiry && state.documents.containsKey(kind))
+            SignupExpiryRow(
+              date: state.expiries[kind],
+              onPicked: (date) =>
+                  bloc.add(SignupDocumentExpirySet(kind: kind, date: date)),
+            ),
           const SizedBox(height: AppSpacing.s2),
+        ],
+        if (state.errors.contains(ApplicationFormError.expiryMissing)) ...[
+          const SizedBox(height: AppSpacing.s2),
+          Text(
+            l10n.errorExpiryMissing,
+            style: context.text.bodySm.copyWith(color: context.tokens.danger),
+          ),
         ],
         if (missing) ...[
           const SizedBox(height: AppSpacing.s2),

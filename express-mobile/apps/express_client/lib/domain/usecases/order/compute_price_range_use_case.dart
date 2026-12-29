@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../entities/order/delivery_mode.dart';
 import '../../entities/order/price_range.dart';
+import '../../entities/order/route_quote.dart';
 
 /// Calcule prix recommandé et fourchette d'un mode de livraison.
 ///
@@ -30,6 +31,10 @@ class ComputePriceRangeUseCase {
       max: _round(recommended * maxRatio),
     );
   }
+
+  /// Fourchette de [mode] pour [quote] : celle du serveur si elle existe, sinon calculée.
+  PriceRange forQuote(RouteQuote quote, DeliveryMode mode) =>
+      quote.modes[mode] ?? call(standardPrice: quote.standardPrice, mode: mode);
 
   int _round(double value) => (value / step).round() * step;
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -42,14 +44,10 @@ class GeolocatorLocationDataSource implements LocationDataSource {
         permission == LocationPermission.deniedForever) {
       return null;
     }
-    final position =
-        await Geolocator.getLastKnownPosition() ??
-        await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: _fixTimeout,
-          ),
-        );
+    final position = await _fresh() ?? await Geolocator.getLastKnownPosition();
+    if (position == null) {
+      return null;
+    }
     final place = PlaceModel(
       id: currentId,
       name: await _name(position.latitude, position.longitude),
@@ -83,6 +81,21 @@ class GeolocatorLocationDataSource implements LocationDataSource {
       return address.split(',').take(_nameParts).join(',').trim();
     } on DioException {
       return '';
+    }
+  }
+
+  /// Position mesurée maintenant ; la dernière connue peut dater de plusieurs
+  /// kilomètres. `null` si le GPS ne répond pas à temps.
+  Future<Position?> _fresh() async {
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: _fixTimeout,
+        ),
+      );
+    } on TimeoutException {
+      return null;
     }
   }
 }

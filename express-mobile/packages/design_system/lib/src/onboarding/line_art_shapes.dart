@@ -3,6 +3,18 @@ import 'dart:ui';
 
 /// Formes en traits fins pour les illustrations d'introduction (chemins à tracer).
 abstract final class LineArtShapes {
+  /// Lettre E de la marque : haut, fond et montant d'un seul trait, barre centrale à part.
+  static Path letterE(Rect r) {
+    final mid = r.top + r.height / 2;
+    return Path()
+      ..moveTo(r.right, r.top)
+      ..lineTo(r.left, r.top)
+      ..lineTo(r.left, r.bottom)
+      ..lineTo(r.right, r.bottom)
+      ..moveTo(r.left, mid)
+      ..lineTo(r.left + r.width * 0.78, mid);
+  }
+
   /// Téléphone : contour, haut-parleur et barre d'accueil.
   static Path phone(Rect r) => Path()
     ..addRRect(RRect.fromRectAndRadius(r, Radius.circular(r.width * 0.16)))

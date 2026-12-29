@@ -11,8 +11,12 @@ class OrderModeSheet extends StatelessWidget {
   const OrderModeSheet({
     required this.selected,
     required this.onSelected,
+    this.modes = DeliveryMode.values,
     super.key,
   });
+
+  /// Modes proposés.
+  final List<DeliveryMode> modes;
 
   /// Mode courant.
   final DeliveryMode selected;
@@ -30,7 +34,11 @@ class OrderModeSheet extends StatelessWidget {
         children: [
           Text(context.l10n.orderModeSheetTitle, style: context.text.heading),
           const SizedBox(height: AppSpacing.s4),
-          OrderModeRow(selected: selected, onSelected: onSelected),
+          OrderModeRow(
+            selected: selected,
+            onSelected: onSelected,
+            modes: modes,
+          ),
           const SizedBox(height: AppSpacing.s3),
         ],
       ),

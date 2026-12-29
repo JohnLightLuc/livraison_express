@@ -9,8 +9,16 @@ class OrderCurrentPlaceTile extends StatelessWidget {
   const OrderCurrentPlaceTile({
     required this.address,
     required this.onPressed,
+    this.isLoading = false,
+    this.selected = false,
     super.key,
   });
+
+  /// Vrai pendant la recherche de la position.
+  final bool isLoading;
+
+  /// Vrai si la position est déjà le lieu de retrait.
+  final bool selected;
 
   /// Adresse de la position actuelle.
   final String address;
@@ -25,7 +33,7 @@ class OrderCurrentPlaceTile extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = context.l10n;
     return AppPressable(
-      onPressed: onPressed,
+      onPressed: isLoading ? null : onPressed,
       semanticLabel: l10n.orderMyPosition,
       pressedScale: 0.99,
       child: Padding(
@@ -39,7 +47,15 @@ class OrderCurrentPlaceTile extends StatelessWidget {
               ),
               child: SizedBox.square(
                 dimension: _iconBox,
-                child: Icon(AppIcons.locate, size: 20, color: tokens.brand),
+                child: Center(
+                  child: isLoading
+                      ? AppSpinner(color: tokens.brand, size: AppSizes.iconSm)
+                      : Icon(
+                          AppIcons.locate,
+                          size: AppSizes.iconSm,
+                          color: tokens.brand,
+                        ),
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.s3),
@@ -48,11 +64,15 @@ class OrderCurrentPlaceTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l10n.orderMyPosition, style: context.text.label),
-                  if (address.isNotEmpty)
+                  if (isLoading)
+                    Text(l10n.orderLocating, style: context.text.bodySm)
+                  else if (address.isNotEmpty)
                     Text(address, style: context.text.bodySm),
                 ],
               ),
             ),
+            if (selected)
+              Icon(AppIcons.check, size: AppSizes.iconSm, color: tokens.brand),
           ],
         ),
       ),

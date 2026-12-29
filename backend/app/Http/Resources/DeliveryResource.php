@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Delivery;
 use App\Models\User;
+use App\Services\Settings;
 use App\Services\Routing\EstimatedRouteProvider;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -38,6 +39,7 @@ class DeliveryResource extends JsonResource
             'recommended_price' => $this->recommended_price,
             'proposed_price' => $this->proposed_price,
             'final_price' => $this->final_price,
+            'created_at' => $this->created_at->toIso8601String(),
             'respond_until' => $this->respond_until->toIso8601String(),
             'expires_at' => $this->expires_at->toIso8601String(),
             'accepted_at' => $this->accepted_at?->toIso8601String(),
@@ -50,6 +52,7 @@ class DeliveryResource extends JsonResource
             'dispute' => $this->dispute(),
             'delivery_code' => $this->when($isClient, $this->delivery_code),
             'requires_code' => $this->delivery_code !== null,
+            'requires_photo' => $this->when(! $isClient, fn () => (bool) app(Settings::class)->get('proof_photo')),
             'fee' => $this->when(! $isClient, $this->fee_amount),
             'settlement' => $this->when(! $isClient, fn () => $this->delivered_at === null ? null : [
                 'cash' => $this->final_price,

@@ -9,6 +9,8 @@ workspace:
   - apps/express_driver
   - packages/core
   - packages/design_system
+  - packages/push
+  - packages/realtime
 
 dev_dependencies:
   melos: ^8.10.1

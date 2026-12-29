@@ -13,6 +13,7 @@ final class DriverApplication extends Equatable {
     required this.zone,
     required this.vehicle,
     required this.documents,
+    this.expiries = const {},
   });
 
   /// Prénom.
@@ -30,6 +31,16 @@ final class DriverApplication extends Equatable {
   /// Photos des documents fournis (chemin du fichier local par document).
   final Map<DocumentKind, String> documents;
 
+  /// Date d'expiration des documents qui en ont une (permis, assurance).
+  final Map<DocumentKind, DateTime> expiries;
+
   @override
-  List<Object?> get props => [firstName, lastName, zone, vehicle, documents];
+  List<Object?> get props => [
+    firstName,
+    lastName,
+    zone,
+    vehicle,
+    documents,
+    expiries,
+  ];
 }

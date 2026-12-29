@@ -42,6 +42,15 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       transformer: sequential(),
     );
     on<SignupDocumentRemoved>(_onDocumentRemoved, transformer: sequential());
+    on<SignupDocumentExpirySet>(
+      (e, emit) => emit(
+        state.copyWith(
+          expiries: {...state.expiries, e.kind: e.date},
+          errors: const {},
+        ),
+      ),
+      transformer: sequential(),
+    );
     on<SignupNextRequested>(_onNext, transformer: sequential());
     on<SignupBackRequested>(
       (e, emit) =>
@@ -89,6 +98,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(
       state.copyWith(
         documents: {...state.documents}..remove(event.kind),
+        expiries: {...state.expiries}..remove(event.kind),
         errors: const {},
       ),
     );
@@ -111,7 +121,13 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     Emitter<SignupState> emit,
   ) async {
     if (state.isBusy) return;
-    final errors = _validate.documents(state.documents.keys.toSet());
+    final errors = {
+      ..._validate.documents(state.documents.keys.toSet()),
+      ..._validate.expiries(
+        documents: state.documents.keys.toSet(),
+        expiries: state.expiries.keys.toSet(),
+      ),
+    };
     if (errors.isNotEmpty) {
       emit(state.copyWith(errors: errors));
       return;
@@ -124,6 +140,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
         zone: state.zone,
         vehicle: state.vehicle,
         documents: state.documents,
+        expiries: state.expiries,
       ),
     );
     switch (result) {

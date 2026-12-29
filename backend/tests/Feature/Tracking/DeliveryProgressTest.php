@@ -122,6 +122,9 @@ class DeliveryProgressTest extends TestCase
     {
         app(Settings::class)->set('proof_photo', true);
         $delivery = $this->deliveryAt(DeliveryStatus::Delivering);
+        // L'application du livreur sait à l'avance qu'elle doit demander la photo.
+        Sanctum::actingAs($delivery->driver);
+        $this->getJson("/api/v1/driver/deliveries/{$delivery->id}")->assertJsonPath('data.requires_photo', true);
         $this->act($delivery, 'deliver', $this->proof(['photo' => null]))->assertJsonValidationErrors('photo');
 
         $this->act($delivery, 'deliver', $this->proof())->assertOk();

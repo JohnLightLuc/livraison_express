@@ -446,6 +446,7 @@ Voir [BRAINSTORM-DISPATCH.md](BRAINSTORM-DISPATCH.md) pour la réflexion sur ce 
 | `high_pct` | 150 % | Tarification |
 | `offer_duration_s` | 90 s | Tarification |
 | `max_counters` | 3 | Tarification |
+| `max_active_orders` | 1 | Négociation (commandes en cours par client) |
 | `radius_km` | 2 km | Tarification |
 | `radius_step_km`, `radius_max_km` | 1 km, 5 km | Tarification |
 | `wave_size`, `wave_interval_s` | 5, 20 s | Tarification |

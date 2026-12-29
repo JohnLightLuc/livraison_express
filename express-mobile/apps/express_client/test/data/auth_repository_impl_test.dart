@@ -3,10 +3,12 @@ import 'package:express_client/data/datasources/auth/auth_remote_data_source.dar
 import 'package:express_client/data/datasources/auth/invalid_code_exception.dart';
 import 'package:express_client/data/datasources/auth/network_exception.dart';
 import 'package:express_client/data/datasources/auth/rate_limited_exception.dart';
+import 'package:express_client/data/datasources/auth/session_expired_exception.dart';
 import 'package:express_client/data/local/memory_session_store.dart';
 import 'package:express_client/data/models/auth/account_model.dart';
 import 'package:express_client/data/models/auth/otp_challenge_model.dart';
 import 'package:express_client/data/repositories/auth_repository_impl.dart';
+import 'package:express_client/domain/entities/auth/account.dart';
 import 'package:express_client/domain/entities/auth/otp_challenge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -27,6 +29,7 @@ void main() {
 
   setUp(() {
     remote = MockRemote();
+    when(() => remote.revokeSession()).thenAnswer((_) async {});
     repository = AuthRepositoryImpl(remote, MemorySessionStore());
   });
 
@@ -107,5 +110,55 @@ void main() {
     await repository.signOut();
     final restored = await repository.restoreSession();
     expect((restored as Success<dynamic>).value, isNull);
+  });
+
+  group('restoreSession', () {
+    const stored = AccountModel(
+      id: 'c',
+      phone: '0708091011',
+      statusCode: 'active',
+      token: 'tok',
+    );
+
+    test('met à jour le compte depuis le serveur et garde le jeton', () async {
+      final store = MemorySessionStore();
+      await store.write(stored);
+      repository = AuthRepositoryImpl(remote, store);
+      when(() => remote.fetchAccount()).thenAnswer(
+        (_) async => const AccountModel(
+          id: 'x',
+          phone: '0708091011',
+          statusCode: 'blocked',
+          blockReason: 'Fraude',
+        ),
+      );
+      final result = await repository.restoreSession();
+      expect(
+        (result as Success<Account?>).value!.status,
+        AccountStatus.blocked,
+      );
+      expect((await store.read())!.token, 'tok');
+    });
+
+    test('jeton refusé : session fermée', () async {
+      final store = MemorySessionStore();
+      await store.write(stored);
+      repository = AuthRepositoryImpl(remote, store);
+      when(
+        () => remote.fetchAccount(),
+      ).thenThrow(const SessionExpiredException());
+      final result = await repository.restoreSession();
+      expect((result as Success<Account?>).value, isNull);
+      expect(await store.read(), isNull);
+    });
+
+    test('hors ligne : on garde la session enregistrée', () async {
+      final store = MemorySessionStore();
+      await store.write(stored);
+      repository = AuthRepositoryImpl(remote, store);
+      when(() => remote.fetchAccount()).thenThrow(const NetworkException());
+      final result = await repository.restoreSession();
+      expect((result as Success<Account?>).value!.id, stored.id);
+    });
   });
 }

@@ -9,6 +9,7 @@ import '../../domain/entities/order/placed_order.dart';
 import '../../domain/entities/order/route_quote.dart';
 import '../../domain/repositories/order_repository.dart';
 import '../datasources/auth/network_exception.dart';
+import '../datasources/order/active_order_limit_exception.dart';
 import '../datasources/order/location_data_source.dart';
 import '../datasources/order/order_remote_data_source.dart';
 import '../mappers/place_mapper.dart';
@@ -72,8 +73,9 @@ class OrderRepositoryImpl implements OrderRepository {
   @override
   Future<Result<PlacedOrder>> placeOrder(OrderDraft draft) => _guard(() async {
     final model = await _remote.placeOrder(
-      pickupId: draft.pickup.id,
-      dropoffId: draft.dropoff.id,
+      quoteId: draft.quoteId,
+      pickupAddress: _address(draft.pickup),
+      dropoffAddress: _address(draft.dropoff),
       modeCode: draft.mode.code,
       needsInsulatedBag: draft.needsInsulatedBag,
       recipientPhone: draft.recipientPhone,
@@ -81,6 +83,9 @@ class OrderRepositoryImpl implements OrderRepository {
     );
     return PlacedOrderMapper.toEntity(model);
   });
+
+  String _address(Place place) =>
+      place.area.isEmpty ? place.name : '${place.name}, ${place.area}';
 
   PlaceModel _model(Place place) => PlaceModel(
     id: place.id,
@@ -95,6 +100,8 @@ class OrderRepositoryImpl implements OrderRepository {
       return Success(await action());
     } on NetworkException {
       return const ErrorResult(NetworkFailure());
+    } on ActiveOrderLimitException {
+      return const ErrorResult(ActiveOrderLimitFailure());
     } catch (_) {
       return const ErrorResult(UnknownFailure());
     }

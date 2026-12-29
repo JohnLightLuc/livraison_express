@@ -24,6 +24,7 @@ class MockSubmit extends Mock implements SubmitApplicationUseCase {}
 class MockPick extends Mock implements PickDocumentPhotoUseCase {}
 
 void main() {
+  final expiry = DateTime(2030, 5, 9);
   late MockSubmit submit;
   late MockPick pick;
 
@@ -154,6 +155,12 @@ void main() {
         b.add(SignupDocumentRequested(kind: d, source: PhotoSource.camera));
       }
       await Future<void>.delayed(Duration.zero);
+      b
+        ..add(SignupDocumentExpirySet(kind: DocumentKind.license, date: expiry))
+        ..add(
+          SignupDocumentExpirySet(kind: DocumentKind.insurance, date: expiry),
+        );
+      await Future<void>.delayed(Duration.zero);
       b.add(const SignupSubmitted());
     },
     verify: (b) {
@@ -167,6 +174,10 @@ void main() {
             vehicle: VehicleKind.moto,
             documents: {
               for (final d in DocumentKind.values) d: '/tmp/camera.jpg',
+            },
+            expiries: {
+              DocumentKind.license: expiry,
+              DocumentKind.insurance: expiry,
             },
           ),
         ),
@@ -188,11 +199,34 @@ void main() {
         b.add(SignupDocumentRequested(kind: d, source: PhotoSource.camera));
       }
       await Future<void>.delayed(Duration.zero);
+      b
+        ..add(SignupDocumentExpirySet(kind: DocumentKind.license, date: expiry))
+        ..add(
+          SignupDocumentExpirySet(kind: DocumentKind.insurance, date: expiry),
+        );
+      await Future<void>.delayed(Duration.zero);
       b.add(const SignupSubmitted());
     },
     verify: (b) {
       expect(b.state.status, SignupStatus.failure);
       expect(b.state.failure, const NetworkFailure());
+    },
+  );
+
+  blocTest<SignupBloc, SignupState>(
+    'documents sans dates d\'expiration : refusé, rien n\'est envoyé',
+    build: build,
+    wait: const Duration(milliseconds: 20),
+    act: (b) async {
+      for (final d in DocumentKind.values) {
+        b.add(SignupDocumentRequested(kind: d, source: PhotoSource.camera));
+      }
+      await Future<void>.delayed(Duration.zero);
+      b.add(const SignupSubmitted());
+    },
+    verify: (b) {
+      expect(b.state.errors, {ApplicationFormError.expiryMissing});
+      verifyNever(() => submit(any()));
     },
   );
 }

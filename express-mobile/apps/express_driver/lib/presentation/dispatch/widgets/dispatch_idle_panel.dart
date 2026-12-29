@@ -8,6 +8,7 @@ class DispatchIdlePanel extends StatelessWidget {
     required this.illustration,
     required this.title,
     required this.hint,
+    this.footer,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class DispatchIdlePanel extends StatelessWidget {
   /// Indication.
   final String hint;
 
+  /// Réglage affiché sous l'indication.
+  final Widget? footer;
+
   static const double _illustrationWidth = 110;
 
   @override
@@ -27,27 +31,33 @@ class DispatchIdlePanel extends StatelessWidget {
     overMap: true,
     borderRadius: AppRadii.sheet,
     padding: const EdgeInsets.all(AppSpacing.s5),
-    child: Row(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        AppFloating(
-          distance: 4,
-          child: AppIllustration(
-            kind: illustration,
-            label: title,
-            width: _illustrationWidth,
-          ),
+        Row(
+          children: [
+            AppFloating(
+              distance: 4,
+              child: AppIllustration(
+                kind: illustration,
+                label: title,
+                width: _illustrationWidth,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: context.text.heading),
+                  const SizedBox(height: AppSpacing.s1),
+                  Text(hint, style: context.text.bodyMuted),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: AppSpacing.s3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: context.text.heading),
-              const SizedBox(height: AppSpacing.s1),
-              Text(hint, style: context.text.bodyMuted),
-            ],
-          ),
-        ),
+        if (footer != null) ...[const SizedBox(height: AppSpacing.s4), footer!],
       ],
     ),
   );

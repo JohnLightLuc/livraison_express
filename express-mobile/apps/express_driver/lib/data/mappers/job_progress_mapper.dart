@@ -14,6 +14,8 @@ abstract final class JobProgressMapper {
       settlement: cash == null || commission == null
           ? null
           : JobSettlement(cashCollected: cash, commission: commission),
+      requiresCode: model.requiresCode,
+      requiresPhoto: model.requiresPhoto,
     );
   }
 }

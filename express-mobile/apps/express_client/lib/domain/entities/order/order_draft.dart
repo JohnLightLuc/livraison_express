@@ -13,6 +13,7 @@ final class OrderDraft extends Equatable {
     required this.needsInsulatedBag,
     required this.recipientPhone,
     required this.price,
+    this.quoteId = '',
   });
 
   /// Lieu de retrait.
@@ -33,6 +34,9 @@ final class OrderDraft extends Equatable {
   /// Prix proposé, en FCFA.
   final int price;
 
+  /// Devis du serveur sur lequel repose la commande (vide avec les simulacres).
+  final String quoteId;
+
   @override
   List<Object?> get props => [
     pickup,
@@ -41,5 +45,6 @@ final class OrderDraft extends Equatable {
     needsInsulatedBag,
     recipientPhone,
     price,
+    quoteId,
   ];
 }

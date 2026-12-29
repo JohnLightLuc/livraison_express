@@ -32,7 +32,6 @@
   "phoneSubtitle": "Nous vous envoyons un code par SMS pour vous connecter.",
   "phonePlaceholder": "07 08 09 10 11",
   "phoneContinue": "Recevoir le code",
-  "phoneDebugHint": "Numéros de test : …11 livreur actif, …77 dossier en validation, …00 bloqué, …13 trop de demandes, autre = nouveau livreur.",
   "otpTitle": "Entrez le code",
   "otpSubtitle": "Envoyé par SMS au {phone}",
   "@otpSubtitle": {
@@ -80,6 +79,44 @@
     }
   },
   "ordersTitle": "Mes courses",
+  "historyStatusSearching": "Recherche",
+  "historyStatusOngoing": "En cours",
+  "historyStatusDelivered": "Livrée",
+  "historyStatusCancelled": "Annulée",
+  "historyStatusDisputed": "Litige",
+  "historyTo": "→ {place}",
+  "@historyTo": {
+    "placeholders": {
+      "place": {"type": "String"}
+    }
+  },
+  "historyWith": "avec {name}",
+  "@historyWith": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "historyRated": "{score} ★",
+  "@historyRated": {
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "historySeparator": " · ",
+  "historyOpen": "Course de {pickup} à {dropoff}",
+  "@historyOpen": {
+    "placeholders": {
+      "pickup": {"type": "String"},
+      "dropoff": {"type": "String"}
+    }
+  },
+  "historyDetailsTitle": "Détails de la course",
+  "historyDate": "Date",
+  "historyPrice": "Prix",
+  "historyClient": "Client",
+  "historyMyRating": "Votre note",
+  "historyRetry": "Réessayer",
+  "historyRetryHint": "Vérifiez votre connexion puis réessayez.",
   "ordersEmpty": "Aucune course pour l'instant.",
   "ordersEmptyHint": "Vos courses effectuées apparaîtront ici.",
   "accountTitle": "Compte",
@@ -87,6 +124,14 @@
   "failureNetwork": "Pas de connexion. Vérifiez votre réseau et réessayez.",
   "failureTimeout": "Le serveur met trop de temps à répondre. Réessayez.",
   "failureServer": "Le serveur ne répond pas pour le moment. Réessayez plus tard.",
+  "failureTooFar": "Vous êtes à {distance} m de la destination. Approchez-vous à moins de {maximum} m pour confirmer.",
+  "@failureTooFar": {
+    "placeholders": {
+      "distance": {"type": "int"},
+      "maximum": {"type": "int"}
+    }
+  },
+  "failureActiveOrderLimit": "Vous avez déjà une course en cours. Terminez-la avant d'en commander une autre.",
   "failureRateLimited": "Trop de tentatives. Patientez quelques minutes.",
   "failureInvalidCode": "Code incorrect. Réessayez.",
   "failureUnauthorized": "Votre session a expiré. Reconnectez-vous.",
@@ -125,6 +170,14 @@
   },
   "errorNameTooShort": "Entrez au moins 2 lettres.",
   "errorDocumentsMissing": "Ajoutez tous les documents pour continuer.",
+  "errorExpiryMissing": "Indiquez la date d'expiration du permis et de l'assurance.",
+  "signupExpiryAdd": "Ajouter la date d'expiration",
+  "signupExpiryValue": "Expire le {date}",
+  "@signupExpiryValue": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "zoneCocody": "Cocody",
   "zonePlateau": "Plateau",
   "zoneMarcory": "Marcory",
@@ -251,7 +304,14 @@
   "settlementCash": "Espèces encaissées",
   "settlementFee": "Frais Express (déduits du crédit)",
   "settlementNet": "Gain net",
-  "settlementFinish": "Continuer",
+  "settlementFinish": "Envoyer la note",
+  "settlementRateClient": "Comment s'est passé l'échange avec le client ?",
+  "ratingStar": "{score, plural, =1{1 étoile} other{{score} étoiles}}",
+  "@ratingStar": {
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
   "earningsBalanceLabel": "Crédit disponible",
   "earningsToday": "Aujourd'hui",
   "earningsTodayNet": "{amount} FCFA gagnés",
@@ -274,6 +334,13 @@
   "earningsHistory": "Derniers mouvements",
   "earningsTxRecharge": "Recharge",
   "earningsTxFee": "Frais de course",
+  "rechargeAgencyTitle": "Recharger à l'agence",
+  "rechargeAgencyNote": "Rendez-vous dans une agence Express, payez le montant de votre choix et donnez ce code. Votre crédit est ajouté dès que le paiement est enregistré.",
+  "rechargeAgencyCodeLabel": "Votre code livreur",
+  "proofTitle": "Preuve de livraison",
+  "proofCodeLabel": "Code donné par le destinataire (4 chiffres)",
+  "proofPhotoAdd": "Prendre une photo du colis",
+  "proofPhotoDone": "Photo ajoutée : en reprendre une",
   "rechargeTitle": "Recharger mon crédit",
   "rechargeNote": "Le paiement par mobile money arrive bientôt : pour l'instant la recharge est simulée.",
   "rechargeToast": "Crédit rechargé.",
@@ -315,6 +382,10 @@
   "aboutTitle": "À propos",
   "aboutVersion": "Version {version} ({build})",
   "aboutCopyright": "© 2026 Express. Tous droits réservés.",
+  "failureRideClosed": "Le client a annulé la course.",
+  "dispatchInsulatedBag": "J'ai un sac isotherme",
+  "dispatchInsulatedBagHint": "Pour recevoir aussi les commandes de repas et de produits frais.",
+  "failureOfferNotChosen": "Le client a choisi un autre livreur ou n'a pas répondu à temps.",
   "failureNotFound": "Aucune application du téléphone ne peut ouvrir ce lien.",
   "termsTitle": "Conditions d'utilisation",
   "termsUpdated": "Version provisoire · décembre 2026",
@@ -368,8 +439,7 @@
   "onboardingStart": "Commencer",
   "onboardingD1Title": "Des courses\nautour de vous",
   "onboardingD1Body": "Passez en ligne : les demandes proches de vous arrivent avec le trajet, la distance et le prix du client.",
-  "onboardingD2Title": "Votre prix,\nvos règles",
-  "onboardingD2Body": "Acceptez au prix du client ou proposez le vôtre. Vous gardez toujours la main sur vos courses.",
+
   "onboardingD3Title": "Encaissez\nen espèces",
   "onboardingD3Body": "Vous recevez l'argent du client directement. Seuls des frais, déduits de votre crédit prépayé, reviennent à Express.",
   "onboardingD4Title": "Vous êtes\nvotre patron",

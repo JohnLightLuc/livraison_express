@@ -110,6 +110,8 @@ class DriverDeliveryController extends Controller
             'price' => $offer->price,
             'is_counter' => $offer->is_counter,
             'counters_left' => $this->negotiation->countersLeft($delivery, $driver),
+            // Temps laissé au client pour choisir : le livreur attend jusque-là avant d'abandonner.
+            'choose_in_s' => max(0, (int) now()->diffInSeconds($delivery->refresh()->expires_at)),
         ]], 201);
     }
 

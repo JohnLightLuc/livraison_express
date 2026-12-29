@@ -73,6 +73,7 @@ class OrderPricePage extends StatelessWidget {
                     showDragHandle: true,
                     builder: (sheetContext) => OrderModeSheet(
                       selected: state.mode,
+                      modes: quote.availableModes,
                       onSelected: (m) {
                         bloc.add(OrderModeSelected(m));
                         Navigator.of(sheetContext).pop();
