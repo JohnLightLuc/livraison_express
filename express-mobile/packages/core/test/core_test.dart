@@ -5,6 +5,7 @@ void main() {
   test('displayCiPhone retire l’indicatif ivoirien', () {
     expect(displayCiPhone('+2250708091011'), '07 08 09 10 11');
     expect(displayCiPhone('0708091011'), '07 08 09 10 11');
+    expect(displayCiPhone('00225 07-08-09-10-11'), '07 08 09 10 11');
     expect(displayCiPhone('1315'), '1315');
     expect(displayCiPhone('+33612345678'), '+33612345678');
   });

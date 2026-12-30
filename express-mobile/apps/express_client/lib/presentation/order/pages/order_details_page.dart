@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../domain/entities/order/order_form_error.dart';
 import '../../../l10n/l10n_x.dart';
 import '../bloc/order_bloc.dart';
 import '../bloc/order_event.dart';
@@ -11,6 +10,7 @@ import '../bloc/order_state.dart';
 import '../bloc/order_status.dart';
 import '../widgets/order_map_preview.dart';
 import '../widgets/order_mode_row.dart';
+import '../widgets/order_recipient_field.dart';
 import 'order_price_page.dart';
 
 /// Étape 2 : mode de livraison, sac isotherme et numéro du destinataire.
@@ -58,16 +58,7 @@ class OrderDetailsPage extends StatelessWidget {
                 onChanged: (v) => bloc.add(OrderInsulatedToggled(v)),
               ),
               const SizedBox(height: AppSpacing.s5),
-              AppTextField(
-                label: l10n.orderRecipientLabel,
-                hintText: l10n.orderRecipientHint,
-                keyboardType: TextInputType.phone,
-                errorText:
-                    state.errors.contains(OrderFormError.recipientInvalid)
-                    ? l10n.orderErrorRecipient
-                    : null,
-                onChanged: (v) => bloc.add(OrderRecipientChanged(v)),
-              ),
+              const OrderRecipientField(),
             ],
           ),
         ),

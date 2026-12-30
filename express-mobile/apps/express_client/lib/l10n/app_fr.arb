@@ -178,6 +178,7 @@
   "orderInsulatedHint": "Repas, boissons, produits frais",
   "orderRecipientLabel": "Numéro du destinataire",
   "orderRecipientHint": "07 08 09 10 11",
+  "orderRecipientFromContacts": "Choisir dans mes contacts",
   "orderSeePrice": "Voir le prix",
   "orderPriceTitle": "Votre prix",
   "orderRecommendedLabel": "Prix recommandé · {mode}",
