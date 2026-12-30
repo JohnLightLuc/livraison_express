@@ -28,4 +28,7 @@ class FirebasePushDataSource implements PushDataSource {
 
   @override
   Stream<Map<String, String>> get received => _service.received;
+
+  @override
+  Stream<Map<String, String>> get opened => _service.opened;
 }

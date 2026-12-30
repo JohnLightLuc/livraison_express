@@ -3,9 +3,9 @@ enum PendingStatus {
   /// En attente de la décision d'Express.
   waiting,
 
-  /// Validation simulée en cours (développement).
-  simulating,
+  /// Relecture du dossier en cours.
+  checking,
 
-  /// Échec de la simulation.
+  /// Échec de la relecture.
   failure,
 }

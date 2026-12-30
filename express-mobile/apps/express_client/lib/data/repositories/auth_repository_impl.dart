@@ -11,6 +11,8 @@ import '../datasources/auth/invalid_code_exception.dart';
 import '../datasources/auth/network_exception.dart';
 import '../datasources/auth/rate_limited_exception.dart';
 import '../datasources/auth/session_expired_exception.dart';
+import '../datasources/live/live_updates_data_source.dart';
+import '../local/session_guard.dart';
 import '../local/session_store.dart';
 import '../mappers/account_mapper.dart';
 import '../mappers/otp_challenge_mapper.dart';
@@ -20,7 +22,23 @@ import '../models/auth/account_model.dart';
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
   /// Crée le repository.
-  AuthRepositoryImpl(this._remote, this._store);
+  AuthRepositoryImpl(
+    this._remote,
+    this._store,
+    SessionGuard guard,
+    LiveUpdatesDataSource live,
+  ) {
+    // Compte validé, document refusé, compte bloqué : la session se met à jour
+    // et l'application change d'écran sans être relancée.
+    live.signals
+        .where((name) => name.startsWith(_accountSignal))
+        .listen((_) => unawaited(_reloadAccount()));
+    // Jeton refusé par le serveur : la session se ferme et l'utilisateur
+    // revient à la connexion.
+    guard.expired.listen((_) {
+      if (_current != null) _publish(null);
+    });
+  }
 
   final AuthRemoteDataSource _remote;
   final SessionStore _store;
@@ -74,6 +92,11 @@ class AuthRepositoryImpl implements AuthRepository {
         // Hors ligne : on garde la session enregistrée.
       }
     }
+    // Une session sans jeton (enregistrée par une ancienne version) est inutilisable.
+    if (model != null && model.token == null) {
+      model = null;
+      await _store.write(null);
+    }
     _current = model == null ? null : AccountMapper.toEntity(model);
     return _current;
   });
@@ -91,11 +114,27 @@ class AuthRepositoryImpl implements AuthRepository {
     yield* _controller.stream;
   }
 
+  /// Enregistre [model] ; une réponse sans jeton (profil, dossier) garde celui
+  /// de la session, sans quoi les appels suivants partiraient sans jeton.
   Future<Account> _open(AccountModel model) async {
-    await _store.write(model);
+    final token = model.token ?? (await _store.read())?.token;
+    await _store.write(token == null ? model : model.withToken(token));
     final account = AccountMapper.toEntity(model);
     _publish(account);
     return account;
+  }
+
+  static const String _accountSignal = 'account.';
+
+  /// Relit le compte sans rien signaler en cas d'échec : la relecture
+  /// suivante (ouverture de l'appli, tirer pour rafraîchir) rattrapera.
+  Future<void> _reloadAccount() async {
+    if (_current == null) return;
+    try {
+      await _open(await _remote.fetchAccount());
+    } on Object {
+      // Hors ligne ou session refusée (gérée par l'intercepteur).
+    }
   }
 
   void _publish(Account? account) {

@@ -30,10 +30,6 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
-  Future<Result<void>> recharge(int amount) =>
-      _guard(() => _remote.recharge(amount));
-
-  @override
   Future<Result<void>> ensureCredit() => _guard(_remote.ensureCredit);
 
   Future<Result<void>> _guard(Future<void> Function() action) async {

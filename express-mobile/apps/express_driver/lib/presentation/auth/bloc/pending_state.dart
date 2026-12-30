@@ -11,7 +11,7 @@ final class PendingState extends Equatable {
   /// Phase courante.
   final PendingStatus status;
 
-  /// Échec de la simulation.
+  /// Échec de la relecture.
   final Failure? failure;
 
   @override

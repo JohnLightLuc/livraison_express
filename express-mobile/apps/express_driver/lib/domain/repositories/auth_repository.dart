@@ -18,8 +18,8 @@ abstract interface class AuthRepository {
   /// Envoie le dossier d'inscription ; le compte passe « en validation ».
   Future<Result<Account>> submitApplication(DriverApplication application);
 
-  /// Développement uniquement : simule la validation du dossier par Express.
-  Future<Result<Account>> simulateApproval();
+  /// Relit le compte sur le serveur (dossier validé, refusé, compte bloqué).
+  Future<Result<Account>> refreshAccount();
 
   /// Restaure la session précédente, `null` s'il n'y en a pas.
   Future<Result<Account?>> restoreSession();

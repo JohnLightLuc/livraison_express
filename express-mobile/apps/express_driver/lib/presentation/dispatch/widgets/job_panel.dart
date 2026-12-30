@@ -49,6 +49,15 @@ class JobPanel extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s4),
           AppButton(
+            label: toPickup ? l10n.jobNavigatePickup : l10n.jobNavigateDropoff,
+            leading: AppIcons.navigation,
+            variant: AppButtonVariant.secondary,
+            onPressed: () => context.read<DispatchBloc>().add(
+              const DispatchNavigationRequested(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s2),
+          AppButton(
             label: toPickup ? l10n.jobPickedUp : l10n.jobConfirmDelivery,
             isLoading: state.isAdvancing,
             onPressed: () {

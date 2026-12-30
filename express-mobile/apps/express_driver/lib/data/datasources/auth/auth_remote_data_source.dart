@@ -23,9 +23,6 @@ abstract interface class AuthRemoteDataSource {
     required Map<String, String> expiryDates,
   });
 
-  /// Développement : valide le dossier de [accountId].
-  Future<AccountModel> approve(String accountId);
-
   /// Relit le compte sur le serveur (statut, dossier, motif de blocage).
   Future<AccountModel> fetchAccount();
 

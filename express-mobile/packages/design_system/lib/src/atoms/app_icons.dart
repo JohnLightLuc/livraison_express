@@ -138,4 +138,7 @@ abstract final class AppIcons {
 
   /// Étoile pleine (notes) : Lucide n'a pas d'étoile remplie.
   static const IconData star = Icons.star_rounded;
+
+  /// Navigation (itinéraire guidé).
+  static const IconData navigation = LucideIcons.navigation;
 }

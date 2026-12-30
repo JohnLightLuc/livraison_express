@@ -27,6 +27,7 @@ import '../data/datasources/push/push_data_source.dart';
 import '../data/datasources/ride/api_ride_remote_data_source.dart';
 import '../data/datasources/ride/mock_ride_remote_data_source.dart';
 import '../data/datasources/ride/ride_remote_data_source.dart';
+import '../data/local/session_guard.dart';
 import '../data/local/session_store.dart';
 import 'api_config.dart';
 import 'bearer_token_interceptor.dart';
@@ -47,7 +48,7 @@ abstract class ApiDataModule {
   /// (canal `HTTP`). Les en-têtes ne le sont pas : ils portent le jeton d'accès.
   @Named('api')
   @lazySingleton
-  Dio api(SessionStore store) {
+  Dio api(SessionStore store, SessionGuard guard) {
     final dio = Dio(
       BaseOptions(
         baseUrl: ApiConfig.baseUrl,
@@ -55,7 +56,7 @@ abstract class ApiDataModule {
         receiveTimeout: const Duration(seconds: 15),
         headers: const {'Accept': 'application/json'},
       ),
-    )..interceptors.add(BearerTokenInterceptor(store));
+    )..interceptors.add(BearerTokenInterceptor(store, guard));
     if (kDebugMode) {
       dio.interceptors.add(
         LogInterceptor(

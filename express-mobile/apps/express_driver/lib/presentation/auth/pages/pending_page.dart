@@ -1,5 +1,4 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,32 +40,43 @@ class PendingPage extends StatelessWidget {
         }
       },
       builder: (context, state) => AppScreen(
-        body: SingleChildScrollView(
-          child: AppStaggerColumn(
-            children: [
-              const SizedBox(height: AppSpacing.s6),
-              const PendingBadge(),
-              const SizedBox(height: AppSpacing.s5),
-              Text(l10n.pendingTitle, style: context.text.display),
-              const SizedBox(height: AppSpacing.s3),
-              Text(l10n.pendingBody, style: context.text.bodyMuted),
-              const SizedBox(height: AppSpacing.s5),
-              const PendingSteps(),
-              const SizedBox(height: AppSpacing.s3),
-              Text(l10n.pendingEta, style: context.text.bodySm),
-            ],
+        body: RefreshIndicator(
+          color: context.tokens.brand,
+          onRefresh: () {
+            final bloc = context.read<PendingBloc>()
+              ..add(const PendingRefreshRequested());
+            return bloc.stream.firstWhere(
+              (s) => s.status != PendingStatus.checking,
+            );
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: AppStaggerColumn(
+              children: [
+                const SizedBox(height: AppSpacing.s6),
+                const PendingBadge(),
+                const SizedBox(height: AppSpacing.s5),
+                Text(l10n.pendingTitle, style: context.text.display),
+                const SizedBox(height: AppSpacing.s3),
+                Text(l10n.pendingBody, style: context.text.bodyMuted),
+                const SizedBox(height: AppSpacing.s5),
+                const PendingSteps(),
+                const SizedBox(height: AppSpacing.s3),
+                Text(l10n.pendingEta, style: context.text.bodySm),
+              ],
+            ),
           ),
         ),
         footer: Column(
           children: [
-            if (kDebugMode)
-              AppButton(
-                label: l10n.pendingSimulate,
-                isLoading: state.status == PendingStatus.simulating,
-                onPressed: () => context.read<PendingBloc>().add(
-                  const PendingApprovalSimulated(),
-                ),
+            AppButton(
+              label: l10n.pendingRefresh,
+              variant: AppButtonVariant.secondary,
+              isLoading: state.status == PendingStatus.checking,
+              onPressed: () => context.read<PendingBloc>().add(
+                const PendingRefreshRequested(),
               ),
+            ),
             const SizedBox(height: AppSpacing.s2),
             AppButton(
               label: l10n.signOut,

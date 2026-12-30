@@ -52,7 +52,6 @@
   "otpResend": "Renvoyer le code",
   "otpVerifying": "Vérification…",
   "otpResent": "Un nouveau code vient d'être envoyé.",
-  "otpDebugHint": "Prototype : le code 0000 est refusé, tout autre code est accepté.",
   "signupEyebrow": "Devenir livreur",
   "signupTitle": "Créons\nvotre compte",
   "signupLastNameLabel": "Nom de famille",
@@ -197,7 +196,7 @@
   "pendingStepReview": "Vérification des documents",
   "pendingStepActive": "Compte activé",
   "pendingEta": "Délai habituel : moins de 24 h",
-  "pendingSimulate": "Simuler la validation (dev)",
+  "pendingRefresh": "Vérifier mon dossier",
   "pendingApprovedToast": "Compte validé. Bienvenue !",
   "homeOfflineTitle": "Vous êtes hors ligne",
   "homeOfflineBody": "Passez en ligne pour recevoir des courses autour de vous.",
@@ -290,6 +289,8 @@
   "jobToDropoffTitle": "Livrez le colis",
   "jobPickedUp": "J'ai récupéré le colis",
   "jobConfirmDelivery": "Confirmer la livraison",
+  "jobNavigatePickup": "Itinéraire vers le retrait",
+  "jobNavigateDropoff": "Itinéraire vers la livraison",
   "jobCollectCash": "Encaissez {price} FCFA en espèces",
   "@jobCollectCash": {
     "placeholders": {
@@ -341,17 +342,6 @@
   "proofCodeLabel": "Code donné par le destinataire (4 chiffres)",
   "proofPhotoAdd": "Prendre une photo du colis",
   "proofPhotoDone": "Photo ajoutée : en reprendre une",
-  "rechargeTitle": "Recharger mon crédit",
-  "rechargeNote": "Le paiement par mobile money arrive bientôt : pour l'instant la recharge est simulée.",
-  "rechargeToast": "Crédit rechargé.",
-  "rechargeSigned": "{amount} FCFA",
-  "@rechargeSigned": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "settingsAppearance": "Apparence",
   "themeSystem": "Automatique",
   "themeLight": "Clair",

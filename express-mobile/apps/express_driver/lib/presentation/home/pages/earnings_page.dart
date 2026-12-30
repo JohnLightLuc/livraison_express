@@ -21,6 +21,8 @@ class EarningsPage extends StatelessWidget {
   /// Crée l'écran.
   const EarningsPage({super.key});
 
+  static const Duration _refreshMax = Duration(seconds: 3);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -30,15 +32,7 @@ class EarningsPage extends StatelessWidget {
         child: BlocConsumer<WalletBloc, WalletState>(
           listenWhen: (p, n) => p.status != n.status,
           listener: (context, state) {
-            if (state.status == WalletStatus.recharged) {
-              AppHaptics.confirm();
-              showAppToast(
-                context,
-                l10n.rechargeToast,
-                tone: AppToastTone.success,
-              );
-            } else if (state.status == WalletStatus.failure &&
-                state.failure != null) {
+            if (state.status == WalletStatus.failure && state.failure != null) {
               AppHaptics.error();
               showAppToast(
                 context,
@@ -52,47 +46,51 @@ class EarningsPage extends StatelessWidget {
             final agencyCode = context.select(
               (SessionBloc b) => b.state.account?.agencyCode,
             );
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.gutter,
-                AppSpacing.s5,
-                AppSpacing.gutter,
-                AppSpacing.s8 * 3,
-              ),
-              children: [
-                Text(l10n.earningsTitle, style: context.text.display),
-                const SizedBox(height: AppSpacing.s5),
-                if (wallet != null) ...[
-                  WalletBalanceCard(wallet: wallet),
-                  const SizedBox(height: AppSpacing.s4),
-                  AppButton(
-                    label: l10n.earningsRecharge,
-                    isLoading: state.status == WalletStatus.recharging,
-                    onPressed: () => showModalBottomSheet<void>(
-                      context: context,
-                      showDragHandle: true,
-                      builder: (sheetContext) => RechargeSheet(
-                        agencyCode: agencyCode,
-                        onAmount: (amount) {
-                          Navigator.of(sheetContext).pop();
-                          context.read<WalletBloc>().add(
-                            WalletRechargeRequested(amount),
-                          );
-                        },
+            final bloc = context.read<WalletBloc>();
+            return RefreshIndicator(
+              color: context.tokens.brand,
+              // Relit le portefeuille ; l'indicateur s'arrête à la réponse.
+              onRefresh: () {
+                bloc.add(const WalletStarted());
+                return Future.any([
+                  bloc.stream.first,
+                  Future<void>.delayed(_refreshMax),
+                ]);
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  AppSpacing.s5,
+                  AppSpacing.gutter,
+                  AppSpacing.s8 * 3,
+                ),
+                children: [
+                  Text(l10n.earningsTitle, style: context.text.display),
+                  const SizedBox(height: AppSpacing.s5),
+                  if (wallet != null) ...[
+                    WalletBalanceCard(wallet: wallet),
+                    const SizedBox(height: AppSpacing.s4),
+                    AppButton(
+                      label: l10n.earningsRecharge,
+                      onPressed: () => showModalBottomSheet<void>(
+                        context: context,
+                        showDragHandle: true,
+                        builder: (_) => RechargeSheet(agencyCode: agencyCode),
                       ),
                     ),
-                  ),
-                  if (wallet.transactions.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.s5),
-                    Text(
-                      l10n.earningsHistory.toUpperCase(),
-                      style: context.text.caption,
-                    ),
-                    for (final t in wallet.transactions)
-                      WalletTransactionTile(transaction: t),
+                    if (wallet.transactions.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.s5),
+                      Text(
+                        l10n.earningsHistory.toUpperCase(),
+                        style: context.text.caption,
+                      ),
+                      for (final t in wallet.transactions)
+                        WalletTransactionTile(transaction: t),
+                    ],
                   ],
                 ],
-              ],
+              ),
             );
           },
         ),

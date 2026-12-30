@@ -97,9 +97,6 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
 
   /// Le serveur valide les dossiers lui-même : on relit simplement le statut.
   @override
-  Future<AccountModel> approve(String accountId) => fetchAccount();
-
-  @override
   Future<AccountModel> fetchAccount() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>('me');

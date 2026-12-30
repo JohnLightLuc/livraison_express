@@ -9,5 +9,8 @@ class PollingLiveUpdatesDataSource implements LiveUpdatesDataSource {
   bool get isLive => false;
 
   @override
+  Stream<String> get signals => const Stream.empty();
+
+  @override
   Future<void> wait(Duration max) => Future<void>.delayed(max);
 }
