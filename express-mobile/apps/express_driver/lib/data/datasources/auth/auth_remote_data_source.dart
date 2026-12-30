@@ -23,6 +23,15 @@ abstract interface class AuthRemoteDataSource {
     required Map<String, String> expiryDates,
   });
 
+  /// Remplace un document refusé, puis renvoie le compte à jour.
+  ///
+  /// [expiryDate] (`AAAA-MM-JJ`) : pour les documents qui expirent.
+  Future<AccountModel> replaceDocument({
+    required String documentCode,
+    required String photoPath,
+    String? expiryDate,
+  });
+
   /// Relit le compte sur le serveur (statut, dossier, motif de blocage).
   Future<AccountModel> fetchAccount();
 

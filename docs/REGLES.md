@@ -8,9 +8,9 @@ Documents liés : [brainstorming du dispatch](BRAINSTORM-DISPATCH.md), [cahier d
 
 ## 1. Principes de la version 1
 
-1. **Aucun paiement en ligne.** Le client paie le livreur en espèces, à la livraison.
+1. **Aucun paiement en ligne pour les courses.** Le client paie le livreur en espèces, à la livraison.
 2. **Le livreur garde 100 % du cash des courses.**
-3. **Express gagne grâce au crédit du livreur.** Pour recevoir des courses, le livreur recharge son crédit en espèces auprès d'Express. À chaque course livrée, des frais sont déduits de ce crédit.
+3. **Express gagne grâce au crédit du livreur.** Pour recevoir des courses, le livreur recharge son crédit auprès d'Express, par appel ou dans l'application. À chaque course livrée, des frais sont déduits de ce crédit.
 4. **Le prix se négocie.** Le serveur calcule un prix recommandé. Le client propose un prix dans une fourchette. Les livreurs acceptent ou contre-proposent.
 5. **Un livreur peut avoir plusieurs courses à la fois**, dans une limite réglée par Express, avec un itinéraire calculé pour réduire le trajet.
 6. **Le serveur décide, jamais l'application.** Prix, fourchettes, frais et crédit sont toujours recalculés et vérifiés côté serveur.
@@ -42,7 +42,7 @@ Documents liés : [brainstorming du dispatch](BRAINSTORM-DISPATCH.md), [cahier d
 | Client | Bloqué | Page « Votre compte est bloqué » : motif, numéro, e-mail et horaires du support |
 | Livreur | En validation | Page « Documents en cours de validation », avec l'état de chaque document |
 | Livreur | Actif | L'application normale |
-| Livreur | Bloqué ou suspendu | Page « Votre compte est bloqué » : motif, agence et numéro de contact |
+| Livreur | Bloqué ou suspendu | Page « Votre compte est bloqué » : motif et numéro de contact |
 
 ### Règles du back-office
 
@@ -62,7 +62,7 @@ Documents liés : [brainstorming du dispatch](BRAINSTORM-DISPATCH.md), [cahier d
 
 | Étape | Qui paie | À qui | Comment | Exemple |
 |---|---|---|---|---|
-| Recharge | Le livreur | Express | Espèces, à l'agence | 5 000 F |
+| Recharge | Le livreur | Express | Mobile Money, par appel ou dans l'application | 5 000 F |
 | Course | Le client | Le livreur | Espèces, à la livraison | 1 350 F |
 | Frais | Le crédit du livreur | Express | Déduit automatiquement à la livraison | 162 F (12 %) |
 
@@ -110,17 +110,33 @@ Le bonus de recharge est un coût marketing : Express encaisse 10 000 F mais cr�
 
 ### 3.1 Comment se fait une recharge
 
-1. Le livreur se rend à l'agence Express et donne son **code livreur** (ex. KY-4408).
-2. Il paie en espèces.
-3. L'agent saisit le montant dans le back-office (vue « Recharges »). Le crédit est ajouté tout de suite.
-4. Le livreur reçoit une notification. L'opération apparaît dans l'historique et dans le journal d'audit.
+Le livreur a deux moyens. Dans les deux cas, il reçoit un SMS et une notification, le bonus s'applique, et l'opération apparaît dans l'historique et le journal d'audit.
+
+**Par appel, avec son code livreur**
+
+1. Le livreur fait un dépôt Mobile Money sur un numéro d'Express affiché dans l'application (`RECHARGE_DEPOSIT_NUMBERS`).
+2. Il appelle Express (`SUPPORT_PHONE`) et donne son **code livreur** (ex. KY-4408), le montant et la **référence du dépôt**.
+3. L'agent vérifie que le dépôt est arrivé, puis saisit le tout dans le back-office (vue « Recharges »). Le crédit est ajouté tout de suite.
+
+Un même dépôt n'est crédité qu'une fois. Si la recharge est annulée (section 3.2), sa référence peut être ressaisie.
+
+**Dans l'application**
+
+1. Le livreur choisit un montant, de 500 F à 500 000 F **[à valider]**, et un opérateur : Wave, Orange, MTN, Moov ou Djamo.
+2. Il paie sur la page ouverte par **Jeko**.
+3. Le crédit n'est ajouté qu'après la confirmation signée de Jeko, ou après vérification auprès de Jeko si cette confirmation se perd. Il n'est ajouté qu'une fois.
+
+- Les frais de Jeko sont à la charge d'Express : 5 000 F payés donnent 5 000 F de crédit **[à valider]**.
+- Un compte bloqué ou pas encore validé ne peut pas payer dans l'application.
+- Pour les essais, un **simulateur** remplace Jeko (`PAYMENT_DRIVER=simulator`). Il est refusé en production.
 
 Seuls les rôles qui ont la permission « Enregistrer une recharge livreur » peuvent saisir une recharge.
 
 ### 3.2 Recharge saisie par erreur
 
-- Seul un administrateur peut annuler une recharge, avec un **motif obligatoire** inscrit au journal.
+- Seul un administrateur peut annuler une recharge, y compris payée dans l'application, avec un **motif obligatoire** inscrit au journal.
 - Toute la recharge est annulée, bonus compris, par un mouvement inverse. La recharge d'origine reste visible. Le bon montant se saisit ensuite comme une nouvelle recharge.
+- Annuler une recharge payée dans l'application retire le crédit mais **ne rembourse pas** l'argent : le remboursement se fait à part.
 - Une recharge ne s'annule qu'une fois. Le livreur est prévenu par SMS.
 - Le crédit peut devenir **négatif** si le livreur en a déjà utilisé une partie. Sous le crédit minimum, il passe hors ligne **[à valider]**.
 
@@ -514,5 +530,5 @@ Sont enregistrés, avec l'heure, le membre et l'adresse IP : connexions et éche
 3. Taux de frais final : 12 % est une hypothèse. Une enquête auprès de 30 à 50 livreurs doit le confirmer.
 4. Capacité par type de véhicule (moto, tricycle) pour les courses groupées.
 5. Source des données de météo et de trafic (carte, service météo) et leur coût.
-6. Statut juridique du crédit prépayé et des agences de recharge : à faire valider par un juriste local.
-7. Combien d'agences au lancement, et comment les livreurs éloignés rechargent-ils ?
+6. Statut juridique du crédit prépayé : à faire valider par un juriste local.
+7. Qui vérifie les dépôts Mobile Money et répond aux appels de recharge, et à quels horaires ?

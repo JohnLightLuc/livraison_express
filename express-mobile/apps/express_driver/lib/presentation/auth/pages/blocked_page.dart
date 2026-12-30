@@ -12,6 +12,7 @@ import '../../support/bloc/support_bloc.dart';
 import '../../support/bloc/support_event.dart';
 import '../../support/bloc/support_state.dart';
 import '../widgets/blocked_badge.dart';
+import '../widgets/blocked_contact_card.dart';
 import '../widgets/blocked_info_card.dart';
 
 /// Compte bloqué : motif, moyens de contacter Express, déconnexion.
@@ -57,11 +58,7 @@ class BlockedPage extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.s3),
-                BlockedInfoCard(
-                  label: l10n.blockedContactTitle,
-                  value: l10n.blockedContactPhone,
-                  detail: l10n.blockedContactDetails,
-                ),
+                const BlockedContactCard(),
               ],
             ),
           ),

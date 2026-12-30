@@ -11,6 +11,7 @@ use App\Http\Resources\DriverDocumentResource;
 use App\Http\Resources\UserResource;
 use App\Services\DriverOnboarding;
 use App\Services\Settings;
+use App\Support\RechargeOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -44,6 +45,7 @@ class DriverController extends Controller
             'fee_pct' => $settings->get('fee_pct'),
             'min_credit' => $settings->get('min_credit'),
             'recharge_bonus' => ['pct' => $settings->get('bonus_pct'), 'threshold' => $settings->get('bonus_threshold')],
+            'recharge' => RechargeOptions::describe(),
             'geofence_m' => $settings->get('geofence_m'),
         ]);
     }

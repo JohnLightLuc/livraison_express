@@ -1,3 +1,5 @@
+import 'driver_document_model.dart';
+
 /// Compte tel que renvoyé par l'API (ou son simulacre).
 final class AccountModel {
   /// Crée un modèle de compte.
@@ -12,6 +14,7 @@ final class AccountModel {
     this.blockReason,
     this.token,
     this.agencyCode,
+    this.documents = const [],
   });
 
   /// Identifiant.
@@ -41,8 +44,11 @@ final class AccountModel {
   /// Jeton d'accès à l'API (absent avec les simulacres).
   final String? token;
 
-  /// Code de recharge à l'agence (absent avec les simulacres).
+  /// Code livreur, à donner pour une recharge par appel (absent avec les simulacres).
   final String? agencyCode;
+
+  /// Documents envoyés et leur état de vérification.
+  final List<DriverDocumentModel> documents;
 
   /// Copie avec modifications.
   AccountModel copyWith({
@@ -51,6 +57,7 @@ final class AccountModel {
     String? lastName,
     String? zoneCode,
     String? vehicleCode,
+    List<DriverDocumentModel>? documents,
   }) => AccountModel(
     id: id,
     phone: phone,
@@ -62,6 +69,7 @@ final class AccountModel {
     blockReason: blockReason,
     token: token,
     agencyCode: agencyCode,
+    documents: documents ?? this.documents,
   );
 
   /// Même compte, avec le jeton d'accès [value].
@@ -76,6 +84,7 @@ final class AccountModel {
     blockReason: blockReason,
     token: value,
     agencyCode: agencyCode,
+    documents: documents,
   );
 
   /// Compte relu depuis le stockage local.
@@ -90,6 +99,10 @@ final class AccountModel {
     blockReason: json['block_reason'] as String?,
     token: json['token'] as String?,
     agencyCode: json['agency_code'] as String?,
+    documents: [
+      for (final document in json['documents'] as List<dynamic>? ?? const [])
+        DriverDocumentModel.fromJson(document as Map<String, dynamic>),
+    ],
   );
 
   /// Forme enregistrée dans le stockage local.
@@ -104,5 +117,6 @@ final class AccountModel {
     'block_reason': blockReason,
     'token': token,
     'agency_code': agencyCode,
+    'documents': [for (final document in documents) document.toJson()],
   };
 }

@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\V1\ClientDeliveryController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\DriverDeliveryController;
+use App\Http\Controllers\Api\V1\JekoWebhookController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PlaceController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\WalletController;
@@ -19,6 +21,8 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/otp', [AuthController::class, 'sendCode']);
         Route::post('auth/otp/verify', [AuthController::class, 'verifyCode']);
     });
+
+    Route::post('webhooks/jeko', JekoWebhookController::class);
 
     Route::get('client/config', ClientConfigController::class);
     Route::get('driver/config', [DriverController::class, 'config']);
@@ -79,6 +83,8 @@ Route::prefix('v1')->group(function () {
         Route::prefix('driver')->middleware('account:driver')->group(function () {
             Route::get('wallet', [WalletController::class, 'show']);
             Route::get('wallet/transactions', [WalletController::class, 'transactions']);
+            Route::post('payments', [PaymentController::class, 'store'])->middleware(['active', 'throttle:payments']);
+            Route::get('payments/{payment}', [PaymentController::class, 'show'])->whereUuid('payment');
             Route::put('profile', [DriverController::class, 'updateProfile'])->middleware('not-blocked');
             Route::post('submission', [DriverController::class, 'submit'])->middleware('not-blocked');
 

@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-/** Recharges payées en espèces à l'agence (docs/REGLES.md, section 3.1). */
+/** Recharges par appel : le livreur donne son code, l'agent vérifie le dépôt Mobile Money (docs/REGLES.md, section 3.1). */
 class RechargeController extends Controller
 {
     /** Garde-fou contre une faute de frappe, en francs CFA. */
@@ -20,7 +20,7 @@ class RechargeController extends Controller
 
     public function __construct(private DriverCredit $credit) {}
 
-    /** Permet à l'agent de vérifier le nom avant d'encaisser. */
+    /** Permet à l'agent de vérifier le nom avant de créditer. */
     public function driver(string $code): JsonResponse
     {
         $driver = $this->find($code);
@@ -39,9 +39,10 @@ class RechargeController extends Controller
             'code' => ['required', 'string', 'max:10'],
             'amount' => ['required', 'integer', 'between:1,'.self::MAX_AMOUNT],
             'reference' => ['required', 'uuid'],
+            'deposit_reference' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9 ._\/-]*[A-Za-z0-9][A-Za-z0-9 ._\/-]*$/'],
         ]);
         $driver = $this->find($data['code']);
-        $recharge = $this->credit->recharge($driver, (int) $data['amount'], $request->user(), Str::lower($data['reference']));
+        $recharge = $this->credit->recharge($driver, (int) $data['amount'], $request->user(), Str::lower($data['reference']), $this->deposit($data['deposit_reference']));
 
         return response()->json(
             ['data' => [...$this->describe($recharge), 'balance' => $this->credit->balance($driver)]],
@@ -62,7 +63,7 @@ class RechargeController extends Controller
     public function index(): JsonResponse
     {
         return response()->json(
-            CreditTransaction::with('driver.driverProfile', 'staff', 'bonus', 'correction.staff')->where('type', CreditType::Recharge)
+            CreditTransaction::with('driver.driverProfile', 'staff', 'payment', 'bonus', 'correction.staff')->where('type', CreditType::Recharge)
                 ->latest('id')->paginate(20)->through($this->describe(...)),
         );
     }
@@ -76,6 +77,8 @@ class RechargeController extends Controller
             'bonus' => $recharge->bonus?->amount ?? 0,
             'driver' => ['id' => $recharge->driver_id, 'code' => $recharge->driver->driverProfile->code, 'name' => $recharge->driver->shortName()],
             'staff' => $recharge->staff?->fullName(),
+            'deposit_reference' => $recharge->deposit_reference,
+            'payment_method' => $recharge->payment?->method->label(),
             'created_at' => $recharge->created_at->toIso8601String(),
             'correction' => $recharge->correction === null ? null : [
                 'reason' => $recharge->correction->reason,
@@ -83,6 +86,12 @@ class RechargeController extends Controller
                 'at' => $recharge->correction->created_at->toIso8601String(),
             ],
         ];
+    }
+
+    /** Une même référence recopiée avec des espaces ou en minuscules reste le même dépôt. */
+    private function deposit(string $value): string
+    {
+        return Str::upper(preg_replace('/\s+/', '', $value));
     }
 
     private function find(string $code): User

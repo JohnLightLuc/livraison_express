@@ -10,7 +10,7 @@ import 'wallet_remote_data_source.dart';
 
 /// Crédit prépayé du livreur auprès du serveur Express (API v1).
 ///
-/// La recharge se fait à l'agence : le serveur crédite le compte, l'application
+/// Après une recharge, par appel ou en ligne, le serveur crédite le compte : l'application
 /// relit simplement le solde.
 class ApiWalletRemoteDataSource implements WalletRemoteDataSource {
   /// Crée la source ; [dio] porte l'URL de base et le jeton d'accès.

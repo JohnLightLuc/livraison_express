@@ -65,13 +65,15 @@ class DataExport
     /** @return array{Builder<CreditTransaction>, array<string, callable(CreditTransaction): mixed>} */
     private function credit(): array
     {
-        return [CreditTransaction::with('driver.driverProfile', 'staff'), [
+        return [CreditTransaction::with('driver.driverProfile', 'staff', 'payment'), [
             'Date' => fn (CreditTransaction $movement) => $movement->created_at,
             'Code livreur' => fn (CreditTransaction $movement) => $movement->driver->driverProfile?->code,
             'Livreur' => fn (CreditTransaction $movement) => $movement->driver->shortName(),
             'Mouvement' => fn (CreditTransaction $movement) => $movement->type->label(),
             'Montant' => fn (CreditTransaction $movement) => $movement->amount,
             'Agent' => fn (CreditTransaction $movement) => $movement->staff?->fullName(),
+            'Référence du dépôt' => fn (CreditTransaction $movement) => $movement->deposit_reference,
+            'Paiement en ligne' => fn (CreditTransaction $movement) => $movement->payment?->method->label(),
             'Motif' => fn (CreditTransaction $movement) => $movement->reason,
             'Commande' => fn (CreditTransaction $movement) => $movement->delivery_id,
         ]];

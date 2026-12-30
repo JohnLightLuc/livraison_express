@@ -76,6 +76,7 @@ Code SMS : `0000` refusé, tout autre code à 4 chiffres accepté.
 |---|---|---|
 | `11` | compte existant | livreur actif |
 | `77` | – | dossier en validation |
+| `66` | – | document refusé, à renvoyer |
 | `00` | compte bloqué | compte bloqué |
 | `13` | trop de demandes | trop de demandes |
 | autre | nouveau client (inscription : nom, prénom) | nouveau livreur (inscription : infos puis documents → page « en validation ») |

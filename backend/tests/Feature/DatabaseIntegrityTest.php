@@ -13,6 +13,8 @@ use App\Enums\DisputeParty;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\OfferStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Enums\StaffRole;
 use App\Enums\Vehicle;
 use App\Models\AuditLog;
@@ -58,6 +60,8 @@ class DatabaseIntegrityTest extends TestCase
             'delivery_status_changes.status' => ['delivery_status_changes', 'status', DeliveryStatus::class],
             'offers.status' => ['offers', 'status', OfferStatus::class],
             'credit_transactions.type' => ['credit_transactions', 'type', CreditType::class],
+            'payments.method' => ['payments', 'method', PaymentMethod::class],
+            'payments.status' => ['payments', 'status', PaymentStatus::class],
             'disputes.opened_by' => ['disputes', 'opened_by', DisputeParty::class],
             'disputes.category' => ['disputes', 'category', DisputeCategory::class],
             'quotes.vehicle' => ['quotes', 'vehicle', Vehicle::class],

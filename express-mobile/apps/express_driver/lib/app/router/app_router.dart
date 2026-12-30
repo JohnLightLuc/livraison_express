@@ -16,6 +16,7 @@ import '../../presentation/auth/bloc/otp_event.dart';
 import '../../presentation/auth/bloc/pending_bloc.dart';
 import '../../presentation/auth/bloc/pending_event.dart';
 import '../../presentation/auth/bloc/phone_bloc.dart';
+import '../../presentation/auth/bloc/replace_document_bloc.dart';
 import '../../presentation/auth/bloc/signup_bloc.dart';
 import '../../presentation/auth/pages/blocked_page.dart';
 import '../../presentation/auth/pages/otp_page.dart';
@@ -36,6 +37,7 @@ import '../../presentation/onboarding/pages/onboarding_page.dart';
 import '../../presentation/session/bloc/session_bloc.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/splash/pages/splash_page.dart';
+import '../../presentation/wallet/bloc/recharge_bloc.dart';
 import '../../presentation/wallet/bloc/wallet_bloc.dart';
 import '../../presentation/wallet/bloc/wallet_event.dart';
 import 'app_redirect.dart';
@@ -125,8 +127,15 @@ GoRouter createAppRouter(
       path: PendingPage.path,
       pageBuilder: (context, state) => buildAppPage(
         state: state,
-        child: BlocProvider<PendingBloc>(
-          create: (_) => getIt<PendingBloc>()..add(const PendingStarted()),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<PendingBloc>(
+              create: (_) => getIt<PendingBloc>()..add(const PendingStarted()),
+            ),
+            BlocProvider<ReplaceDocumentBloc>(
+              create: (_) => getIt<ReplaceDocumentBloc>(),
+            ),
+          ],
           child: const PendingPage(),
         ),
       ),
@@ -223,7 +232,10 @@ GoRouter createAppRouter(
               path: EarningsPage.path,
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: const EarningsPage(),
+                child: BlocProvider<RechargeBloc>(
+                  create: (_) => getIt<RechargeBloc>(),
+                  child: const EarningsPage(),
+                ),
               ),
             ),
           ],

@@ -46,7 +46,11 @@ class HelpPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.s3),
               Text(l10n.helpIntro, style: context.text.bodyMuted),
               const SizedBox(height: AppSpacing.s2),
-              Text(l10n.helpHours, style: context.text.label),
+              BlocSelector<SupportBloc, SupportState, String?>(
+                selector: (state) => state.contacts?.hours,
+                builder: (context, hours) =>
+                    Text(hours ?? '', style: context.text.label),
+              ),
               const SizedBox(height: AppSpacing.s5),
               AppButton(
                 label: l10n.helpCall,

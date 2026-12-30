@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/** Crédit prépayé et gains du livreur. La recharge se fait à l'agence (docs/REGLES.md, section 3.1). */
+/** Crédit prépayé et gains du livreur. La recharge se fait par appel ou en ligne (docs/REGLES.md, section 3.1). */
 class WalletController extends Controller
 {
     private const RECENT = 8;

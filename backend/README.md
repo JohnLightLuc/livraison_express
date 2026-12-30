@@ -169,9 +169,20 @@ Au démarrage, `GET /driver/deliveries?state=ongoing` retrouve la course en cour
 - **Étapes** : appeler `start` quand le livreur part vers le retrait. « J'ai récupéré le colis » correspond à `pickup` suivi de `depart`, qui envoie le SMS au destinataire. L'étape `to_dropoff` de l'application regroupe `picked_up` et `delivering`.
 - **Position** : envoyer `PUT /driver/location` au moins une fois par minute en ligne, et la position au moment de `deliver`.
 - **Frais** : 12 % et non 10 %. Utiliser `fee_pct` et `settlement`.
-- **Recharge** : elle se fait en espèces à l'agence avec le code livreur (`driver.code` de `/me`). Il n'y a pas de route de recharge : le bouton actuel ne fait que la simuler.
+- **Recharge par appel** : `GET /driver/config` donne le numéro à appeler (`support.phone`) et les numéros de dépôt (`recharge.deposit_numbers`). L'agent crédite dans le back-office avec le code livreur et la référence du dépôt.
+- **Recharge dans l'application** : `recharge.online` donne les montants et opérateurs (`null` si désactivé). `POST /driver/payments` (`amount`, `method`) renvoie `checkout_url`, à ouvrir dans le navigateur. `GET /driver/payments/{id}` donne `status` : `pending`, `succeeded` ou `failed`.
 - **Annulation** : ajouter le bouton, avec un motif (`POST /driver/deliveries/{id}/cancel`).
 - **Zones** : l'application en propose 5, l'API 13 (`/driver/options`).
+
+### Paiement en ligne
+
+| `PAYMENT_DRIVER` | Effet |
+|---|---|
+| vide | Pas de paiement dans l'application, recharge par appel seulement |
+| `simulator` | Page d'essai « Réussir / Échouer » servie par l'API. Refusé quand `APP_ENV=production` |
+| `jeko` | Argent réel : Jeko n'a pas de bac à sable |
+
+Pour Jeko, renseigner `JEKO_API_KEY`, `JEKO_API_KEY_ID`, `JEKO_STORE_ID` et `JEKO_WEBHOOK_SECRET`, puis déclarer `https://<api>/api/v1/webhooks/jeko` dans Dashboard Business > Paramètres > API & Webhooks. `APP_URL` doit être en HTTPS. La file d'attente doit tourner : elle rattrape les confirmations perdues.
 
 ### Écran à afficher selon `status`
 

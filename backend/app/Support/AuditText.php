@@ -50,7 +50,7 @@ class AuditText
                 DocumentType::tryFrom($data['type'] ?? '')?->label(), $data['reason'] ?? null,
             ],
             'account.blocked' => [BlockReason::tryFrom($data['reason'] ?? '')?->label(), $data['note'] ?? null],
-            'credit.recharged' => [self::money($data['amount'] ?? 0).(($data['bonus'] ?? 0) > 0 ? ', plus '.self::money($data['bonus']).' offerts' : '')],
+            'credit.recharged' => [self::money($data['amount'] ?? 0).(($data['bonus'] ?? 0) > 0 ? ', plus '.self::money($data['bonus']).' offerts' : ''), isset($data['deposit']) ? "dépôt {$data['deposit']}" : null],
             'credit.corrected' => [self::money(abs($data['amount'] ?? 0)).' retirés', $data['reason'] ?? null],
             'dispute.resolved' => [$data['resolution'] ?? null],
             'setting.updated' => [self::settingChange($data)],

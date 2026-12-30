@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/auth/account.dart';
+import '../../domain/entities/auth/document_replacement.dart';
 import '../../domain/entities/auth/driver_application.dart';
 import '../../domain/entities/auth/otp_challenge.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -82,6 +83,20 @@ class AuthRepositoryImpl implements AuthRepository {
           },
         );
         return _open(model);
+      });
+
+  @override
+  Future<Result<Account>> replaceDocument(DocumentReplacement replacement) =>
+      _guard(() async {
+        if (_current == null) throw const NetworkException();
+        final expiry = replacement.expiry;
+        return _open(
+          await _remote.replaceDocument(
+            documentCode: replacement.kind.code,
+            photoPath: replacement.photoPath,
+            expiryDate: expiry == null ? null : _isoDate(expiry),
+          ),
+        );
       });
 
   @override

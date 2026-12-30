@@ -20,6 +20,14 @@ enum DocumentKind {
   /// Code du contrat API.
   final String code;
 
+  /// Document correspondant à [code], `null` s'il est inconnu.
+  static DocumentKind? fromCode(String? code) {
+    for (final kind in values) {
+      if (kind.code == code) return kind;
+    }
+    return null;
+  }
+
   /// Vrai si le document a une date d'expiration à renseigner.
   bool get requiresExpiry => this == license || this == insurance;
 }

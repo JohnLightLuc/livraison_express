@@ -151,7 +151,7 @@ Prolonge `users` pour un livreur (une ligne au plus par compte).
 |---|---|---|---|
 | `id` | bigint | non | Clé primaire |
 | `user_id` | bigint | non | Vers `users.id`, suppression en cascade |
-| `code` | varchar(10) | non | Code donné à l'agence, ex. `KY-4408`. Ne change jamais |
+| `code` | varchar(10) | non | Code donné pour une recharge par appel, ex. `KY-4408`. Ne change jamais |
 | `zone` | varchar(30) | non | Clé de `config/express.php`, ex. `cocody` |
 | `vehicle` | varchar(20) | non | `moto`, `tricycle`, `car` |
 | `has_insulated_bag` | boolean | non | Le livreur déclare avoir un sac isotherme |
@@ -302,14 +302,16 @@ Le crédit d'un livreur est la **somme** de ses mouvements. Un mouvement ne se m
 | `type` | varchar(20) | non | `recharge`, `bonus`, `fee`, `correction` |
 | `amount` | integer | non | Francs CFA, négatif pour un débit |
 | `delivery_id` | character(26) | oui | Course concernée, obligatoire pour `fee` |
-| `staff_id` | bigint | oui | Agent qui a encaissé ou annulé, vers `staff.id`. Vide pour une commande du serveur |
-| `reference` | uuid | oui | Identifiant d'une recharge, partagé avec son bonus |
+| `staff_id` | bigint | oui | Agent qui a vérifié le dépôt ou annulé, vers `staff.id`. Vide pour un paiement dans l'application ou une commande du serveur |
+| `reference` | uuid | oui | Identifiant d'une recharge, partagé avec son bonus. C'est `payments.id` pour un paiement dans l'application |
+| `deposit_reference` | varchar(50) | oui | Référence du dépôt Mobile Money, en majuscules et sans espaces. Seulement pour `recharge` |
 | `corrects_id` | bigint | oui | Recharge annulée, vers `credit_transactions.id`. Seulement pour `correction` |
 | `reason` | text | oui | Motif de l'annulation. Seulement pour `correction` |
 | `created_at` | timestamp | non | Date du mouvement |
 
 - **Unicité** : un seul mouvement `fee` par course ; (`reference`, `type`), pour qu'une recharge envoyée deux fois ne compte qu'une fois ; `corrects_id`, pour qu'elle ne s'annule qu'une fois. **Index** : (`driver_id`, `created_at`).
 - **Contrainte `credit_transactions_correction_check`** : `corrects_id` et `reason` sont renseignés si, et seulement si, `type = correction`, et le montant est négatif.
+- `deposit_reference` n'a pas d'index unique : un dépôt ne se crédite qu'une fois, sauf si la recharge a été annulée. `DriverCredit` le vérifie sous verrou.
 - Le solde peut passer sous zéro : légèrement, quand 12 % d'une course chère dépassent le crédit minimum de 500 F, ou davantage après l'annulation d'une recharge déjà utilisée.
 
 ### 3.10 `disputes`
@@ -398,6 +400,24 @@ Membres de l'équipe, séparés des clients et des livreurs.
 | `permission` | varchar(30) | non | `view_orders`, `manage_pricing`, `review_drivers`, `recharge_drivers`, `block_clients`, `export_data`, `resolve_disputes` |
 
 - **Clé primaire** : (`role`, `permission`). Le rôle `admin` a toutes les permissions et n'a pas de ligne ici.
+
+### 3.15 `payments`
+
+Recharges payées dans l'application. Le crédit est ajouté dans `credit_transactions` quand `status` passe à `succeeded`.
+
+| Colonne | Type | Null | Description |
+|---|---|---|---|
+| `id` | uuid | non | Clé primaire, envoyée au prestataire comme référence |
+| `driver_id` | bigint | non | Vers `users.id` |
+| `amount` | integer | non | Francs CFA, supérieur à 0 |
+| `method` | varchar(20) | non | `wave`, `orange`, `mtn`, `moov`, `djamo` |
+| `provider` | varchar(20) | non | `jeko` ou `simulator` |
+| `provider_id` | varchar(100) | oui | Identifiant de la demande chez Jeko |
+| `status` | varchar(20) | non | `pending`, `succeeded`, `failed` |
+| `created_at`, `updated_at` | timestamp | oui | Dates |
+
+- `succeeded` est définitif. `failed` peut encore devenir `succeeded` si l'argent arrive après coup.
+- **Index** : (`driver_id`, `created_at`).
 
 ## 4. Cycle de vie d'un compte
 

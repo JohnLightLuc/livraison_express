@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../models/auth/account_model.dart';
+import '../../models/auth/driver_document_model.dart';
 import '../../models/auth/otp_challenge_model.dart';
 import 'auth_remote_data_source.dart';
 import 'invalid_code_exception.dart';
@@ -10,7 +11,7 @@ import 'rate_limited_exception.dart';
 /// Simulacre du serveur d'authentification (le backend n'est pas opérationnel).
 ///
 /// Numéros de test : se terminant par `11` = livreur actif, `77` = dossier en
-/// validation, `00` = compte bloqué, `13` = trop de demandes ; tout autre
+/// validation, `66` = document refusé, `00` = compte bloqué, `13` = trop de demandes ; tout autre
 /// numéro = nouveau livreur. Le code `0000` est refusé, tout autre est accepté.
 @lazySingleton
 class MockAuthRemoteDataSource implements AuthRemoteDataSource {
@@ -52,6 +53,29 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
         lastName: lastName,
         zoneCode: zoneCode,
         vehicleCode: vehicleCode,
+      ),
+    );
+  }
+
+  @override
+  Future<AccountModel> replaceDocument({
+    required String documentCode,
+    required String photoPath,
+    String? expiryDate,
+  }) async {
+    await Future<void>.delayed(kMockLatency);
+    return _update(
+      _accounts.values.last.id,
+      (a) => a.copyWith(
+        documents: [
+          for (final document in a.documents)
+            document.typeCode == documentCode
+                ? DriverDocumentModel(
+                    typeCode: documentCode,
+                    statusCode: 'pending',
+                  )
+                : document,
+        ],
       ),
     );
   }
@@ -102,6 +126,24 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
         vehicleCode: 'moto',
       );
     }
+    if (phone.endsWith('66')) {
+      return AccountModel(
+        id: id,
+        phone: phone,
+        statusCode: 'pending',
+        firstName: 'Seydou',
+        lastName: 'Ouattara',
+        zoneCode: 'yopougon',
+        vehicleCode: 'moto',
+        documents: const [
+          DriverDocumentModel(
+            typeCode: 'license',
+            statusCode: 'rejected',
+            rejectionReason: 'Photo floue',
+          ),
+        ],
+      );
+    }
     return AccountModel(id: id, phone: phone, statusCode: 'pending');
   }
 
@@ -110,7 +152,9 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   Future<AccountModel> fetchAccount() async {
     await Future<void>.delayed(kMockLatency);
     final last = _accounts.values.last;
-    return last.statusCode == 'pending' && last.firstName.isNotEmpty
+    return last.statusCode == 'pending' &&
+            last.firstName.isNotEmpty &&
+            last.documents.every((d) => d.statusCode != 'rejected')
         ? _update(last.id, (a) => a.copyWith(statusCode: 'active'))
         : last;
   }

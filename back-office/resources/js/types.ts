@@ -102,6 +102,10 @@ export type Recharge = {
     bonus: number;
     driver: { id: number; code: string; name: string };
     staff: string | null;
+    /** Dépôt Mobile Money vérifié par l'agent. */
+    deposit_reference: string | null;
+    /** Opérateur d'une recharge payée dans l'application. */
+    payment_method: string | null;
     created_at: string;
     correction: { reason: string; staff: string | null; at: string } | null;
 };
