@@ -18,6 +18,10 @@ enum RechargeStatus {
   /// Paiement refusé, abandonné ou expiré.
   declined,
 
+  /// Pas de réponse de l'opérateur à la fin du suivi : le crédit arrivera
+  /// s'il confirme plus tard.
+  unconfirmed,
+
   /// Erreur technique.
   failure,
 }

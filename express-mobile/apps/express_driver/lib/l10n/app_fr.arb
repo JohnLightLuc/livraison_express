@@ -377,6 +377,7 @@
     }
   },
   "rechargeDeclined": "Le paiement n'a pas abouti. Votre crédit n'a pas changé.",
+  "rechargeUnconfirmed": "L'opérateur n'a pas encore confirmé le paiement. Si vous avez payé, votre crédit sera ajouté dès sa confirmation : vérifiez votre solde.",
   "rechargeUnavailable": "Le paiement est indisponible pour le moment. Essayez un autre opérateur ou appelez-nous.",
   "rechargeWaitingTitle": "Terminez votre paiement",
   "rechargeWaitingNote": "Validez le paiement sur la page ouverte, puis revenez ici. Votre crédit est ajouté dès que l'opérateur le confirme, même si vous fermez cette fenêtre.",

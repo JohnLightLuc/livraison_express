@@ -62,5 +62,7 @@ class RechargeRepositoryImpl implements RechargeRepository {
   @override
   Stream<PaymentStatus> watchPayment(String paymentId) => _payments
       .watch(paymentId)
-      .map((p) => PaymentStatus.fromCode(p.status) ?? PaymentStatus.pending);
+      .map((p) => PaymentStatus.fromCode(p.status) ?? PaymentStatus.pending)
+      // Un refus du serveur termine le suivi sans résultat, comme la fin des relectures.
+      .handleError((Object _) {});
 }

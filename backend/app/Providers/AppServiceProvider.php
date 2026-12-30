@@ -12,8 +12,7 @@ use App\Models\Dispute;
 use App\Models\DriverDocument;
 use App\Models\Staff;
 use App\Models\User;
-use App\Services\Payments\JekoGateway;
-use App\Services\Payments\SimulatorGateway;
+use App\Services\Payments\Payments;
 use App\Services\Push\DeliveryNotifier;
 use App\Services\Push\FcmPushSender;
 use App\Services\Push\LogPushSender;
@@ -56,13 +55,7 @@ class AppServiceProvider extends ServiceProvider
             default => throw new RuntimeException("Pilote de notifications inconnu : {$driver}"),
         });
 
-        $this->app->bind(PaymentGateway::class, fn () => match ($driver = config('express.payments.driver')) {
-            JekoGateway::NAME => JekoGateway::fromConfig(config('express.payments.jeko')),
-            SimulatorGateway::NAME => $this->app->isProduction()
-                ? throw new RuntimeException('Le simulateur de paiement est interdit en production')
-                : new SimulatorGateway,
-            default => throw new RuntimeException("Pilote de paiement inconnu : {$driver}"),
-        });
+        $this->app->bind(PaymentGateway::class, fn () => Payments::gateway((string) config('express.payments.driver')));
 
         $this->app->bind(RouteProvider::class, function () {
             $estimate = $this->app->make(EstimatedRouteProvider::class);

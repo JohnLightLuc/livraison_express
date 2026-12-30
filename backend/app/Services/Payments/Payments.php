@@ -13,6 +13,7 @@ use App\Services\DriverCredit;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 /** Recharges payées en ligne (docs/REGLES.md, section 3.1). */
@@ -23,23 +24,44 @@ class Payments
 
     public function __construct(private DriverCredit $credit) {}
 
+    /** Vrai seulement si le prestataire configuré est utilisable (pilote connu et configuration complète). */
     public static function available(): bool
     {
-        return match (config('express.payments.driver')) {
-            JekoGateway::NAME => true,
-            SimulatorGateway::NAME => ! app()->isProduction(),
-            default => false,
+        try {
+            self::gateway((string) config('express.payments.driver'));
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Prestataire désigné par son nom. Un paiement en attente est toujours vérifié auprès du
+     * prestataire qui l'a créé, même si le pilote configuré a changé depuis.
+     */
+    public static function gateway(string $name): PaymentGateway
+    {
+        return match ($name) {
+            JekoGateway::NAME => JekoGateway::fromConfig((array) config('express.payments.jeko')),
+            SimulatorGateway::NAME => app()->isProduction()
+                ? throw new RuntimeException('Le simulateur de paiement est interdit en production')
+                : new SimulatorGateway,
+            default => throw new RuntimeException("Pilote de paiement inconnu : {$name}"),
         };
     }
 
     /** @return array{Payment, string} Le paiement et l'adresse de la page où payer */
     public function start(User $driver, int $amount, PaymentMethod $method): array
     {
-        if (! self::available()) {
+        try {
+            $gateway = self::gateway((string) config('express.payments.driver'));
+        } catch (Throwable $e) {
+            Log::error('Paiement mobile mal configuré', ['error' => $e->getMessage()]);
+
             throw $this->unavailable();
         }
 
-        $gateway = app(PaymentGateway::class);
         $payment = new Payment(['amount' => $amount, 'method' => $method, 'provider' => $gateway->name(), 'status' => PaymentStatus::Pending]);
         $payment->driver()->associate($driver)->save();
 
@@ -70,7 +92,7 @@ class Payments
         }
 
         try {
-            return $this->settle($payment, app(PaymentGateway::class)->status($payment));
+            return $this->settle($payment, self::gateway($payment->provider)->status($payment));
         } catch (Throwable $e) {
             Log::warning('État du paiement inconnu', ['payment' => $payment->id, 'error' => $e->getMessage()]);
 

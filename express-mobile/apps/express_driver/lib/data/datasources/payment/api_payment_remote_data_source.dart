@@ -19,6 +19,10 @@ class ApiPaymentRemoteDataSource implements PaymentRemoteDataSource {
     this._live = const PollingLiveUpdatesDataSource(),
   });
 
+  static const int _clientError = 400;
+  static const int _serverError = 500;
+  static const Set<int> _retryable = {408, 429};
+
   final Dio _dio;
   final LiveUpdatesDataSource _live;
 
@@ -61,8 +65,16 @@ class ApiPaymentRemoteDataSource implements PaymentRemoteDataSource {
         final payment = _payment(response);
         yield payment;
         if (payment.status != PaymentStatus.pending.code) return;
-      } on DioException {
-        // Réseau coupé pendant le passage chez l'opérateur : on relira.
+      } on DioException catch (e) {
+        // Réseau coupé pendant le passage chez l'opérateur, serveur occupé : on relira.
+        // Un refus (session expirée, paiement introuvable) ne changera pas : on arrête.
+        final status = e.response?.statusCode;
+        if (status != null &&
+            status >= _clientError &&
+            status < _serverError &&
+            !_retryable.contains(status)) {
+          rethrow;
+        }
         continue;
       }
     }

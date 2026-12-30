@@ -103,6 +103,46 @@ void main() {
   );
 
   blocTest<RechargeBloc, RechargeState>(
+    'pendant la création du paiement, le formulaire est figé : un seul paiement part',
+    build: () {
+      final created = Completer<Result<String>>();
+      when(() => pay(any())).thenAnswer((_) => created.future);
+      addTearDown(() => created.complete(const Success('p1')));
+      return build();
+    },
+    seed: () => filled,
+    act: (b) async {
+      b.add(const RechargeSubmitted());
+      await settle();
+      b
+        ..add(const RechargeAmountChanged(10000))
+        ..add(const RechargeMethodSelected('orange'))
+        ..add(const RechargeSubmitted());
+      await settle();
+    },
+    verify: (b) {
+      expect(b.state.status, RechargeStatus.starting);
+      expect(b.state.amount, 5000);
+      expect(b.state.methodId, 'wave');
+      verify(() => pay(any())).called(1);
+    },
+  );
+
+  blocTest<RechargeBloc, RechargeState>(
+    'suivi terminé sans réponse de l’opérateur : l’attente s’arrête',
+    build: build,
+    seed: () => filled,
+    act: (b) async {
+      b.add(const RechargeSubmitted());
+      await settle();
+      payment.add(PaymentStatus.pending);
+      await payment.close();
+      await settle();
+    },
+    verify: (b) => expect(b.state.status, RechargeStatus.unconfirmed),
+  );
+
+  blocTest<RechargeBloc, RechargeState>(
     'paiement refusé : le livreur peut réessayer',
     build: build,
     seed: () => filled,

@@ -149,4 +149,17 @@ void main() {
     ]);
     expect(server.requests, hasLength(3));
   });
+
+  test(
+    'refus du serveur (session expirée) : le suivi s’arrête aussitôt',
+    () async {
+      server
+        ..on('GET driver/payments/p1', payment('pending'))
+        ..on('GET driver/payments/p1', <String, Object>{}, status: 401);
+      expect(await repository.watchPayment('p1').toList(), [
+        PaymentStatus.pending,
+      ]);
+      expect(server.requests, hasLength(2));
+    },
+  );
 }

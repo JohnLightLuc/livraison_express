@@ -17,6 +17,9 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
   static const String _accountType = 'driver';
   static const String _deviceName = 'Express livreur';
   static const String _countryPrefix = '+225';
+  static const String _documentLocked = 'document_locked';
+  static const int _accountReads = 3;
+  static const Duration _accountReadRetry = Duration(seconds: 1);
 
   final Dio _dio;
 
@@ -93,8 +96,22 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
     required String photoPath,
     String? expiryDate,
   }) async {
-    await _uploadDocument(documentCode, photoPath, expiryDate);
-    return fetchAccount();
+    try {
+      await _uploadDocument(documentCode, photoPath, expiryDate);
+    } on DioException catch (e) {
+      // Déjà reçu : un envoi précédent a abouti mais sa confirmation s'est perdue.
+      final body = e.response?.data;
+      if (body is! Map || body['code'] != _documentLocked) rethrow;
+    }
+    // Le document est envoyé : une relecture manquée ne doit pas passer pour un échec.
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await fetchAccount();
+      } on NetworkException {
+        if (attempt >= _accountReads) rethrow;
+        await Future<void>.delayed(_accountReadRetry);
+      }
+    }
   }
 
   /// Le serveur valide les dossiers lui-même : on relit simplement le statut.

@@ -18,6 +18,9 @@ class FakeServer implements HttpClientAdapter {
   RequestOptions? last;
   final List<RequestOptions> requests = [];
 
+  /// Réponse propre à un chemin, prioritaire sur [status] et [body].
+  final Map<String, (int, Object)> byPath = {};
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -32,9 +35,10 @@ class FakeServer implements HttpClientAdapter {
         reason: 'hors ligne',
       );
     }
+    final (code, content) = byPath[options.path] ?? (status, body);
     return ResponseBody.fromString(
-      jsonEncode(body),
-      status,
+      jsonEncode(content),
+      code,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -139,6 +143,40 @@ void main() {
       expect(form.fields.single.value, '2030-05-09');
     },
   );
+
+  test(
+    'document déjà reçu (confirmation perdue) : succès, le compte est relu',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('express');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final photo = File('${dir.path}/permis.jpg')..writeAsBytesSync([1, 2, 3]);
+      server.byPath['driver/documents/license'] = (
+        409,
+        {'code': 'document_locked', 'message': 'Déjà en vérification.'},
+      );
+      server.body = {'data': user('pending_review', first: 'Kouassi')};
+      final account = await source.replaceDocument(
+        documentCode: 'license',
+        photoPath: photo.path,
+      );
+      expect(account.statusCode, 'pending');
+      expect(server.last!.path, 'me');
+    },
+  );
+
+  test('autre refus du document : l’erreur remonte', () async {
+    final dir = Directory.systemTemp.createTempSync('express');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final photo = File('${dir.path}/permis.jpg')..writeAsBytesSync([1, 2, 3]);
+    server.byPath['driver/documents/license'] = (
+      409,
+      {'code': 'not_driver', 'message': 'Non.'},
+    );
+    await expectLater(
+      source.replaceDocument(documentCode: 'license', photoPath: photo.path),
+      throwsA(isA<DioException>()),
+    );
+  });
 
   test('jeton refusé (401) : SessionExpiredException', () async {
     server

@@ -21,17 +21,20 @@ class RechargeBloc extends Bloc<RechargeEvent, RechargeState> {
   RechargeBloc(this._readOptions, this._pay, this._watchPayment)
     : super(const RechargeState()) {
     on<RechargeStarted>(_onStarted, transformer: droppable());
-    on<RechargeAmountChanged>(
-      (event, emit) => emit(state.withAmount(event.amount)),
-    );
-    on<RechargeMethodSelected>(
-      (event, emit) => emit(
+    // Pendant un paiement, le formulaire est figé : un changement rendrait le
+    // bouton Payer et créerait un second paiement.
+    on<RechargeAmountChanged>((event, emit) {
+      if (!_paying) emit(state.withAmount(event.amount));
+    });
+    on<RechargeMethodSelected>((event, emit) {
+      if (_paying) return;
+      emit(
         state.copyWith(
           status: RechargeStatus.editing,
           methodId: event.methodId,
         ),
-      ),
-    );
+      );
+    });
     on<RechargeSubmitted>(_onSubmitted, transformer: restartable());
     on<RechargeAbandoned>(
       (event, emit) => emit(state.copyWith(status: RechargeStatus.editing)),
@@ -39,6 +42,10 @@ class RechargeBloc extends Bloc<RechargeEvent, RechargeState> {
   }
 
   final ReadRechargeOptionsUseCase _readOptions;
+
+  bool get _paying =>
+      state.status == RechargeStatus.starting ||
+      state.status == RechargeStatus.waiting;
   final PayRechargeUseCase _pay;
   final WatchPaymentUseCase _watchPayment;
 
@@ -76,6 +83,10 @@ class RechargeBloc extends Bloc<RechargeEvent, RechargeState> {
           _watchPayment(value),
           onData: (status) => _onPaymentStatus(status, emit),
         );
+        // Suivi terminé sans réponse de l'opérateur : on ne laisse pas l'attente tourner.
+        if (!emit.isDone && state.status == RechargeStatus.waiting) {
+          emit(state.copyWith(status: RechargeStatus.unconfirmed));
+        }
       case ErrorResult(:final failure):
         emit(state.copyWith(status: RechargeStatus.failure, failure: failure));
     }

@@ -33,6 +33,7 @@ class RechargeOnlineForm extends HookWidget {
     final amount = state.amount;
     final message = switch (state.status) {
       RechargeStatus.declined => l10n.rechargeDeclined,
+      RechargeStatus.unconfirmed => l10n.rechargeUnconfirmed,
       RechargeStatus.failure => switch (state.failure) {
         ServerFailure() => l10n.rechargeUnavailable,
         final failure? => failure.localized(l10n),
@@ -48,6 +49,7 @@ class RechargeOnlineForm extends HookWidget {
         AppTextField(
           label: l10n.rechargeAmountLabel,
           controller: controller,
+          enabled: state.status != RechargeStatus.starting,
           keyboardType: TextInputType.number,
           errorText: state.isAmountRefused
               ? l10n.rechargeAmountRange(

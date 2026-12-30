@@ -243,6 +243,31 @@ class DriverPaymentTest extends TestCase
         $this->assertSame(5000, $this->balance());
     }
 
+    public function test_a_pending_payment_is_checked_with_the_gateway_that_created_it(): void
+    {
+        $payment = $this->jekoPayment();
+        // Le paiement en ligne est coupé pendant que le paiement attend sa confirmation.
+        config(['express.payments.driver' => null]);
+        Http::fake(['*/partner_api/payment_requests/'.self::PROVIDER_ID => Http::response(
+            ['status' => 'success', 'transaction' => ['amount' => ['amount' => 500000, 'currency' => 'XOF']]],
+        )]);
+
+        $this->app->call([new CheckPayment($payment), 'handle']);
+
+        $this->assertSame(PaymentStatus::Succeeded, $payment->refresh()->status);
+        $this->assertSame(5000, $this->balance());
+    }
+
+    public function test_an_incomplete_jeko_configuration_hides_online_payment(): void
+    {
+        $this->useJeko();
+        config(['express.payments.jeko.webhook_secret' => '']);
+
+        $this->getJson('/api/v1/driver/config')->assertOk()->assertJsonPath('recharge.online', null);
+        $this->pay()->assertStatus(503)->assertJsonPath('code', 'payment_unavailable');
+        $this->assertDatabaseCount('payments', 0);
+    }
+
     public function test_an_unfinished_payment_is_checked_again_later(): void
     {
         $payment = $this->jekoPayment();
