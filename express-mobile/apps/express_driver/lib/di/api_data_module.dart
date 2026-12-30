@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,7 @@ import '../data/datasources/push/mock_device_remote_data_source.dart';
 import '../data/datasources/push/push_data_source.dart';
 import '../data/local/session_guard.dart';
 import '../data/local/session_store.dart';
+import '../l10n/generated/app_localizations.dart';
 import 'api_config.dart';
 import 'bearer_token_interceptor.dart';
 import 'realtime_config.dart';
@@ -80,7 +82,13 @@ abstract class ApiDataModule {
 
   /// Position GPS de l'appareil.
   @lazySingleton
-  PositionDataSource get position => const GeolocatorPositionDataSource();
+  PositionDataSource get position {
+    final l10n = lookupAppLocalizations(const Locale('fr'));
+    return GeolocatorPositionDataSource(
+      noticeTitle: l10n.trackingNoticeTitle,
+      noticeText: l10n.trackingNoticeText,
+    );
+  }
 
   /// Distribution des courses.
   @lazySingleton

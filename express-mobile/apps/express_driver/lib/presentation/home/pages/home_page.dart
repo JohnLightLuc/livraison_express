@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../../../l10n/l10n_x.dart';
 import '../../common/failure_message_x.dart';
@@ -18,7 +19,7 @@ import '../../dispatch/widgets/settlement_panel.dart';
 import '../widgets/home_greeting.dart';
 
 /// Carte du livreur : disponibilité, demandes de course et course en cours.
-class HomePage extends StatelessWidget {
+class HomePage extends HookWidget {
   /// Chemin de la route.
   static const path = '/home';
 
@@ -33,6 +34,12 @@ class HomePage extends StatelessWidget {
     final l10n = context.l10n;
     final media = MediaQuery.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    // De retour au premier plan : l'écoute a pu s'arrêter pendant l'absence.
+    useOnAppLifecycleStateChange((_, current) {
+      if (current == AppLifecycleState.resumed) {
+        context.read<DispatchBloc>().add(const DispatchStarted());
+      }
+    });
     return AppSystemOverlay(
       onDark: dark,
       child: BlocConsumer<DispatchBloc, DispatchState>(

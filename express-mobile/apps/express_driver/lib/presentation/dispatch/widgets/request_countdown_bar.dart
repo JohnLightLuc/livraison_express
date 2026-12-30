@@ -21,8 +21,11 @@ class RequestCountdownBar extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Un délai réel, pas une animation décorative : il ne doit pas être
+    // raccourci quand le système réduit les animations (accessibilité).
     final controller = useAnimationController(
       duration: Duration(seconds: seconds),
+      animationBehavior: AnimationBehavior.preserve,
     );
     useEffect(() {
       controller
