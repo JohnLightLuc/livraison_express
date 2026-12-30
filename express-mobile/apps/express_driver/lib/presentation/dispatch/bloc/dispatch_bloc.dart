@@ -128,6 +128,11 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
     } finally {
       _listening = false;
     }
+    // L'écoute s'est arrêtée sur une erreur : le livreur n'est plus en ligne,
+    // l'interrupteur doit le montrer.
+    if (!emit.isDone && state.status == DispatchStatus.failure) {
+      emit(DispatchState(hasInsulatedBag: bag));
+    }
   }
 
   Future<void> _watch(Emitter<DispatchState> emit, bool bag) =>

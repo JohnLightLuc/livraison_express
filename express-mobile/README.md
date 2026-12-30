@@ -9,8 +9,8 @@ Monorepo Melos (pub workspace) des deux applications Express (livraison à prix 
 | `packages/core` | `Result`, `Failure`, `UseCase`, statuts de compte, utilitaires (téléphone, FCFA) |
 | `packages/design_system` | Tokens (clair/sombre), thème, animations, atoms/molecules/organisms |
 
-Le backend n'est pas opérationnel : **toutes les sources de données sont simulées** (`Mock*DataSource`).
-Brancher l'API réelle = ajouter une `Remote*DataSource`, sans toucher au domain ni à la présentation.
+Les apps parlent à l'API Express quand `API_BASE_URL` est défini (`Api*DataSource`), sinon elles utilisent les
+sources simulées (`Mock*DataSource`). Le choix se fait dans `di/api_data_module.dart`.
 Les règles d'architecture (Bloc, une déclaration par fichier, pas de texte en dur…) sont dans [CLAUDE.md](CLAUDE.md)
 et vérifiées par `tool/arch_check.dart`.
 
@@ -23,7 +23,52 @@ melos run gate       # gen + format + analyze + arch + test
 melos run run:client # ou run:driver
 ```
 
+## Configuration
+
+Les clés sont passées avec `--dart-define-from-file`. Les fichiers `env/secrets*.json` ne sont pas versionnés :
+copier `env/secrets.example.json` en `env/secrets.json` et renseigner les valeurs.
+
+| Fichier | Contenu |
+|---|---|
+| `env/secrets.json` | API de production (`https://api-express.ochantier.ci/api/v1/`) et `GOOGLE_MAPS_API_KEY` |
+| `env/secrets.local.json` | API locale (`http://10.0.2.2:8000/api/v1/` depuis l'émulateur Android) et Reverb |
+
+## Construire les APK
+
+Depuis `express-mobile/`, avec `env/secrets.json` en place :
+
+```
+melos run build:apk      # les deux apps
+melos run build:client   # app client seule
+melos run build:driver   # app livreur seule
+```
+
+Ou directement avec Flutter :
+
+```
+cd apps/express_client
+flutter build apk --release -t lib/main_prod.dart --dart-define-from-file=../../env/secrets.json
+
+cd apps/express_driver
+flutter build apk --release -t lib/main_prod.dart --dart-define-from-file=../../env/secrets.json
+```
+
+Les APK sont produits dans `apps/<app>/build/app/outputs/flutter-apk/app-release.apk`.
+
+- Un APK par architecture (fichiers plus légers) : ajouter `--split-per-abi`.
+- Pour le Play Store, produire un bundle : `flutter build appbundle --release` avec les mêmes options
+  (sortie dans `build/app/outputs/bundle/release/app-release.aab`).
+- Installer sur un appareil branché : `flutter install --release` depuis le dossier de l'app,
+  ou `adb install -r build/app/outputs/flutter-apk/app-release.apk`.
+
+> **Signature** : la configuration `release` signe encore avec la clé de debug
+> (`android/app/build.gradle.kts`). C'est suffisant pour tester, mais une clé de signature dédiée
+> est obligatoire avant toute publication sur le Play Store.
+
 ## Numéros de test (mocks)
+
+Valables seulement sans `API_BASE_URL` (sources simulées). Avec l'API, le code SMS est envoyé par le serveur.
+
 
 Code SMS : `0000` refusé, tout autre code à 4 chiffres accepté.
 
@@ -35,7 +80,7 @@ Code SMS : `0000` refusé, tout autre code à 4 chiffres accepté.
 | `13` | trop de demandes | trop de demandes |
 | autre | nouveau client (inscription : nom, prénom) | nouveau livreur (inscription : infos puis documents → page « en validation ») |
 
-En debug, la page « en validation » propose un bouton **Simuler la validation** qui active le compte.
+La page « en validation » se rafraîchit seule (notification, tirer pour actualiser ou bouton **Vérifier mon dossier**).
 
 ## Modules livrés
 

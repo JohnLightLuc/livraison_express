@@ -422,6 +422,22 @@ void main() {
   );
 
   blocTest<DispatchBloc, DispatchState>(
+    'l’écoute arrêtée sur une erreur montre le livreur hors ligne',
+    build: build,
+    act: (b) async {
+      b.add(const DispatchOnlineToggled(true));
+      await Future<void>.delayed(wait);
+      requests.add(const ErrorResult(ForbiddenFailure()));
+      await requests.close();
+    },
+    wait: wait,
+    verify: (b) {
+      expect(b.state.status, DispatchStatus.offline);
+      expect(b.state.isOnline, isFalse);
+    },
+  );
+
+  blocTest<DispatchBloc, DispatchState>(
     'une coupure pendant la course garde la course affichée',
     build: () {
       when(() => resume(any())).thenAnswer(

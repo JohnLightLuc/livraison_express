@@ -70,7 +70,7 @@ class SettingsCatalog
                 'location_ttl_s' => $number('Position du livreur valable', 's', 30, 900),
             ]],
             'delivery' => ['label' => 'Remise et litiges', 'settings' => [
-                'geofence_m' => $number('Distance maximale à la remise', 'm', 20, 2000),
+                'geofence_m' => $number('Distance maximale à la remise', 'm', 20, 100000, 'Au-delà, le livreur ne peut pas confirmer la livraison. 100 000 m = 100 km.'),
                 'dispute_window_h' => $number('Délai pour ouvrir un litige', 'h', 1, 720),
                 'proof_code' => ['label' => 'Demander un code de remise'],
             ]],

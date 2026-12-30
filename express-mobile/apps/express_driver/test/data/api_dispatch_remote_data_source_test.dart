@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:express_driver/data/datasources/job/api_dispatch_remote_data_source.dart';
 import 'package:express_driver/data/datasources/job/api_wallet_remote_data_source.dart';
 import 'package:express_driver/data/datasources/job/insufficient_credit_exception.dart';
@@ -12,8 +13,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/routed_server.dart';
 
 class FakePosition implements PositionDataSource {
+  int released = 0;
+
   @override
   Future<GeoPointModel> current() async => const GeoPointModel(5.35, -4.02);
+
+  @override
+  Future<void> release() async => released++;
 }
 
 Map<String, dynamic> request(int id, {int? myOffer, int respondIn = 30}) => {
@@ -80,6 +86,75 @@ void main() {
         expect((last.data as Map<String, dynamic>)['online'], false);
       },
     );
+  });
+
+  group('écoute', () {
+    bool offline(RequestOptions r) =>
+        r.path == 'driver/availability' &&
+        (r.data as Map<String, dynamic>)['online'] == false;
+
+    test(
+      'une écoute remplacée s’arrête sans repasser le livreur hors ligne',
+      () async {
+        server
+          ..on('PUT driver/availability', <String, dynamic>{})
+          ..on('GET driver/requests', {'data': <Object>[]})
+          ..on('PUT driver/location', <String, dynamic>{});
+        final position = FakePosition();
+        final source = ApiDispatchRemoteDataSource(
+          server.dio(),
+          position,
+          pollEvery: poll,
+        );
+        final old = source.watchRequests(insulatedBag: false).listen((_) {});
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final next = source.watchRequests(insulatedBag: false).listen((_) {});
+        await old.cancel();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(server.requests.where(offline), isEmpty);
+        expect(position.released, 0);
+
+        await next.cancel();
+        expect(server.requests.where(offline), hasLength(1));
+        expect(position.released, 1);
+      },
+    );
+
+    test('une panne passagère du serveur ne coupe pas l’écoute', () async {
+      server
+        ..on('PUT driver/availability', <String, dynamic>{})
+        ..on('GET driver/requests', {'message': ''}, status: 503)
+        ..on('GET driver/requests', {
+          'data': [request(7)],
+        })
+        ..on('PUT driver/location', <String, dynamic>{});
+      final source = ApiDispatchRemoteDataSource(
+        server.dio(),
+        FakePosition(),
+        pollEvery: poll,
+      );
+      final first = await source.watchRequests(insulatedBag: false).first;
+      expect(first.id, '7');
+    });
+
+    test('un refus du serveur arrête l’écoute et repasse hors ligne', () async {
+      server
+        ..on('PUT driver/availability', <String, dynamic>{})
+        ..on('GET driver/requests', {'message': ''}, status: 403);
+      final position = FakePosition();
+      final source = ApiDispatchRemoteDataSource(
+        server.dio(),
+        position,
+        pollEvery: poll,
+      );
+      await expectLater(
+        source.watchRequests(insulatedBag: false),
+        emitsError(isA<DioException>()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(server.requests.where(offline), hasLength(1));
+      expect(position.released, 1);
+    });
   });
 
   group('course', () {

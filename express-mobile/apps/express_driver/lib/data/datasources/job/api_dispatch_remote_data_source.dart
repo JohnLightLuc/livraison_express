@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import '../../mappers/polyline_decoder.dart';
@@ -40,6 +42,7 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
   static const int _metersPerKm = 1000;
   static const int _defaultChooseSeconds = 120;
   static const int _conflict = 409;
+  static const int _serverError = 500;
   static const Set<String> _closedStatuses = {'cancelled', 'disputed'};
   static const int _secondsPerMinute = 60;
   static const Set<String> _chosenStatuses = {
@@ -63,37 +66,87 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
 
   final Map<String, String> _stages = {};
 
+  /// Numéro de l'écoute en cours.
+  int _generation = 0;
+
   @override
-  Stream<JobRequestModel> watchRequests({required bool insulatedBag}) async* {
-    final here = await _position.current();
-    await _send(
-      () => _dio.put<void>(
-        'driver/availability',
-        data: {
-          'online': true,
-          'lat': here.latitude,
-          'lng': here.longitude,
-          'insulated_bag': insulatedBag,
-        },
-      ),
-    );
-    try {
-      while (true) {
-        final data = await _send(
-          () => _dio.get<Map<String, dynamic>>('driver/requests'),
+  Stream<JobRequestModel> watchRequests({required bool insulatedBag}) {
+    // Une nouvelle écoute remplace la précédente : l'ancienne boucle s'arrête
+    // sans repasser le livreur hors ligne.
+    final generation = ++_generation;
+    var listening = true;
+    bool current() => listening && generation == _generation;
+    late final StreamController<JobRequestModel> controller;
+
+    Future<void> run() async {
+      try {
+        final here = await _position.current();
+        if (!current()) return;
+        await _send(
+          () => _dio.put<void>(
+            'driver/availability',
+            data: {
+              'online': true,
+              'lat': here.latitude,
+              'lng': here.longitude,
+              'insulated_bag': insulatedBag,
+            },
+          ),
         );
-        for (final item in data['data'] as List<dynamic>) {
-          final request = item as Map<String, dynamic>;
-          // Une offre déjà envoyée attend le choix du client.
-          if (request['my_offer'] != null) continue;
-          yield _request(request);
+        while (current()) {
+          final requests = await _readRequests();
+          if (!current()) break;
+          for (final request in requests) {
+            controller.add(request);
+          }
+          // Reverb ou la push réveillent tout de suite ; sinon, relecture au délai.
+          await _live.wait(_nextPoll);
+          if (!current()) break;
+          await _locate();
         }
-        // Reverb ou la push réveillent tout de suite ; sinon, relecture au délai.
-        await _live.wait(_nextPoll);
-        await _locate();
+      } on Object catch (error, stack) {
+        if (current()) {
+          listening = false;
+          controller.addError(error, stack);
+          unawaited(controller.close());
+          // L'écoute s'arrête : le serveur ne doit plus proposer de course.
+          await _goOffline();
+        }
+      } finally {
+        if (current()) await controller.close();
       }
-    } finally {
-      await _goOffline();
+    }
+
+    controller = StreamController<JobRequestModel>(
+      onListen: run,
+      onCancel: () async {
+        if (!listening) return;
+        final replaced = generation != _generation;
+        listening = false;
+        if (!replaced) await _goOffline();
+      },
+    );
+    return controller.stream;
+  }
+
+  /// Demandes sans offre envoyée ; une coupure ou une panne passagère du
+  /// serveur donne une liste vide et la boucle continue.
+  Future<List<JobRequestModel>> _readRequests() async {
+    try {
+      final data = await _send(
+        () => _dio.get<Map<String, dynamic>>('driver/requests'),
+      );
+      return [
+        for (final item in data['data'] as List<dynamic>? ?? const [])
+          // Une offre déjà envoyée attend le choix du client.
+          if ((item as Map<String, dynamic>)['my_offer'] == null)
+            _request(item),
+      ];
+    } on NetworkException {
+      return const [];
+    } on DioException catch (e) {
+      if ((e.response?.statusCode ?? 0) >= _serverError) return const [];
+      rethrow;
     }
   }
 
@@ -322,6 +375,7 @@ class ApiDispatchRemoteDataSource implements DispatchRemoteDataSource {
   }
 
   Future<void> _goOffline() async {
+    await _position.release();
     try {
       await _dio.put<void>('driver/availability', data: {'online': false});
     } on Object {

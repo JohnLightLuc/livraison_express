@@ -58,6 +58,15 @@ melos:
     run:driver:
       description: Lance l'app livreur.
       run: cd apps/express_driver && flutter run -t lib/main_dev.dart --dart-define-from-file=../../env/secrets.json
+    build:client:
+      description: APK release de l'app client (API de production).
+      run: cd apps/express_client && flutter build apk --release -t lib/main_prod.dart --dart-define-from-file=../../env/secrets.json
+    build:driver:
+      description: APK release de l'app livreur (API de production).
+      run: cd apps/express_driver && flutter build apk --release -t lib/main_prod.dart --dart-define-from-file=../../env/secrets.json
+    build:apk:
+      description: APK release des deux apps.
+      run: melos run build:client && melos run build:driver
     clean:
       description: Nettoie les builds.
       exec: flutter clean
