@@ -7,6 +7,7 @@ return [
     ],
 
     'otp' => [
+        'default_code' => env('OTP_DEFAULT_CODE'), // Code fixe, pris en compte seulement en local et en staging
         'ttl_seconds' => 300,
         'resend_seconds' => 60,
         'max_attempts' => 5,

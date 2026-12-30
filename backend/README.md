@@ -19,6 +19,7 @@ php artisan test
 ```
 
 En local, les SMS (dont les codes de connexion) sont écrits dans `storage/logs/laravel.log`.
+En local et en staging (`APP_ENV=staging`), `OTP_DEFAULT_CODE=1234` remplace le code aléatoire par un code fixe à 4 chiffres. La variable est ignorée dans les autres environnements, dont la production.
 Comptes de démonstration : client `0700000001`, livreur `0700000002`.
 
 Les photos sont acceptées jusqu'à 8 Mo : `upload_max_filesize` et `post_max_size` de PHP doivent valoir au moins `10M`.

@@ -179,6 +179,37 @@ class OtpLoginTest extends TestCase
         $this->verify($this->sms->lastCode())->assertOk()->assertJsonPath('user.block.reason', 'fraud');
     }
 
+    public function test_staging_uses_the_configured_default_code(): void
+    {
+        config(['express.otp.default_code' => '0427']);
+        $this->app['env'] = 'staging';
+        $this->requestCode()->assertAccepted();
+
+        $this->assertSame('0427', $this->sms->lastCode());
+        $this->verify('0427')->assertOk();
+    }
+
+    public function test_the_default_code_is_ignored_in_production(): void
+    {
+        config(['express.otp.default_code' => 'defaut']);
+        $this->app['env'] = 'production';
+
+        $this->requestCode()->assertAccepted();
+
+        $this->assertMatchesRegularExpression('/^\d{4}$/', $this->sms->lastCode());
+    }
+
+    public function test_a_malformed_default_code_is_refused(): void
+    {
+        config(['express.otp.default_code' => '12']);
+        $this->app['env'] = 'staging';
+
+        $this->requestCode()->assertInternalServerError();
+
+        $this->assertSame([], $this->sms->sent);
+        $this->assertDatabaseCount('otp_codes', 0);
+    }
+
     public function test_logout_revokes_only_the_current_token(): void
     {
         $user = User::factory()->create();

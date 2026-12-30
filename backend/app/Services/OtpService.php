@@ -6,7 +6,9 @@ use App\Contracts\SmsSender;
 use App\Enums\AccountType;
 use App\Exceptions\DomainException;
 use App\Models\OtpCode;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
+use RuntimeException;
 
 class OtpService
 {
@@ -17,7 +19,7 @@ class OtpService
         // Le verrou empêche deux requêtes simultanées de contourner les limites d'envoi.
         $code = Cache::lock("otp:{$phone}", 10)->block(5, function () use ($phone, $type) {
             $this->ensureNotThrottled($phone);
-            $code = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+            $code = $this->defaultCode() ?? str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
 
             OtpCode::create([
                 'phone' => $phone,
@@ -51,6 +53,22 @@ class OtpService
         return $counted === 1
             && hash_equals($otp->code_hash, $this->hash($code))
             && OtpCode::whereKey($otp->id)->whereNull('consumed_at')->update(['consumed_at' => now()]) === 1;
+    }
+
+    /** Code fixe pour les essais. Ignoré hors local et staging : il ouvrirait tous les comptes. */
+    private function defaultCode(): ?string
+    {
+        $code = (string) config('express.otp.default_code');
+
+        if ($code === '' || ! App::environment('local', 'staging')) {
+            return null;
+        }
+
+        if (preg_match('/^\d{4}$/D', $code) !== 1) {
+            throw new RuntimeException('OTP_DEFAULT_CODE doit contenir exactement 4 chiffres.');
+        }
+
+        return $code;
     }
 
     private function ensureNotThrottled(string $phone): void
