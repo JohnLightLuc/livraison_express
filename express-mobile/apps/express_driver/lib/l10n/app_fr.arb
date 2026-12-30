@@ -64,8 +64,6 @@
   "blockedBody": "L'équipe Express a bloqué votre compte. Vous ne pouvez plus recevoir de courses pour le moment.",
   "blockedReasonLabel": "Motif",
   "blockedContactTitle": "Pour en savoir plus, contactez Express",
-  "blockedContactPhone": "+225 00 00 00 00 00",
-  "blockedContactDetails": "support@express.ci · tous les jours, 8h à 20h",
   "blockedCall": "Appeler",
   "blockedWhatsapp": "WhatsApp",
   "signOut": "Se déconnecter",
@@ -195,6 +193,8 @@
   "pendingStepReceived": "Dossier reçu",
   "pendingStepReview": "Vérification des documents",
   "pendingStepActive": "Compte activé",
+  "pendingEta": "Délai habituel : moins de 24 h",
+  "pendingRefresh": "Vérifier mon dossier",
   "rejectedTitle": "Document\nà renvoyer",
   "rejectedBody": "Un ou plusieurs documents ont été refusés. Envoyez une nouvelle photo pour que nous poursuivions la vérification.",
   "rejectedReason": "Motif du refus : {reason}",
@@ -207,8 +207,6 @@
   },
   "rejectedSend": "Envoyer ce document",
   "rejectedSentToast": "Document envoyé, nous le vérifions.",
-  "pendingEta": "Délai habituel : moins de 24 h",
-  "pendingRefresh": "Vérifier mon dossier",
   "pendingApprovedToast": "Compte validé. Bienvenue !",
   "homeOfflineTitle": "Vous êtes hors ligne",
   "homeOfflineBody": "Passez en ligne pour recevoir des courses autour de vous.",
@@ -347,9 +345,58 @@
   "earningsHistory": "Derniers mouvements",
   "earningsTxRecharge": "Recharge",
   "earningsTxFee": "Frais de course",
-  "rechargeAgencyTitle": "Recharger à l'agence",
-  "rechargeAgencyNote": "Rendez-vous dans une agence Express, payez le montant de votre choix et donnez ce code. Votre crédit est ajouté dès que le paiement est enregistré.",
-  "rechargeAgencyCodeLabel": "Votre code livreur",
+  "rechargeOnlineTitle": "Payer dans l'application",
+  "rechargeAmountLabel": "Montant (F)",
+  "rechargeAmount": "{amount} F",
+  "@rechargeAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rechargeAmountRange": "Entrez un montant entre {minimum} F et {maximum} F.",
+  "@rechargeAmountRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "rechargeMethodLabel": "Payer avec",
+  "rechargePayEmpty": "Payer",
+  "rechargePay": "Payer {amount} F",
+  "@rechargePay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rechargeDeclined": "Le paiement n'a pas abouti. Votre crédit n'a pas changé.",
+  "rechargeUnavailable": "Le paiement est indisponible pour le moment. Essayez un autre opérateur ou appelez-nous.",
+  "rechargeWaitingTitle": "Terminez votre paiement",
+  "rechargeWaitingNote": "Validez le paiement sur la page ouverte, puis revenez ici. Votre crédit est ajouté dès que l'opérateur le confirme, même si vous fermez cette fenêtre.",
+  "rechargeAbandon": "Revenir au choix du montant",
+  "rechargeSuccessTitle": "Crédit rechargé",
+  "rechargeSuccessNote": "Votre paiement est confirmé et votre crédit est à jour.",
+  "rechargeClose": "Fermer",
+  "rechargeCallTitle": "Recharger par appel",
+  "rechargeCallNote": "Appelez-nous et donnez votre code livreur. Nous ajoutons votre crédit dès que votre paiement est reçu.",
+  "rechargeDepositNote": "Faites un dépôt sur l'un de ces numéros, puis appelez-nous avec votre code livreur et la référence du dépôt.",
+  "rechargeCodeLabel": "Votre code livreur",
+  "rechargeCall": "Appeler le {phone}",
+  "@rechargeCall": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "rechargePhoneMissing": "Le numéro à appeler n'est pas disponible. Vérifiez votre connexion et rouvrez cette fenêtre.",
   "proofTitle": "Preuve de livraison",
   "proofCodeLabel": "Code donné par le destinataire (4 chiffres)",
   "proofPhotoAdd": "Prendre une photo du colis",
@@ -377,7 +424,6 @@
   "appearanceHint": "Le thème clair est le plus lisible en plein soleil. Le thème sombre repose les yeux la nuit.",
   "helpTitle": "Aide et support",
   "helpIntro": "Une question ou un souci avec une course ? Écrivez-nous ou appelez-nous.",
-  "helpHours": "Tous les jours, de 8h à 20h",
   "helpCall": "Appeler le support",
   "helpWhatsapp": "Écrire sur WhatsApp",
   "helpEmail": "Envoyer un courriel",

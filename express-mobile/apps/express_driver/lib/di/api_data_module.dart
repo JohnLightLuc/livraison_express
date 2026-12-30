@@ -9,6 +9,9 @@ import 'package:realtime/realtime.dart';
 import '../data/datasources/auth/api_auth_remote_data_source.dart';
 import '../data/datasources/auth/auth_remote_data_source.dart';
 import '../data/datasources/auth/mock_auth_remote_data_source.dart';
+import '../data/datasources/config/api_config_remote_data_source.dart';
+import '../data/datasources/config/config_remote_data_source.dart';
+import '../data/datasources/config/mock_config_remote_data_source.dart';
 import '../data/datasources/history/api_history_remote_data_source.dart';
 import '../data/datasources/history/history_remote_data_source.dart';
 import '../data/datasources/history/mock_history_remote_data_source.dart';
@@ -23,6 +26,9 @@ import '../data/datasources/job/wallet_remote_data_source.dart';
 import '../data/datasources/live/live_updates_data_source.dart';
 import '../data/datasources/live/polling_live_updates_data_source.dart';
 import '../data/datasources/live/realtime_live_updates_data_source.dart';
+import '../data/datasources/payment/api_payment_remote_data_source.dart';
+import '../data/datasources/payment/mock_payment_remote_data_source.dart';
+import '../data/datasources/payment/payment_remote_data_source.dart';
 import '../data/datasources/push/api_device_remote_data_source.dart';
 import '../data/datasources/push/device_remote_data_source.dart';
 import '../data/datasources/push/firebase_push_data_source.dart';
@@ -100,6 +106,21 @@ abstract class ApiDataModule {
     LiveUpdatesDataSource live,
     MockWalletRemoteDataSource mock,
   ) => ApiConfig.hasServer ? ApiWalletRemoteDataSource(api, live: live) : mock;
+
+  /// Réglages publics : contacts et moyens de recharge.
+  @lazySingleton
+  ConfigRemoteDataSource configRemote(
+    @Named('api') Dio api,
+    MockConfigRemoteDataSource mock,
+  ) => ApiConfig.hasServer ? ApiConfigRemoteDataSource(api) : mock;
+
+  /// Recharges payées dans l'application.
+  @lazySingleton
+  PaymentRemoteDataSource paymentRemote(
+    @Named('api') Dio api,
+    LiveUpdatesDataSource live,
+    MockPaymentRemoteDataSource mock,
+  ) => ApiConfig.hasServer ? ApiPaymentRemoteDataSource(api, live: live) : mock;
 
   /// Historique des courses.
   @lazySingleton

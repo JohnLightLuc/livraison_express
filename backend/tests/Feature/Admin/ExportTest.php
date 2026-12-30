@@ -67,9 +67,9 @@ class ExportTest extends TestCase
 
         $rows = $this->export('credit');
 
-        $this->assertSame(['Date', 'Code livreur', 'Livreur', 'Mouvement', 'Montant', 'Agent', 'Motif', 'Commande'], $rows[0]);
+        $this->assertSame(['Date', 'Code livreur', 'Livreur', 'Mouvement', 'Montant', 'Agent', 'Référence du dépôt', 'Paiement en ligne', 'Motif', 'Commande'], $rows[0]);
         $this->assertSame(['2000', '-2000'], [$rows[1][4], $rows[2][4]]);
-        $this->assertSame([$staff->fullName(), 'Mauvais livreur'], [$rows[2][5], $rows[2][6]]);
+        $this->assertSame([$staff->fullName(), 'Mauvais livreur'], [$rows[2][5], $rows[2][8]]);
     }
 
     public function test_accounts_are_exported_without_dangerous_cells(): void

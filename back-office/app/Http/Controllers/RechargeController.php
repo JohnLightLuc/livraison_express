@@ -12,7 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-/** Recharges payées en espèces à l'agence. */
+/** Recharges par appel : le livreur donne son code et la référence de son dépôt Mobile Money. */
 class RechargeController extends Controller
 {
     /** Référence des recharges sans réponse, par code livreur : elle reste la même si l'envoi est répété. */
@@ -47,6 +47,7 @@ class RechargeController extends Controller
                 'code' => $code,
                 'amount' => $request->input('amount'),
                 'reference' => $reference,
+                'deposit_reference' => $request->input('deposit_reference'),
             ]);
         } catch (ActionRefused $exception) {
             if ($exception->errorCode !== 'reference_reused') {
@@ -54,7 +55,7 @@ class RechargeController extends Controller
             }
             $request->session()->put(self::PENDING, Arr::except($pending, $code));
 
-            throw new ActionRefused('L\'envoi précédent avait bien été enregistré, avec un autre montant. Vérifiez l\'historique avant de recommencer.');
+            throw new ActionRefused('L\'envoi précédent avait bien été enregistré, avec un autre montant ou un autre dépôt. Vérifiez l\'historique avant de recommencer.');
         }
         $request->session()->put(self::PENDING, Arr::except($pending, $code));
 

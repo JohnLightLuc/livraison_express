@@ -9,8 +9,8 @@ import 'wallet_event.dart';
 import 'wallet_state.dart';
 import 'wallet_status.dart';
 
-/// BLoC des gains : crédit prépayé et activité du jour. La recharge se fait
-/// en agence : le serveur crédite le compte et le portefeuille se met à jour.
+/// BLoC des gains : crédit prépayé et activité du jour. Après une
+/// recharge, le serveur crédite le compte et le portefeuille se met à jour.
 @singleton
 class WalletBloc extends Bloc<WalletEvent, WalletState> {
   /// Crée le BLoC ; ne reçoit que des use cases.

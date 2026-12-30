@@ -4,12 +4,15 @@ namespace Tests\Feature\Admin;
 
 use App\Enums\AccountStatus;
 use App\Enums\DocumentStatus;
+use App\Enums\PaymentStatus;
 use App\Enums\StaffRole;
 use App\Jobs\SendSms;
 use App\Models\AuditLog;
+use App\Models\Payment;
 use App\Models\Staff;
 use App\Models\User;
 use App\Services\DriverCredit;
+use App\Services\Payments\Payments;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +34,7 @@ class BackOfficeTest extends TestCase
 
     private function recharge(array $data)
     {
-        return $this->postJson('/api/v1/admin/recharges', ['reference' => (string) Str::uuid(), ...$data]);
+        return $this->postJson('/api/v1/admin/recharges', ['reference' => (string) Str::uuid(), 'deposit_reference' => Str::random(12), ...$data]);
     }
 
     public function test_driver_files_are_listed_and_searched(): void
@@ -110,7 +113,7 @@ class BackOfficeTest extends TestCase
         $this->getJson("/api/v1/admin/recharges/driver/{$code}")->assertOk()
             ->assertExactJson(['data' => ['code' => $code, 'name' => $driver->shortName(), 'status' => 'active', 'balance' => 0]]);
 
-        $data = ['code' => strtolower($code), 'amount' => 10000, 'reference' => (string) Str::uuid()];
+        $data = ['code' => strtolower($code), 'amount' => 10000, 'reference' => (string) Str::uuid(), 'deposit_reference' => 'mp 2612.1030-a7'];
         $this->recharge($data)->assertCreated()->assertJsonPath('data.amount', 10000)
             ->assertJsonPath('data.bonus', 1000)->assertJsonPath('data.balance', 11000);
         $this->recharge($data)->assertOk()->assertJsonPath('data.amount', 10000)
@@ -121,6 +124,49 @@ class BackOfficeTest extends TestCase
         $this->assertSame($staff->id, AuditLog::where('action', 'credit.recharged')->sole()->actor_id);
 
         $this->recharge([...$data, 'amount' => 5000])->assertConflict()->assertJsonPath('code', 'reference_reused');
+    }
+
+    public function test_a_deposit_is_credited_only_once(): void
+    {
+        [$driver, $other] = User::factory()->driver()->count(2)->create();
+        $this->actAs(StaffRole::Admin);
+        $deposit = ['amount' => 5000, 'deposit_reference' => 'mp 2612.1030'];
+
+        $id = $this->recharge(['code' => $driver->driverProfile->code, ...$deposit])->assertCreated()
+            ->assertJsonPath('data.deposit_reference', 'MP2612.1030')->json('data.id');
+        foreach ([$driver, $other] as $target) {
+            $this->recharge(['code' => $target->driverProfile->code, ...$deposit, 'deposit_reference' => 'MP2612.1030'])
+                ->assertConflict()->assertJsonPath('code', 'deposit_reused')
+                ->assertJsonPath('message', fn (string $message) => str_contains($message, $driver->driverProfile->code));
+        }
+        $this->assertSame('MP2612.1030', AuditLog::where('action', 'credit.recharged')->sole()->properties['deposit']);
+
+        // Crédité au mauvais livreur : une fois la recharge annulée, le même dépôt se ressaisit.
+        $this->postJson("/api/v1/admin/recharges/{$id}/correct", ['reason' => 'Mauvais livreur'])->assertOk();
+        $this->recharge(['code' => $other->driverProfile->code, ...$deposit])->assertCreated();
+        $this->assertSame([0, 5000], [app(DriverCredit::class)->balance($driver), app(DriverCredit::class)->balance($other)]);
+    }
+
+    public function test_a_deposit_reference_is_required(): void
+    {
+        $code = User::factory()->driver()->create()->driverProfile->code;
+        $this->actAs(StaffRole::Finance);
+
+        foreach ([null, '', '   ', '--', 'é€', str_repeat('A', 51)] as $deposit) {
+            $this->recharge(['code' => $code, 'amount' => 500, 'deposit_reference' => $deposit])->assertJsonValidationErrors('deposit_reference');
+        }
+    }
+
+    public function test_an_online_recharge_shows_its_payment_method(): void
+    {
+        $driver = User::factory()->driver()->create();
+        $payment = new Payment(['amount' => 5000, 'method' => 'orange', 'provider' => 'jeko', 'status' => 'pending']);
+        $payment->driver()->associate($driver)->save();
+        app(Payments::class)->settle($payment, PaymentStatus::Succeeded);
+        $this->actAs(StaffRole::Finance);
+
+        $this->getJson('/api/v1/admin/recharges')->assertJsonPath('data.0.payment_method', 'Orange Money')
+            ->assertJsonPath('data.0.staff', null)->assertJsonPath('data.0.deposit_reference', null);
     }
 
     public function test_an_invalid_recharge_is_refused(): void

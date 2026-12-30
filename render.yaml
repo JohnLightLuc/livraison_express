@@ -45,6 +45,20 @@ envVarGroups:
       # Clé Google (Routes API et Places API) : tracé routier, distances, recherche de lieux
       - key: GOOGLE_MAPS_KEY
         sync: false
+      # Recharge en ligne : jeko (argent réel), simulator (essais, refusé en production) ou vide
+      - key: PAYMENT_DRIVER
+        sync: false
+      - key: JEKO_API_KEY
+        sync: false
+      - key: JEKO_API_KEY_ID
+        sync: false
+      - key: JEKO_STORE_ID
+        sync: false
+      - key: JEKO_WEBHOOK_SECRET
+        sync: false
+      # Numéros Mobile Money pour la recharge par appel : Wave:+225...,Orange Money:+225...
+      - key: RECHARGE_DEPOSIT_NUMBERS
+        sync: false
       # Notifications push : contenu du compte de service Firebase (JSON ou base64)
       - key: PUSH_DRIVER
         value: fcm

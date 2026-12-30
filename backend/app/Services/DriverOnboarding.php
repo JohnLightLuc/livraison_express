@@ -108,7 +108,7 @@ class DriverOnboarding
         }
     }
 
-    /** Code donné à l'agence pour une recharge : initiales et 4 chiffres (ex. KY-4408). */
+    /** Code donné à Express pour une recharge : initiales et 4 chiffres (ex. KY-4408). */
     private function newCode(User $driver): string
     {
         $initials = collect([$driver->last_name, $driver->first_name])

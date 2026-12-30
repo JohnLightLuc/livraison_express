@@ -40,7 +40,7 @@ export default function Recharges({ code, driver, not_found, recharges, paginati
                                     <th className="px-4 py-3 text-right font-semibold">Montant</th>
                                     <th className="px-4 py-3 text-right font-semibold">Bonus</th>
                                     <th className="px-4 py-3 font-semibold">Date</th>
-                                    <th className="px-4 py-3 font-semibold">Agent</th>
+                                    <th className="px-4 py-3 font-semibold">Origine</th>
                                     <th className="px-4 py-3">
                                         <span className="sr-only">État</span>
                                     </th>
@@ -73,7 +73,12 @@ export default function Recharges({ code, driver, not_found, recharges, paginati
                                             {recharge.bonus > 0 ? formatMoney(recharge.bonus) : '–'}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">{formatDateTime(recharge.created_at)}</td>
-                                        <td className="px-4 py-3">{recharge.staff ?? 'Serveur'}</td>
+                                        <td className="px-4 py-3">
+                                            {recharge.payment_method ? `Application, ${recharge.payment_method}` : (recharge.staff ?? 'Serveur')}
+                                            {recharge.deposit_reference && (
+                                                <span className="block text-sm break-all text-muted">Dépôt {recharge.deposit_reference}</span>
+                                            )}
+                                        </td>
                                         <td className="px-4 py-3 text-right">
                                             {recharge.correction ? (
                                                 <div className="ml-auto max-w-56 min-w-40 text-left">
@@ -139,7 +144,11 @@ function CodeForm({ code, notFound }: { code: string; notFound: boolean }) {
 }
 
 function RechargeForm({ driver }: { driver: Driver }) {
-    const form = useForm<{ code: string; amount: number | '' }>({ code: driver.code, amount: '' });
+    const form = useForm<{ code: string; amount: number | ''; deposit_reference: string }>({
+        code: driver.code,
+        amount: '',
+        deposit_reference: '',
+    });
     const { amount } = form.data;
 
     return (
@@ -168,7 +177,7 @@ function RechargeForm({ driver }: { driver: Driver }) {
                 </Link>
             </div>
             <TextField
-                label="Montant reçu en espèces (F)"
+                label="Montant du dépôt reçu (F)"
                 inputMode="numeric"
                 autoComplete="off"
                 autoFocus
@@ -193,7 +202,20 @@ function RechargeForm({ driver }: { driver: Driver }) {
                     </button>
                 ))}
             </div>
-            <Button type="submit" className="mt-5 w-full" disabled={!amount || form.processing}>
+            <div className="mt-5">
+                <TextField
+                    label="Référence du dépôt Mobile Money"
+                    autoComplete="off"
+                    required
+                    maxLength={50}
+                    className="uppercase"
+                    value={form.data.deposit_reference}
+                    onChange={(event) => form.setData('deposit_reference', event.target.value)}
+                    error={form.errors.deposit_reference}
+                />
+                <p className="mt-2 text-sm text-muted">Vérifiez que le dépôt est bien arrivé sur le compte Express avant de créditer.</p>
+            </div>
+            <Button type="submit" className="mt-5 w-full" disabled={!amount || !form.data.deposit_reference.trim() || form.processing}>
                 {amount ? `Créditer ${formatMoney(amount)} à ${driver.name}` : 'Entrez le montant'}
             </Button>
         </form>

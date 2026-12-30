@@ -35,6 +35,22 @@ return [
         'firebase_credentials' => env('FIREBASE_CREDENTIALS'), // Compte de service : chemin, JSON ou JSON en base64
     ],
 
+    // Recharge du crédit payée en ligne par le livreur
+    'payments' => [
+        'driver' => env('PAYMENT_DRIVER'), // "jeko", "simulator" (refusé en production) ou vide : pas de paiement en ligne
+        'min' => 500,
+        'max' => 500000,
+        'jeko' => [
+            'api_key' => env('JEKO_API_KEY'),
+            'api_key_id' => env('JEKO_API_KEY_ID'),
+            'store_id' => env('JEKO_STORE_ID'),
+            'webhook_secret' => env('JEKO_WEBHOOK_SECRET'),
+        ],
+    ],
+
+    // Numéros Mobile Money d'Express pour une recharge par appel : « Wave:+2250700000000,Orange Money:+2250700000001 »
+    'deposit_numbers' => env('RECHARGE_DEPOSIT_NUMBERS'),
+
     'modes' => ['urgent', 'standard', 'economy'],
 
     // Zones de travail proposées aux livreurs [à valider]

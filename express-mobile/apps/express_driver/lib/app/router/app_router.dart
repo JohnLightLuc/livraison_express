@@ -37,6 +37,7 @@ import '../../presentation/onboarding/pages/onboarding_page.dart';
 import '../../presentation/session/bloc/session_bloc.dart';
 import '../../presentation/shell/app_shell.dart';
 import '../../presentation/splash/pages/splash_page.dart';
+import '../../presentation/wallet/bloc/recharge_bloc.dart';
 import '../../presentation/wallet/bloc/wallet_bloc.dart';
 import '../../presentation/wallet/bloc/wallet_event.dart';
 import 'app_redirect.dart';
@@ -231,7 +232,10 @@ GoRouter createAppRouter(
               path: EarningsPage.path,
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
-                child: const EarningsPage(),
+                child: BlocProvider<RechargeBloc>(
+                  create: (_) => getIt<RechargeBloc>(),
+                  child: const EarningsPage(),
+                ),
               ),
             ),
           ],

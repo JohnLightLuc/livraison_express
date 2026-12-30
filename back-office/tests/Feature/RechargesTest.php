@@ -13,7 +13,7 @@ class RechargesTest extends TestCase
 
     private const RECHARGE = [
         'id' => 9, 'amount' => 10000, 'bonus' => 1000, 'driver' => ['code' => 'KY-0727', 'name' => 'Yao K.'],
-        'staff' => 'Yves Tano', 'created_at' => '2026-12-17T10:00:00+00:00', 'correction' => null,
+        'staff' => 'Yves Tano', 'deposit_reference' => 'MP2612.1030', 'payment_method' => null, 'created_at' => '2026-12-17T10:00:00+00:00', 'correction' => null,
     ];
 
     private function recharging(array $routes = []): static
@@ -57,9 +57,10 @@ class RechargesTest extends TestCase
         $this->recharging(['recharges' => Http::response(['data' => [...self::RECHARGE, 'balance' => 11500]], 201)]);
         $this->get('/recharges?code=KY-0727');
 
-        $this->post('/recharges', ['code' => 'KY-0727', 'amount' => 10000])->assertRedirect('/recharges')
+        $this->post('/recharges', ['code' => 'KY-0727', 'amount' => 10000, 'deposit_reference' => 'MP2612.1030'])->assertRedirect('/recharges')
             ->assertSessionHas('success', 'Yao K. : recharge de 10 000 F enregistrée (+ 1 000 F offerts). Nouveau crédit : 11 500 F.');
-        Http::assertSent(fn (Request $request) => $request->method() === 'POST' && $request['code'] === 'KY-0727' && $request['amount'] === 10000);
+        Http::assertSent(fn (Request $request) => $request->method() === 'POST' && $request['code'] === 'KY-0727' && $request['amount'] === 10000
+            && $request['deposit_reference'] === 'MP2612.1030');
     }
 
     public function test_a_retry_after_a_cut_keeps_the_same_reference(): void
@@ -79,6 +80,14 @@ class RechargesTest extends TestCase
         [$first, , $second, $third] = $this->sentReferences();
         $this->assertSame($first, $second);
         $this->assertNotSame($second, $third);
+    }
+
+    public function test_a_deposit_already_credited_is_explained(): void
+    {
+        $this->recharging(['recharges' => Http::response(['code' => 'deposit_reused', 'message' => 'Ce dépôt a déjà été crédité.'], 409)]);
+
+        $this->from('/recharges?code=KY-0727')->post('/recharges', ['code' => 'KY-0727', 'amount' => 5000, 'deposit_reference' => 'MP1'])
+            ->assertRedirect('/recharges?code=KY-0727')->assertSessionHas('error', 'Ce dépôt a déjà été crédité.');
     }
 
     public function test_another_amount_after_a_cut_is_explained(): void
