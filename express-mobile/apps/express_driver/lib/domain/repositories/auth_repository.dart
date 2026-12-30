@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../entities/auth/account.dart';
+import '../entities/auth/document_replacement.dart';
 import '../entities/auth/driver_application.dart';
 import '../entities/auth/otp_challenge.dart';
 
@@ -17,6 +18,9 @@ abstract interface class AuthRepository {
 
   /// Envoie le dossier d'inscription ; le compte passe « en validation ».
   Future<Result<Account>> submitApplication(DriverApplication application);
+
+  /// Renvoie un document refusé ; il repasse en vérification.
+  Future<Result<Account>> replaceDocument(DocumentReplacement replacement);
 
   /// Relit le compte sur le serveur (dossier validé, refusé, compte bloqué).
   Future<Result<Account>> refreshAccount();

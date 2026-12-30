@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
+import 'document_status.dart';
+import 'driver_document.dart';
 import 'driver_zone.dart';
 import 'vehicle_kind.dart';
 
@@ -17,6 +19,7 @@ final class Account extends Equatable {
     this.vehicle,
     this.blockReason,
     this.agencyCode,
+    this.documents = const [],
   });
 
   /// Identifiant serveur.
@@ -43,8 +46,17 @@ final class Account extends Equatable {
   /// Motif de blocage affiché au livreur.
   final String? blockReason;
 
-  /// Code à donner à l'agence pour recharger le crédit (ex. `KY-4408`), connu du serveur.
+  /// Code livreur, à donner pour recharger le crédit par appel (ex. `KY-4408`), connu du serveur.
   final String? agencyCode;
+
+  /// Documents envoyés, avec leur état de vérification.
+  final List<DriverDocument> documents;
+
+  /// Documents refusés, à renvoyer.
+  List<DriverDocument> get rejectedDocuments => [
+    for (final document in documents)
+      if (document.status == DocumentStatus.rejected) document,
+  ];
 
   /// Vrai si le dossier d'inscription a été envoyé.
   bool get isProfileComplete => firstName.isNotEmpty && lastName.isNotEmpty;
@@ -67,6 +79,7 @@ final class Account extends Equatable {
     vehicle: vehicle,
     blockReason: blockReason,
     agencyCode: agencyCode,
+    documents: documents,
   );
 
   @override
@@ -80,5 +93,6 @@ final class Account extends Equatable {
     vehicle,
     blockReason,
     agencyCode,
+    documents,
   ];
 }

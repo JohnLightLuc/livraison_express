@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -15,6 +16,7 @@ class FakeServer implements HttpClientAdapter {
   Object? body = <String, dynamic>{};
   bool offline = false;
   RequestOptions? last;
+  final List<RequestOptions> requests = [];
 
   @override
   Future<ResponseBody> fetch(
@@ -23,6 +25,7 @@ class FakeServer implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     last = options;
+    requests.add(options);
     if (offline) {
       throw DioException.connectionError(
         requestOptions: options,
@@ -62,7 +65,7 @@ void main() {
     'last_name': first == null ? null : 'Yao',
     'status': status,
     'block': null,
-    'driver': {'zone': 'cocody', 'vehicle': 'moto'},
+    'driver': <String, dynamic>{'zone': 'cocody', 'vehicle': 'moto'},
   };
 
   test('code vérifié : compte, jeton, zone et véhicule', () async {
@@ -97,6 +100,45 @@ void main() {
     expect(account.firstName, 'Kouassi');
     expect(server.last!.path, 'me');
   });
+
+  test('document refusé : statut et motif lus dans le compte', () async {
+    final body = user('pending_review', first: 'Kouassi');
+    (body['driver'] as Map<String, dynamic>)['documents'] = [
+      {
+        'type': 'license',
+        'status': 'rejected',
+        'rejection_reason': 'Photo floue',
+      },
+    ];
+    server.body = {'data': body};
+    final document = (await source.fetchAccount()).documents.single;
+    expect(document.typeCode, 'license');
+    expect(document.statusCode, 'rejected');
+    expect(document.rejectionReason, 'Photo floue');
+  });
+
+  test(
+    'renvoi d\'un document : envoie le fichier puis relit le compte',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('express');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final photo = File('${dir.path}/permis.jpg')..writeAsBytesSync([1, 2, 3]);
+      server.body = {'data': user('pending_review', first: 'Kouassi')};
+      await source.replaceDocument(
+        documentCode: 'license',
+        photoPath: photo.path,
+        expiryDate: '2030-05-09',
+      );
+      expect(server.requests.map((r) => '${r.method} ${r.path}'), [
+        'POST driver/documents/license',
+        'GET me',
+      ]);
+      final form = server.requests.first.data as FormData;
+      expect(form.files.single.key, 'file');
+      expect(form.fields.single.key, 'expires_at');
+      expect(form.fields.single.value, '2030-05-09');
+    },
+  );
 
   test('jeton refusé (401) : SessionExpiredException', () async {
     server

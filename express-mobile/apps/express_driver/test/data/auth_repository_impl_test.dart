@@ -11,10 +11,12 @@ import 'package:express_driver/data/datasources/live/polling_live_updates_data_s
 import 'package:express_driver/data/local/memory_session_store.dart';
 import 'package:express_driver/data/local/session_guard.dart';
 import 'package:express_driver/data/models/auth/account_model.dart';
+import 'package:express_driver/data/models/auth/driver_document_model.dart';
 import 'package:express_driver/data/models/auth/otp_challenge_model.dart';
 import 'package:express_driver/data/repositories/auth_repository_impl.dart';
 import 'package:express_driver/domain/entities/auth/account.dart';
 import 'package:express_driver/domain/entities/auth/document_kind.dart';
+import 'package:express_driver/domain/entities/auth/document_replacement.dart';
 import 'package:express_driver/domain/entities/auth/driver_application.dart';
 import 'package:express_driver/domain/entities/auth/driver_zone.dart';
 import 'package:express_driver/domain/entities/auth/otp_challenge.dart';
@@ -47,6 +49,76 @@ void main() {
       SessionGuard(),
       const PollingLiveUpdatesDataSource(),
     );
+  });
+
+  test('replaceDocument : date au format de l\'API, session à jour', () async {
+    const rejected = AccountModel(
+      id: 'driver-1',
+      phone: '0708091011',
+      statusCode: 'pending',
+      firstName: 'Awa',
+      lastName: 'Diabaté',
+      token: 't|1',
+      documents: [
+        DriverDocumentModel(
+          typeCode: 'license',
+          statusCode: 'rejected',
+          rejectionReason: 'Photo floue',
+        ),
+        DriverDocumentModel(typeCode: 'inconnu', statusCode: 'rejected'),
+      ],
+    );
+    when(
+      () => remote.verifyOtp(
+        phone: any(named: 'phone'),
+        code: any(named: 'code'),
+      ),
+    ).thenAnswer((_) async => rejected);
+    when(
+      () => remote.replaceDocument(
+        documentCode: 'license',
+        photoPath: '/tmp/a.jpg',
+        expiryDate: '2030-05-09',
+      ),
+    ).thenAnswer(
+      (_) async => rejected.copyWith(
+        documents: const [
+          DriverDocumentModel(typeCode: 'license', statusCode: 'pending'),
+        ],
+      ),
+    );
+    final opened = await repository.verifyOtp(phone: '0708091011', code: '1');
+    final before = (opened as Success<Account>).value.rejectedDocuments;
+    expect(before.single.kind, DocumentKind.license);
+    expect(before.single.rejectionReason, 'Photo floue');
+
+    await repository.replaceDocument(
+      DocumentReplacement(
+        kind: DocumentKind.license,
+        photoPath: '/tmp/a.jpg',
+        expiry: DateTime(2030, 5, 9),
+      ),
+    );
+    final session = await repository.watchSession().first;
+    expect(session!.rejectedDocuments, isEmpty);
+  });
+
+  test('les documents survivent au stockage local', () {
+    const document = DriverDocumentModel(
+      typeCode: 'license',
+      statusCode: 'rejected',
+      rejectionReason: 'Photo floue',
+    );
+    const account = AccountModel(
+      id: '1',
+      phone: '',
+      statusCode: 'pending',
+      documents: [document],
+    );
+    final json = account.withToken('t').toJson();
+    final read = AccountModel.fromJson(json).documents.single;
+    expect(read.toJson(), document.toJson());
+    expect(AccountModel.fromJson(json..remove('documents')).documents, isEmpty);
   });
 
   test('requestOtp convertit le modèle en entité', () async {

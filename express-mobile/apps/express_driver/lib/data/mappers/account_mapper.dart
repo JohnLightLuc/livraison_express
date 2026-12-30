@@ -4,6 +4,7 @@ import '../../domain/entities/auth/account.dart';
 import '../../domain/entities/auth/driver_zone.dart';
 import '../../domain/entities/auth/vehicle_kind.dart';
 import '../models/auth/account_model.dart';
+import 'driver_document_mapper.dart';
 
 /// Convertit [AccountModel] en [Account].
 abstract final class AccountMapper {
@@ -18,5 +19,9 @@ abstract final class AccountMapper {
     vehicle: VehicleKind.fromCode(model.vehicleCode),
     blockReason: model.blockReason,
     agencyCode: model.agencyCode,
+    documents: [
+      for (final document in model.documents)
+        ?DriverDocumentMapper.toEntity(document),
+    ],
   );
 }

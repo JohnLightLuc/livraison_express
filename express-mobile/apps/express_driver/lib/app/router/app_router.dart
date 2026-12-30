@@ -16,6 +16,7 @@ import '../../presentation/auth/bloc/otp_event.dart';
 import '../../presentation/auth/bloc/pending_bloc.dart';
 import '../../presentation/auth/bloc/pending_event.dart';
 import '../../presentation/auth/bloc/phone_bloc.dart';
+import '../../presentation/auth/bloc/replace_document_bloc.dart';
 import '../../presentation/auth/bloc/signup_bloc.dart';
 import '../../presentation/auth/pages/blocked_page.dart';
 import '../../presentation/auth/pages/otp_page.dart';
@@ -125,8 +126,15 @@ GoRouter createAppRouter(
       path: PendingPage.path,
       pageBuilder: (context, state) => buildAppPage(
         state: state,
-        child: BlocProvider<PendingBloc>(
-          create: (_) => getIt<PendingBloc>()..add(const PendingStarted()),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<PendingBloc>(
+              create: (_) => getIt<PendingBloc>()..add(const PendingStarted()),
+            ),
+            BlocProvider<ReplaceDocumentBloc>(
+              create: (_) => getIt<ReplaceDocumentBloc>(),
+            ),
+          ],
           child: const PendingPage(),
         ),
       ),

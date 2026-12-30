@@ -195,6 +195,18 @@
   "pendingStepReceived": "Dossier reçu",
   "pendingStepReview": "Vérification des documents",
   "pendingStepActive": "Compte activé",
+  "rejectedTitle": "Document\nà renvoyer",
+  "rejectedBody": "Un ou plusieurs documents ont été refusés. Envoyez une nouvelle photo pour que nous poursuivions la vérification.",
+  "rejectedReason": "Motif du refus : {reason}",
+  "@rejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectedSend": "Envoyer ce document",
+  "rejectedSentToast": "Document envoyé, nous le vérifions.",
   "pendingEta": "Délai habituel : moins de 24 h",
   "pendingRefresh": "Vérifier mon dossier",
   "pendingApprovedToast": "Compte validé. Bienvenue !",

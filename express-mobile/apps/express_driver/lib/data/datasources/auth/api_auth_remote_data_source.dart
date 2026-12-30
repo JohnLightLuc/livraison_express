@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../models/auth/account_model.dart';
+import '../../models/auth/driver_document_model.dart';
 import '../../models/auth/otp_challenge_model.dart';
 import 'auth_remote_data_source.dart';
 import 'invalid_code_exception.dart';
@@ -78,21 +79,22 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
       ),
     );
     for (final entry in documentPaths.entries) {
-      final expiry = expiryDates[entry.key];
-      await _call(
-        () async => _dio.post<Map<String, dynamic>>(
-          'driver/documents/${entry.key}',
-          data: FormData.fromMap({
-            'file': await MultipartFile.fromFile(entry.value),
-            'expires_at': ?expiry,
-          }),
-        ),
-      );
+      await _uploadDocument(entry.key, entry.value, expiryDates[entry.key]);
     }
     final data = await _call(
       () => _dio.post<Map<String, dynamic>>('driver/submission'),
     );
     return _account(data['data'] as Map<String, dynamic>);
+  }
+
+  @override
+  Future<AccountModel> replaceDocument({
+    required String documentCode,
+    required String photoPath,
+    String? expiryDate,
+  }) async {
+    await _uploadDocument(documentCode, photoPath, expiryDate);
+    return fetchAccount();
   }
 
   /// Le serveur valide les dossiers lui-même : on relit simplement le statut.
@@ -117,6 +119,17 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
       // Le jeton local est de toute façon effacé : une erreur réseau n'empêche pas la déconnexion.
     }
   }
+
+  Future<void> _uploadDocument(String code, String path, String? expiry) =>
+      _call(
+        () async => _dio.post<Map<String, dynamic>>(
+          'driver/documents/$code',
+          data: FormData.fromMap({
+            'file': await MultipartFile.fromFile(path),
+            'expires_at': ?expiry,
+          }),
+        ),
+      );
 
   Future<Map<String, dynamic>> _call(
     Future<Response<Map<String, dynamic>>> Function() request, {
@@ -158,6 +171,11 @@ class ApiAuthRemoteDataSource implements AuthRemoteDataSource {
       blockReason: block?['label'] as String?,
       token: token,
       agencyCode: driver?['code'] as String?,
+      documents: [
+        for (final document
+            in driver?['documents'] as List<dynamic>? ?? const [])
+          DriverDocumentModel.fromJson(document as Map<String, dynamic>),
+      ],
     );
   }
 }
