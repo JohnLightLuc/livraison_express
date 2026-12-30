@@ -86,6 +86,15 @@ class PricingSettingsTest extends TestCase
         $this->assertSame(0, Setting::count());
     }
 
+    public function test_the_handover_distance_goes_up_to_100_km(): void
+    {
+        $this->actAs();
+
+        $this->save(['geofence_m' => 100000])->assertOk();
+        $this->assertSame(100000, app(Settings::class)->get('geofence_m'));
+        $this->assertArrayHasKey('geofence_m', $this->save(['geofence_m' => 100001])->assertUnprocessable()->json('errors'));
+    }
+
     public function test_at_least_one_mode_stays_active(): void
     {
         $this->actAs();
