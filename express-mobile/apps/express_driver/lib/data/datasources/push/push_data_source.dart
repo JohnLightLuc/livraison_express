@@ -14,4 +14,7 @@ abstract interface class PushDataSource {
 
   /// Données des messages reçus au premier plan.
   Stream<Map<String, String>> get received;
+
+  /// Données des notifications touchées (application en arrière-plan ou fermée).
+  Stream<Map<String, String>> get opened;
 }

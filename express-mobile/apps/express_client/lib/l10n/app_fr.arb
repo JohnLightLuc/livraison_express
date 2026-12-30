@@ -54,7 +54,6 @@
   "otpResend": "Renvoyer le code",
   "otpVerifying": "Vérification…",
   "otpResent": "Un nouveau code vient d'être envoyé.",
-  "otpDebugHint": "Prototype : le code 0000 est refusé, tout autre code est accepté.",
   "signupEyebrow": "Bienvenue sur Express",
   "signupTitle": "Créons\nvotre compte",
   "signupSubtitle": "Dites-nous comment vous appeler. Votre prénom est vu par les livreurs.",

@@ -22,9 +22,25 @@ class FcmPushSender implements PushSender
 
     public static function fromFile(string $path): self
     {
-        $json = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+        return self::fromConfig($path);
+    }
+
+    /**
+     * Compte de service donné par son chemin, par son contenu JSON, ou par ce
+     * contenu encodé en base64 : un hébergeur sans fichier secret peut le passer
+     * dans une variable d'environnement.
+     */
+    public static function fromConfig(string $value): self
+    {
+        $value = trim($value);
+        $raw = match (true) {
+            str_starts_with($value, '{') => $value,
+            is_file($value) => (string) file_get_contents($value),
+            default => (string) base64_decode($value, true),
+        };
+        $json = json_decode($raw, true);
         if (! is_array($json) || ! isset($json['project_id'], $json['client_email'], $json['private_key'])) {
-            throw new RuntimeException("Compte de service Firebase illisible : {$path}");
+            throw new RuntimeException('Compte de service Firebase illisible (FIREBASE_CREDENTIALS).');
         }
 
         return new self($json);

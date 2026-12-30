@@ -18,6 +18,7 @@ import 'package:express_driver/domain/usecases/job/accept_job_use_case.dart';
 import 'package:express_driver/domain/usecases/job/advance_job_params.dart';
 import 'package:express_driver/domain/usecases/job/advance_job_use_case.dart';
 import 'package:express_driver/domain/usecases/job/go_online_use_case.dart';
+import 'package:express_driver/domain/usecases/job/open_navigation_use_case.dart';
 import 'package:express_driver/domain/usecases/job/rate_client_params.dart';
 import 'package:express_driver/domain/usecases/job/rate_client_use_case.dart';
 import 'package:express_driver/domain/usecases/job/read_availability_use_case.dart';
@@ -47,6 +48,8 @@ class MockResume extends Mock implements ResumeJobUseCase {}
 
 class MockAvailability extends Mock implements ReadAvailabilityUseCase {}
 
+class MockNavigation extends Mock implements OpenNavigationUseCase {}
+
 const request = JobRequest(
   id: 'job-1',
   pickupName: 'Angré',
@@ -70,10 +73,12 @@ void main() {
   late MockRate rate;
   late MockResume resume;
   late MockAvailability availability;
+  late MockNavigation navigation;
   late StreamController<Result<JobRequest>> requests;
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
+    registerFallbackValue(const GeoPoint(0, 0));
     registerFallbackValue(const WatchJobRequestsParams(insulatedBag: false));
     registerFallbackValue(const AcceptJobParams(requestId: '', price: 0));
     registerFallbackValue(const AdvanceJobParams(jobId: ''));
@@ -89,6 +94,8 @@ void main() {
     rate = MockRate();
     resume = MockResume();
     availability = MockAvailability();
+    navigation = MockNavigation();
+    when(() => navigation(any())).thenAnswer((_) async => const Success(null));
     when(() => resume(any())).thenAnswer((_) async => const Success(null));
     when(() => rate(any())).thenAnswer((_) async => const Success(null));
     requests = StreamController<Result<JobRequest>>();
@@ -106,6 +113,7 @@ void main() {
     rate,
     resume,
     availability,
+    navigation,
   );
 
   Future<void> receive(DispatchBloc b) async {
@@ -509,6 +517,56 @@ void main() {
       expect(b.state.status, DispatchStatus.ongoing);
       expect(b.state.isAdvancing, isFalse);
       verify(() => advance(any())).called(2);
+    },
+  );
+
+  blocTest<DispatchBloc, DispatchState>(
+    'itinéraire : vers le retrait, puis vers la livraison',
+    build: () {
+      when(() => accept(any())).thenAnswer((_) async => const Success(null));
+      when(() => advance(any())).thenAnswer(
+        (_) async => const Success(JobProgress(stage: JobStage.toDropoff)),
+      );
+      return build();
+    },
+    act: (b) async {
+      await receive(b);
+      b.add(const DispatchRequestAccepted());
+      await Future<void>.delayed(wait);
+      b.add(const DispatchNavigationRequested());
+      await Future<void>.delayed(wait);
+      b.add(const DispatchJobAdvanced());
+      await Future<void>.delayed(wait);
+      b.add(const DispatchNavigationRequested());
+    },
+    wait: wait,
+    verify: (_) {
+      verifyInOrder([
+        () => navigation(request.pickup),
+        () => navigation(request.dropoff),
+      ]);
+    },
+  );
+
+  blocTest<DispatchBloc, DispatchState>(
+    'aucune application de navigation : échec signalé, course gardée',
+    build: () {
+      when(() => accept(any())).thenAnswer((_) async => const Success(null));
+      when(
+        () => navigation(any()),
+      ).thenAnswer((_) async => const ErrorResult(NotFoundFailure()));
+      return build();
+    },
+    act: (b) async {
+      await receive(b);
+      b.add(const DispatchRequestAccepted());
+      await Future<void>.delayed(wait);
+      b.add(const DispatchNavigationRequested());
+    },
+    wait: wait,
+    verify: (b) {
+      expect(b.state.status, DispatchStatus.ongoing);
+      expect(b.state.failure, const NotFoundFailure());
     },
   );
 }

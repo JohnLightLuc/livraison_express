@@ -1,5 +1,4 @@
 import 'package:design_system/design_system.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -71,10 +70,6 @@ class OtpPage extends StatelessWidget {
                   state: state,
                   onResend: () => bloc.add(const OtpResendRequested()),
                 ),
-                if (kDebugMode) ...[
-                  const SizedBox(height: AppSpacing.s4),
-                  Text(l10n.otpDebugHint, style: context.text.bodySm),
-                ],
               ],
             ),
           ),

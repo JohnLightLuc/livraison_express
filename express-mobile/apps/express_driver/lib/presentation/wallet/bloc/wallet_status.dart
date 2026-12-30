@@ -6,12 +6,6 @@ enum WalletStatus {
   /// Portefeuille affiché.
   ready,
 
-  /// Recharge en cours.
-  recharging,
-
-  /// Recharge réussie.
-  recharged,
-
   /// Échec d'un appel.
   failure,
 }

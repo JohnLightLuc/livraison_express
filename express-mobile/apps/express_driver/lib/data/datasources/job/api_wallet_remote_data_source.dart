@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 import '../../models/job/transaction_model.dart';
 import '../../models/job/wallet_model.dart';
 import '../auth/network_exception.dart';
+import '../live/live_updates_data_source.dart';
+import '../live/polling_live_updates_data_source.dart';
 import 'insufficient_credit_exception.dart';
 import 'wallet_remote_data_source.dart';
 
@@ -12,7 +14,11 @@ import 'wallet_remote_data_source.dart';
 /// relit simplement le solde.
 class ApiWalletRemoteDataSource implements WalletRemoteDataSource {
   /// Crée la source ; [dio] porte l'URL de base et le jeton d'accès.
-  ApiWalletRemoteDataSource(this._dio, {this.pollEvery = defaultPoll});
+  ApiWalletRemoteDataSource(
+    this._dio, {
+    this.pollEvery = defaultPoll,
+    this._live = const PollingLiveUpdatesDataSource(),
+  });
 
   /// Intervalle de relecture par défaut.
   static const Duration defaultPoll = Duration(seconds: 15);
@@ -20,6 +26,7 @@ class ApiWalletRemoteDataSource implements WalletRemoteDataSource {
   static const String _rechargeType = 'recharge';
 
   final Dio _dio;
+  final LiveUpdatesDataSource _live;
 
   /// Délai entre deux relectures du solde.
   final Duration pollEvery;
@@ -28,13 +35,10 @@ class ApiWalletRemoteDataSource implements WalletRemoteDataSource {
   Stream<WalletModel> watchWallet() async* {
     while (true) {
       yield _wallet(await _fetch());
-      await Future<void>.delayed(pollEvery);
+      // Une recharge ou des frais (temps réel, notification) relisent aussitôt.
+      await _live.wait(pollEvery);
     }
   }
-
-  @override
-  Future<void> recharge(int amount) =>
-      throw UnsupportedError('La recharge se fait à l\'agence.');
 
   @override
   Future<void> ensureCredit() async {

@@ -15,6 +15,7 @@ import '../../../domain/usecases/job/accept_job_use_case.dart';
 import '../../../domain/usecases/job/advance_job_params.dart';
 import '../../../domain/usecases/job/advance_job_use_case.dart';
 import '../../../domain/usecases/job/go_online_use_case.dart';
+import '../../../domain/usecases/job/open_navigation_use_case.dart';
 import '../../../domain/usecases/job/rate_client_params.dart';
 import '../../../domain/usecases/job/rate_client_use_case.dart';
 import '../../../domain/usecases/job/read_availability_use_case.dart';
@@ -38,6 +39,7 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
     this._rateClient,
     this._resume,
     this._readAvailability,
+    this._openNavigation,
   ) : super(const DispatchState()) {
     on<DispatchStarted>(_onStarted, transformer: droppable());
     on<DispatchOnlineToggled>(_onOnlineToggled, transformer: restartable());
@@ -50,6 +52,7 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
     on<DispatchClientRated>(_onClientRated, transformer: sequential());
     on<DispatchJobFinished>(_onFinished, transformer: droppable());
     on<DispatchProofPhotoRequested>(_onProofPhoto, transformer: droppable());
+    on<DispatchNavigationRequested>(_onNavigate, transformer: droppable());
   }
 
   final GoOnlineUseCase _goOnline;
@@ -60,6 +63,7 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
   final RateClientUseCase _rateClient;
   final ResumeJobUseCase _resume;
   final ReadAvailabilityUseCase _readAvailability;
+  final OpenNavigationUseCase _openNavigation;
 
   /// Vrai tant que les demandes sont écoutées.
   bool _listening = false;
@@ -246,6 +250,22 @@ class DispatchBloc extends Bloc<DispatchEvent, DispatchState> {
         );
       case ErrorResult(:final failure):
         emit(state.copyWith(failure: failure, isAdvancing: false));
+    }
+  }
+
+  /// Itinéraire vers le retrait, puis vers la livraison une fois le colis récupéré.
+  Future<void> _onNavigate(
+    DispatchNavigationRequested event,
+    Emitter<DispatchState> emit,
+  ) async {
+    final request = state.request;
+    if (request == null || state.status != DispatchStatus.ongoing) return;
+    final target = state.stage == JobStage.toPickup
+        ? request.pickup
+        : request.dropoff;
+    final result = await _openNavigation(target);
+    if (result case ErrorResult(:final failure)) {
+      emit(state.copyWith(failure: failure));
     }
   }
 

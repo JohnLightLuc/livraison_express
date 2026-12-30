@@ -32,18 +32,22 @@ class RealtimeLiveUpdatesDataSource implements LiveUpdatesDataSource {
                return '${response.data!['auth']}';
              },
            ) {
-    _client.events
-        .where((e) => _prefixes.any(e.name.startsWith))
-        .listen((_) => _signal());
-    push.received
-        .where((data) => '${data['type']}'.startsWith(_prefix))
-        .listen((_) => _signal());
+    _client.events.listen((e) => _signal(e.name));
+    // Notification reçue au premier plan, ou touchée depuis l'arrière-plan.
+    for (final source in [push.received, push.opened]) {
+      source.listen((data) => _signal('${data['type']}'));
+    }
   }
 
-  static const String _prefix = 'delivery.';
+  /// Course, livreur, compte ou crédit : tout changement réveille les relectures.
+  static const List<String> _prefixes = [
+    'delivery.',
+    'driver.',
+    'account.',
+    'credit.',
+  ];
 
-  /// Course modifiée, ou livreur déplacé (suivi côté client).
-  static const List<String> _prefixes = [_prefix, 'driver.'];
+  final StreamController<String> _signals = StreamController.broadcast();
 
   final SessionStore _store;
   final RealtimeClient _client;
@@ -52,6 +56,9 @@ class RealtimeLiveUpdatesDataSource implements LiveUpdatesDataSource {
 
   @override
   bool get isLive => _client.isConnected;
+
+  @override
+  Stream<String> get signals => _signals.stream;
 
   @override
   Future<void> wait(Duration max) async {
@@ -79,7 +86,9 @@ class RealtimeLiveUpdatesDataSource implements LiveUpdatesDataSource {
     if (channel != null) _client.subscribe(channel);
   }
 
-  void _signal() {
+  void _signal(String name) {
+    if (!_prefixes.any(name.startsWith)) return;
+    _signals.add(name);
     final waiters = List.of(_waiters);
     _waiters.clear();
     for (final waiter in waiters) {

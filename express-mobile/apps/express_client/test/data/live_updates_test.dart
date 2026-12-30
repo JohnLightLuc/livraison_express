@@ -18,6 +18,9 @@ class FakePush implements PushDataSource {
   Stream<Map<String, String>> get received => messages.stream;
 
   @override
+  Stream<Map<String, String>> get opened => const Stream.empty();
+
+  @override
   String get platform => 'android';
 
   @override

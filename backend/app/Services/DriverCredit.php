@@ -11,6 +11,7 @@ use App\Models\CreditTransaction;
 use App\Models\Delivery;
 use App\Models\Staff;
 use App\Models\User;
+use App\Services\Push\AccountNotifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -18,7 +19,7 @@ use InvalidArgumentException;
 /** Crédit prépayé du livreur : la somme de ses mouvements, en francs CFA. */
 class DriverCredit
 {
-    public function __construct(private Settings $settings) {}
+    public function __construct(private Settings $settings, private AccountNotifier $notifier) {}
 
     public function balance(User $driver): int
     {
@@ -68,6 +69,7 @@ class DriverCredit
                 "Express : recharge de {$this->format($amount)}".($bonus > 0 ? " (+ {$this->format($bonus)} offerts)" : '')
                     .". Votre crédit : {$this->format($this->balance($driver))}.",
             )->afterCommit();
+            $this->notifier->recharged($driver, $amount, $bonus, $this->balance($driver));
 
             return $recharge;
         });
@@ -102,6 +104,7 @@ class DriverCredit
                 $driver->phone,
                 "Express : votre recharge de {$this->format($recharge->amount)} a été annulée. Votre crédit : {$this->format($balance)}. Une question ? Contactez l'agence.",
             )->afterCommit();
+            $this->notifier->rechargeCancelled($driver, $recharge->amount, $balance);
         });
     }
 
@@ -119,6 +122,7 @@ class DriverCredit
         CreditUpdated::dispatch($driver->id, $balance);
         if ($this->goOfflineIfTooLow($driver, $balance)) {
             SendSms::dispatch($driver->phone, "Express : votre crédit est de {$balance} F. Rechargez-le pour recevoir de nouvelles courses.")->afterCommit();
+            $this->notifier->creditTooLow($driver, $balance);
         }
     }
 

@@ -56,12 +56,6 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
     );
   }
 
-  @override
-  Future<AccountModel> approve(String accountId) async {
-    await Future<void>.delayed(kMockLatency);
-    return _update(accountId, (a) => a.copyWith(statusCode: 'active'));
-  }
-
   AccountModel _update(
     String accountId,
     AccountModel Function(AccountModel) change,
@@ -112,7 +106,14 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AccountModel> fetchAccount() async => _accounts.values.last;
+  /// Le simulacre valide le dossier dès qu'il est relu.
+  Future<AccountModel> fetchAccount() async {
+    await Future<void>.delayed(kMockLatency);
+    final last = _accounts.values.last;
+    return last.statusCode == 'pending' && last.firstName.isNotEmpty
+        ? _update(last.id, (a) => a.copyWith(statusCode: 'active'))
+        : last;
+  }
 
   @override
   Future<void> revokeSession() async {}

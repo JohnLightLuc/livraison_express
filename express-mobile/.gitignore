@@ -16,5 +16,6 @@ pubspec.lock
 
 # Secrets locaux (clé Google Maps)
 env/secrets.json
+env/secrets.local.json
 env/secrets.properties
 env/secrets.xcconfig
