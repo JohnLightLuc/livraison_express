@@ -10,6 +10,7 @@ use App\Jobs\CheckPayment;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\DriverCredit;
+use App\Services\Push\AccountNotifier;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -22,7 +23,7 @@ class Payments
     /** Le téléphone relit l'état toutes les quelques secondes : le prestataire est interrogé moins souvent. */
     private const CHECK_EVERY_S = 10;
 
-    public function __construct(private DriverCredit $credit) {}
+    public function __construct(private DriverCredit $credit, private AccountNotifier $notifier) {}
 
     /** Vrai seulement si le prestataire configuré est utilisable (pilote connu et configuration complète). */
     public static function available(): bool
@@ -112,9 +113,12 @@ class Payments
                 return $payment;
             }
 
+            $failedNow = $status === PaymentStatus::Failed && $payment->status === PaymentStatus::Pending;
             $payment->update(['status' => $status]);
             if ($status === PaymentStatus::Succeeded) {
                 $this->credit->recharge($payment->driver, $payment->amount, reference: $payment->id);
+            } elseif ($failedNow) {
+                $this->notifier->rechargeFailed($payment->driver, $payment->amount);
             }
 
             return $payment;

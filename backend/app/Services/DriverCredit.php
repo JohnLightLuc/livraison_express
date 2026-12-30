@@ -12,6 +12,7 @@ use App\Models\Delivery;
 use App\Models\Staff;
 use App\Models\User;
 use App\Services\Push\AccountNotifier;
+use App\Support\Contacts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -144,7 +145,7 @@ class DriverCredit
 
     private function contact(): string
     {
-        $phone = config('express.support.phone');
+        $phone = Contacts::support()['phone'];
 
         return $phone ? "Appelez le {$phone}." : 'Contactez Express.';
     }

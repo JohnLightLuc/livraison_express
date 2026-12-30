@@ -95,6 +95,54 @@ class PricingSettingsTest extends TestCase
         $this->assertArrayHasKey('geofence_m', $this->save(['geofence_m' => 100001])->assertUnprocessable()->json('errors'));
     }
 
+    public function test_contacts_have_their_own_menu(): void
+    {
+        $this->actAs();
+
+        $this->assertNotContains('contacts', $this->getJson('/api/v1/admin/settings')->json('data.*.key'));
+        $contacts = $this->getJson('/api/v1/admin/contacts')->assertOk()->json('data');
+        $this->assertSame(['contacts'], array_column($contacts, 'key'));
+        $this->assertSame('phone', $contacts[0]['settings'][0]['format']);
+        // Un contact ne se règle pas depuis la page des tarifs, ni un tarif depuis celle des contacts.
+        $this->save(['contact.phone' => '+2250700000000'])->assertUnprocessable();
+        $this->putJson('/api/v1/admin/contacts', ['values' => ['base_fare' => 600]])->assertUnprocessable();
+    }
+
+    public function test_contacts_are_saved_and_reach_both_apps(): void
+    {
+        $this->actAs();
+
+        $this->putJson('/api/v1/admin/contacts', ['values' => [
+            'contact.phone' => '+225 07 00 00 00 00',
+            'contact.whatsapp' => '2250700000000',
+            'contact.email' => 'aide@express.ci',
+            'contact.hours' => 'Tous les jours, de 8 h à 20 h',
+            'contact.agency' => '',
+            'contact.deposit_numbers' => 'Wave: +2250700000001',
+        ]])->assertOk();
+
+        $support = $this->getJson('/api/v1/client/config')->json('support');
+        $this->assertSame(['phone' => '+225 07 00 00 00 00', 'whatsapp' => '2250700000000', 'email' => 'aide@express.ci',
+            'hours' => 'Tous les jours, de 8 h à 20 h', 'agency' => null], $support);
+        $audit = AuditText::details(AuditLog::where('properties->key', 'contact.email')->sole());
+        $this->assertStringStartsWith('Contacts Express, Adresse e-mail du support', $audit);
+        $this->assertStringEndsWith('aide@express.ci', $audit);
+    }
+
+    #[TestWith(['contact.phone', '07 00'])]
+    #[TestWith(['contact.whatsapp', '+225 07 00 00 00 00'])]
+    #[TestWith(['contact.email', 'pas-un-mail'])]
+    #[TestWith(['contact.deposit_numbers', 'Wave +2250700000000'])]
+    #[TestWith(['contact.phone', 42])]
+    public function test_a_wrong_contact_changes_nothing(string $key, mixed $value): void
+    {
+        $this->actAs();
+
+        $this->putJson('/api/v1/admin/contacts', ['values' => [$key => $value]])
+            ->assertUnprocessable()->assertJsonValidationErrors($key);
+        $this->assertSame(0, Setting::count());
+    }
+
     public function test_at_least_one_mode_stays_active(): void
     {
         $this->actAs();

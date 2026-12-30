@@ -1,17 +1,18 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../domain/entities/support/support_channel.dart';
 import '../../../l10n/l10n_x.dart';
 import '../../common/failure_message_x.dart';
 import '../../support/bloc/support_bloc.dart';
 import '../../support/bloc/support_event.dart';
 import '../../support/bloc/support_state.dart';
+import '../widgets/help_contact_buttons.dart';
 
 /// Aide et support : appel, WhatsApp ou courriel vers l'équipe Express.
-class HelpPage extends StatelessWidget {
+class HelpPage extends HookWidget {
   /// Chemin de la route.
   static const path = '/account/help';
 
@@ -22,6 +23,10 @@ class HelpPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bloc = context.read<SupportBloc>();
+    useEffect(() {
+      if (bloc.state.contacts == null) bloc.add(const SupportStarted());
+      return null;
+    }, const []);
     return BlocListener<SupportBloc, SupportState>(
       listenWhen: (p, n) => p.failureTick != n.failureTick,
       listener: (context, state) {
@@ -45,32 +50,17 @@ class HelpPage extends StatelessWidget {
               Text(l10n.helpTitle, style: context.text.display),
               const SizedBox(height: AppSpacing.s3),
               Text(l10n.helpIntro, style: context.text.bodyMuted),
-              const SizedBox(height: AppSpacing.s2),
-              Text(l10n.helpHours, style: context.text.label),
+              BlocSelector<SupportBloc, SupportState, String?>(
+                selector: (state) => state.contacts?.hours,
+                builder: (context, hours) => hours == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.s2),
+                        child: Text(hours, style: context.text.label),
+                      ),
+              ),
               const SizedBox(height: AppSpacing.s5),
-              AppButton(
-                label: l10n.helpCall,
-                leading: AppIcons.phone,
-                onPressed: () =>
-                    bloc.add(const SupportChannelOpened(SupportChannel.phone)),
-              ),
-              const SizedBox(height: AppSpacing.s2),
-              AppButton(
-                label: l10n.helpWhatsapp,
-                leading: AppIcons.chat,
-                variant: AppButtonVariant.secondary,
-                onPressed: () => bloc.add(
-                  const SupportChannelOpened(SupportChannel.whatsapp),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s2),
-              AppButton(
-                label: l10n.helpEmail,
-                leading: AppIcons.mail,
-                variant: AppButtonVariant.secondary,
-                onPressed: () =>
-                    bloc.add(const SupportChannelOpened(SupportChannel.email)),
-              ),
+              const HelpContactButtons(),
             ],
           ),
         ),

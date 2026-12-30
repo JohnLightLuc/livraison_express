@@ -30,7 +30,7 @@ enum Permission: string
         return match ($this) {
             self::ViewOrders => 'Voir les commandes',
             self::ResolveDisputes => 'Traiter les litiges',
-            self::ManagePricing => 'Modifier les prix et seuils',
+            self::ManagePricing => 'Modifier les prix, seuils et contacts',
             self::ReviewDrivers => 'Valider les livreurs et leurs documents',
             self::RechargeDrivers => 'Enregistrer une recharge livreur',
             self::CorrectRecharges => 'Annuler une recharge',

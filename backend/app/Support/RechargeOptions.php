@@ -12,7 +12,7 @@ final class RechargeOptions
     public static function describe(): array
     {
         return [
-            'deposit_numbers' => self::depositNumbers(),
+            'deposit_numbers' => Contacts::depositNumbers(),
             'online' => Payments::available() ? [
                 'min' => config('express.payments.min'),
                 'max' => config('express.payments.max'),
@@ -22,15 +22,5 @@ final class RechargeOptions
                 ], PaymentMethod::cases()),
             ] : null,
         ];
-    }
-
-    /** @return list<array{label: string, number: string}> */
-    private static function depositNumbers(): array
-    {
-        return collect(explode(',', (string) config('express.deposit_numbers')))
-            ->map(fn (string $entry) => array_map(trim(...), explode(':', $entry, 2)))
-            ->filter(fn (array $entry) => count($entry) === 2 && $entry[0] !== '' && $entry[1] !== '')
-            ->map(fn (array $entry) => ['label' => $entry[0], 'number' => $entry[1]])
-            ->values()->all();
     }
 }

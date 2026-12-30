@@ -31,6 +31,12 @@ class AccountNotifier
         $this->account($document->user, 'Document refusé', "{$document->type->label()} : {$reason}. Envoyez-en un nouveau depuis l'application.");
     }
 
+    /** Document renvoyé et validé alors que le compte est déjà ouvert. */
+    public function documentApproved(DriverDocument $document): void
+    {
+        $this->account($document->user, 'Document validé', "{$document->type->label()} : votre document est validé.");
+    }
+
     public function blocked(User $user, BlockReason $reason): void
     {
         $this->account($user, 'Compte suspendu', "Motif : {$reason->label()}. Contactez Express pour en savoir plus.");
@@ -50,6 +56,11 @@ class AccountNotifier
     public function rechargeCancelled(User $driver, int $amount, int $balance): void
     {
         $this->credit($driver, 'Recharge annulée', "Votre recharge de {$this->money($amount)} a été annulée. Votre crédit : {$this->money($balance)}.");
+    }
+
+    public function rechargeFailed(User $driver, int $amount): void
+    {
+        $this->credit($driver, 'Paiement non abouti', "Votre paiement de {$this->money($amount)} n'a pas abouti. Votre crédit n'a pas changé.");
     }
 
     public function creditTooLow(User $driver, int $balance): void

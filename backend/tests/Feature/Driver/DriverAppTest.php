@@ -31,7 +31,8 @@ class DriverAppTest extends TestCase
 
     public function test_the_app_reads_its_configuration_without_an_account(): void
     {
-        config(['express.support.phone' => '+2250700000000', 'express.support.agency' => 'Agence Adjamé']);
+        app(Settings::class)->set('contact.phone', '+2250700000000');
+        app(Settings::class)->set('contact.agency', 'Agence Adjamé');
 
         $this->getJson('/api/v1/driver/config')->assertOk()
             ->assertJsonPath('support.agency', 'Agence Adjamé')

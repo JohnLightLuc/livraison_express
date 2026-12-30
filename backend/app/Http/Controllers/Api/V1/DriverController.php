@@ -11,6 +11,7 @@ use App\Http\Resources\DriverDocumentResource;
 use App\Http\Resources\UserResource;
 use App\Services\DriverOnboarding;
 use App\Services\Settings;
+use App\Support\Contacts;
 use App\Support\RechargeOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,7 +42,7 @@ class DriverController extends Controller
     public function config(Settings $settings): JsonResponse
     {
         return response()->json([
-            'support' => config('express.support'),
+            'support' => Contacts::support(),
             'fee_pct' => $settings->get('fee_pct'),
             'min_credit' => $settings->get('min_credit'),
             'recharge_bonus' => ['pct' => $settings->get('bonus_pct'), 'threshold' => $settings->get('bonus_threshold')],

@@ -1,8 +1,8 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
-import '../../../domain/entities/support/support_channel.dart';
 import '../../../l10n/l10n_x.dart';
 import '../../common/failure_message_x.dart';
 import '../../session/bloc/session_bloc.dart';
@@ -12,10 +12,12 @@ import '../../support/bloc/support_bloc.dart';
 import '../../support/bloc/support_event.dart';
 import '../../support/bloc/support_state.dart';
 import '../widgets/blocked_badge.dart';
+import '../widgets/blocked_contact_buttons.dart';
+import '../widgets/blocked_contact_card.dart';
 import '../widgets/blocked_info_card.dart';
 
 /// Compte bloqué : motif, moyens de contacter Express, déconnexion.
-class BlockedPage extends StatelessWidget {
+class BlockedPage extends HookWidget {
   /// Chemin de la route.
   static const path = '/blocked';
 
@@ -25,6 +27,11 @@ class BlockedPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final support = context.read<SupportBloc>();
+    useEffect(() {
+      if (support.state.contacts == null) support.add(const SupportStarted());
+      return null;
+    }, const []);
     return BlocListener<SupportBloc, SupportState>(
       listenWhen: (p, n) => p.failureTick != n.failureTick,
       listener: (context, state) {
@@ -57,42 +64,14 @@ class BlockedPage extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.s3),
-                BlockedInfoCard(
-                  label: l10n.blockedContactTitle,
-                  value: l10n.blockedContactPhone,
-                  detail: l10n.blockedContactDetails,
-                ),
+                const BlockedContactCard(),
               ],
             ),
           ),
         ),
         footer: Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: l10n.blockedCall,
-                    variant: AppButtonVariant.secondary,
-                    leading: AppIcons.phone,
-                    onPressed: () => context.read<SupportBloc>().add(
-                      const SupportChannelOpened(SupportChannel.phone),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s3),
-                Expanded(
-                  child: AppButton(
-                    label: l10n.blockedWhatsapp,
-                    leading: AppIcons.chat,
-                    onPressed: () => context.read<SupportBloc>().add(
-                      const SupportChannelOpened(SupportChannel.whatsapp),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s2),
+            const BlockedContactButtons(),
             AppButton(
               label: l10n.signOut,
               variant: AppButtonVariant.ghost,

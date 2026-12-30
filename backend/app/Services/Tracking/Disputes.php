@@ -54,12 +54,12 @@ class Disputes
             $dispute->update(['resolution' => $resolution, 'resolved_at' => now()]);
             $delivery->moveTo(DeliveryStatus::Delivered, null);
             AuditLog::record('dispute.resolved', $dispute, ['resolution' => $resolution]);
-            $this->notify($delivery);
+            $this->notify($delivery, DeliveryUpdated::DISPUTE_RESOLVED);
         });
     }
 
-    private function notify(Delivery $delivery): void
+    private function notify(Delivery $delivery, ?string $context = null): void
     {
-        DeliveryUpdated::dispatch($delivery->id, $delivery->status, [$delivery->client_id, $delivery->driver_id]);
+        DeliveryUpdated::dispatch($delivery->id, $delivery->status, [$delivery->client_id, $delivery->driver_id], $context);
     }
 }

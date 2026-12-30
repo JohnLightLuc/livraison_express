@@ -34,7 +34,10 @@ class DocumentReview
 
             $document->update(['status' => DocumentStatus::Approved, 'rejection_reason' => null, 'reviewed_at' => now()]);
             AuditLog::record('document.approved', $document, ['type' => $document->type->value]);
-            $this->activateIfReady($driver);
+            // Pendant la première validation, seule l'activation du compte est annoncée.
+            if (! $this->activateIfReady($driver) && $driver->status !== AccountStatus::PendingReview) {
+                app(AccountNotifier::class)->documentApproved($document);
+            }
         });
     }
 
@@ -68,13 +71,14 @@ class DocumentReview
         });
     }
 
-    private function activateIfReady(User $driver): void
+    /** Vrai si le compte vient d'être activé. */
+    private function activateIfReady(User $driver): bool
     {
         $waiting = $driver->status === AccountStatus::PendingReview
             || ($driver->isBlocked() && $driver->block_reason === BlockReason::DocumentsExpired);
 
         if (! $waiting || ! DriverDocument::allValidFor($driver)) {
-            return;
+            return false;
         }
 
         $driver->update([
@@ -87,5 +91,7 @@ class DocumentReview
 
         SendSms::dispatch($driver->phone, 'Express : vos documents sont validés, votre compte livreur est actif.')->afterCommit();
         app(AccountNotifier::class)->activated($driver);
+
+        return true;
     }
 }

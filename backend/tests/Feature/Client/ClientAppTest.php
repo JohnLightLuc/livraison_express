@@ -7,6 +7,7 @@ use App\Models\Delivery;
 use App\Models\Quote;
 use App\Models\User;
 use App\Services\Negotiation\Matching;
+use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -29,7 +30,7 @@ class ClientAppTest extends TestCase
 
     public function test_the_app_reads_its_configuration_without_an_account(): void
     {
-        config(['express.support.whatsapp' => '2250700000000']);
+        app(Settings::class)->set('contact.whatsapp', '2250700000000');
 
         $this->getJson('/api/v1/client/config')->assertOk()
             ->assertJsonPath('support.whatsapp', '2250700000000')

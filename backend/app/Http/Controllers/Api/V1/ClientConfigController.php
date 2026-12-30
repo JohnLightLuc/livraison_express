@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Services\Settings;
+use App\Support\Contacts;
 use Illuminate\Http\JsonResponse;
 
 /** Réglages dont l'application a besoin avant toute connexion. */
@@ -12,7 +13,7 @@ class ClientConfigController extends Controller
     public function __invoke(Settings $settings): JsonResponse
     {
         return response()->json([
-            'support' => config('express.support'),
+            'support' => Contacts::support(),
             'price_step' => $settings->get('rounding_step'),
             'modes' => collect(config('express.modes'))
                 ->filter(fn (string $key) => $settings->get("mode.{$key}.active"))
