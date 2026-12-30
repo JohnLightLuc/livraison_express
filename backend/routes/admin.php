@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\Admin\SessionController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\StaffController;
 use App\Services\DataExport;
+use App\Support\SettingsCatalog;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -42,6 +43,11 @@ Route::middleware('auth:staff')->group(function () {
             Route::get('/', [SettingController::class, 'index']);
             Route::put('/', [SettingController::class, 'update']);
             Route::post('simulate', [SettingController::class, 'simulate']);
+        });
+
+        Route::prefix('contacts')->middleware('permission:manage_pricing')->group(function () {
+            Route::get('/', [SettingController::class, 'index'])->defaults('scope', SettingsCatalog::CONTACTS);
+            Route::put('/', [SettingController::class, 'update'])->defaults('scope', SettingsCatalog::CONTACTS);
         });
 
         Route::get('exports/{type}', ExportController::class)->whereIn('type', DataExport::TYPES)->middleware('permission:export_data');

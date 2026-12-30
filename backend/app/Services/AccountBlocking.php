@@ -22,6 +22,8 @@ class AccountBlocking
                 'block_note' => $note,
                 'blocked_at' => now(),
             ]);
+            // Un livreur bloqué ne reste pas affiché en ligne (il ne reçoit déjà plus de demandes).
+            $user->driverProfile?->update(['is_online' => false]);
             AuditLog::record('account.blocked', $user, ['reason' => $reason->value, 'note' => $note]);
             $this->notifier->blocked($user, $reason);
         });

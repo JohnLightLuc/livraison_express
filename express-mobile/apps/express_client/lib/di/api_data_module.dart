@@ -27,6 +27,9 @@ import '../data/datasources/push/push_data_source.dart';
 import '../data/datasources/ride/api_ride_remote_data_source.dart';
 import '../data/datasources/ride/mock_ride_remote_data_source.dart';
 import '../data/datasources/ride/ride_remote_data_source.dart';
+import '../data/datasources/support/api_support_remote_data_source.dart';
+import '../data/datasources/support/mock_support_remote_data_source.dart';
+import '../data/datasources/support/support_remote_data_source.dart';
 import '../data/local/session_guard.dart';
 import '../data/local/session_store.dart';
 import 'api_config.dart';
@@ -137,4 +140,11 @@ abstract class ApiDataModule {
     @Named('api') Dio api,
     MockDeviceRemoteDataSource mock,
   ) => ApiConfig.hasServer ? ApiDeviceRemoteDataSource(api) : mock;
+
+  /// Coordonnées de l'équipe Express.
+  @lazySingleton
+  SupportRemoteDataSource supportRemote(
+    @Named('api') Dio api,
+    MockSupportRemoteDataSource mock,
+  ) => ApiConfig.hasServer ? ApiSupportRemoteDataSource(api) : mock;
 }

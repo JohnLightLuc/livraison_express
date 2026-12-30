@@ -4,13 +4,18 @@ namespace Tests\Feature\Push;
 
 use App\Contracts\PushSender;
 use App\Enums\BlockReason;
+use App\Enums\DocumentStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Events\AccountUpdated;
 use App\Models\DeviceToken;
+use App\Models\Payment;
 use App\Models\Staff;
 use App\Models\User;
 use App\Services\AccountBlocking;
 use App\Services\DocumentReview;
 use App\Services\DriverCredit;
+use App\Services\Payments\Payments;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\FakePushSender;
@@ -100,5 +105,42 @@ class AccountNotificationsTest extends TestCase
         app(AccountBlocking::class)->unblock($driver->refresh());
 
         $this->assertSame(['Compte suspendu', 'Compte réactivé'], $this->push->titlesFor($token));
+    }
+
+    public function test_a_blocked_driver_is_set_offline(): void
+    {
+        $driver = User::factory()->driver()->create();
+        $driver->driverProfile->update(['is_online' => true]);
+
+        app(AccountBlocking::class)->block($driver, BlockReason::Behaviour);
+
+        $this->assertFalse($driver->driverProfile->refresh()->is_online);
+    }
+
+    public function test_a_document_approved_on_an_open_account_is_announced(): void
+    {
+        $driver = User::factory()->driver()->withDocuments()->create();
+        $token = $this->phone($driver);
+        $document = $driver->documents()->first();
+        $document->update(['status' => DocumentStatus::Pending, 'opened_at' => null]);
+
+        app(DocumentReview::class)->open($document);
+        app(DocumentReview::class)->approve($document);
+
+        $this->assertSame(['Document validé'], $this->push->titlesFor($token));
+    }
+
+    public function test_a_failed_online_payment_is_announced_once(): void
+    {
+        $driver = User::factory()->driver()->create();
+        $token = $this->phone($driver);
+        $payment = new Payment(['amount' => 5000, 'method' => PaymentMethod::Wave, 'provider' => 'simulator', 'status' => PaymentStatus::Pending]);
+        $payment->driver()->associate($driver)->save();
+
+        app(Payments::class)->settle($payment, PaymentStatus::Failed);
+        app(Payments::class)->settle($payment, PaymentStatus::Failed);
+
+        $this->assertSame(['Paiement non abouti'], $this->push->titlesFor($token));
+        $this->assertSame(['credit.updated'], $this->types($token));
     }
 }

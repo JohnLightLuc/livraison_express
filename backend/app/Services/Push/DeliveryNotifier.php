@@ -4,6 +4,7 @@ namespace App\Services\Push;
 
 use App\Enums\CancelledBy;
 use App\Enums\DeliveryStatus;
+use App\Enums\DisputeParty;
 use App\Enums\OfferStatus;
 use App\Events\DeliveryRequested;
 use App\Events\DeliveryUpdated;
@@ -43,9 +44,15 @@ class DeliveryNotifier
         }
 
         foreach ($event->userIds as $userId) {
-            $message = $userId === $delivery->client_id
-                ? $this->forClient($delivery, $event->status)
-                : $this->forDriver($delivery, $event->status);
+            $message = match (true) {
+                $event->context === DeliveryUpdated::DISPUTE_RESOLVED => new PushMessage(
+                    'Litige résolu',
+                    'L\'équipe Express a traité le problème signalé sur votre course.',
+                    $this->data('delivery.updated', $delivery),
+                ),
+                $userId === $delivery->client_id => $this->forClient($delivery, $event->status),
+                default => $this->forDriver($delivery, $event->status, $userId),
+            };
             if ($message !== null) {
                 SendPush::dispatch($userId, $message);
             }
@@ -61,6 +68,9 @@ class DeliveryNotifier
             DeliveryStatus::PickedUp => ['Colis récupéré', "{$driver} a récupéré le colis."],
             DeliveryStatus::Delivering => ['Livraison en cours', "{$driver} est en route vers le destinataire."],
             DeliveryStatus::Delivered => ['Colis livré', 'Votre colis a été remis. Merci d\'avoir choisi Express.'],
+            DeliveryStatus::Disputed => $this->disputeOpenedBy($delivery) === DisputeParty::Client
+                ? [null, null]
+                : ['Problème signalé', 'Un problème a été signalé sur votre course. L\'équipe Express s\'en occupe et peut vous contacter.'],
             DeliveryStatus::Cancelled => match ($delivery->cancelled_by) {
                 CancelledBy::Driver => ['Course annulée', "{$driver} a annulé la course."],
                 CancelledBy::Expiration => ['Aucun livreur trouvé', 'Votre demande a expiré. Réessayez, ou proposez un prix plus élevé.'],
@@ -72,17 +82,35 @@ class DeliveryNotifier
         return $title === null ? null : new PushMessage($title, $body, $this->data('delivery.updated', $delivery));
     }
 
-    private function forDriver(Delivery $delivery, DeliveryStatus $status): ?PushMessage
+    /**
+     * Toutes les personnes qui ont reçu la demande sont prévenues en temps réel pour la retirer
+     * de leur écran ; la notification, elle, ne va qu'à ceux que la décision concerne.
+     */
+    private function forDriver(Delivery $delivery, DeliveryStatus $status, int $userId): ?PushMessage
     {
+        $assigned = $userId === $delivery->driver_id;
+        $offered = $assigned || $delivery->offers()->where('driver_id', $userId)->exists();
         [$title, $body] = match ($status) {
-            DeliveryStatus::Accepted => ['Le client vous a choisi', 'Course à '.$this->money($delivery->final_price).' : rendez-vous au point de retrait.'],
-            DeliveryStatus::Cancelled => $delivery->cancelled_by === CancelledBy::Client
+            DeliveryStatus::Accepted => match (true) {
+                $assigned => ['Le client vous a choisi', 'Course à '.$this->money($delivery->final_price).' : rendez-vous au point de retrait.'],
+                $offered => ['Course attribuée', 'Le client a choisi un autre livreur. D\'autres demandes arrivent.'],
+                default => [null, null],
+            },
+            DeliveryStatus::Cancelled => $delivery->cancelled_by === CancelledBy::Client && $offered
                 ? ['Course annulée', 'Le client a annulé la course.']
+                : [null, null],
+            DeliveryStatus::Disputed => $assigned && $this->disputeOpenedBy($delivery) !== DisputeParty::Driver
+                ? ['Problème signalé', 'Un problème a été signalé sur votre course. L\'équipe Express s\'en occupe et peut vous contacter.']
                 : [null, null],
             default => [null, null],
         };
 
         return $title === null ? null : new PushMessage($title, $body, $this->data('delivery.updated', $delivery));
+    }
+
+    private function disputeOpenedBy(Delivery $delivery): ?DisputeParty
+    {
+        return $delivery->disputes()->latest('id')->first()?->opened_by;
     }
 
     /** @return array{0: ?string, 1: ?string} */

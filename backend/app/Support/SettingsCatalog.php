@@ -10,9 +10,18 @@ class SettingsCatalog
     /** Groupe réservé aux membres qui gèrent la sécurité. */
     public const SECURITY = 'security';
 
+    /** Groupe affiché dans le menu Contacts, et non avec les tarifs. */
+    public const CONTACTS = 'contacts';
+
+    private const MAX_CONTACT = 100;
+
+    private const MAX_DEPOSITS = 500;
+
+    private const PHONE = '/^\+?[0-9][0-9 ]{7,19}$/';
+
     private const MAX_LABEL = 50;
 
-    /** @return array<string, array{label: string, settings: array<string, array{label: string, unit?: string, min?: int, max?: int, help?: string}>}> */
+    /** @return array<string, array{label: string, settings: array<string, array{label: string, unit?: string, min?: int, max?: int, help?: string, format?: string}>}> */
     public static function groups(): array
     {
         $pct = fn (string $label, int $min, int $max, ?string $help = null) => ['label' => $label, 'unit' => '%', 'min' => $min, 'max' => $max, 'help' => $help];
@@ -93,6 +102,14 @@ class SettingsCatalog
         foreach (config('express.zones') as $zone => $label) {
             $groups['zones']['settings']["zone.{$zone}.price_pct"] = $pct($label, 10, 500);
         }
+        $groups[self::CONTACTS] = ['label' => 'Contacts Express', 'settings' => [
+            'contact.phone' => ['label' => 'Téléphone du support', 'format' => 'phone', 'help' => 'Format international, par exemple +225 07 00 00 00 00.'],
+            'contact.whatsapp' => ['label' => 'WhatsApp du support', 'format' => 'whatsapp', 'help' => 'Indicatif compris, sans « + » ni espaces : 2250700000000.'],
+            'contact.email' => ['label' => 'Adresse e-mail du support', 'format' => 'email'],
+            'contact.hours' => ['label' => 'Horaires du support', 'format' => 'text', 'help' => 'Par exemple : tous les jours, de 8 h à 20 h.'],
+            'contact.agency' => ['label' => 'Agence (recharges au guichet)', 'format' => 'text', 'help' => 'Adresse affichée aux livreurs pour recharger leur crédit.'],
+            'contact.deposit_numbers' => ['label' => 'Numéros de dépôt Mobile Money', 'format' => 'deposits', 'help' => 'Séparés par des virgules : « Wave: +2250700000000, Orange Money: +2250700000001 ».'],
+        ]];
         $groups[self::SECURITY] = ['label' => 'Sécurité', 'settings' => [
             'staff_session_min' => $number('Durée d\'une session sans activité', 'min', 5, 480),
         ]];
@@ -114,6 +131,10 @@ class SettingsCatalog
             return 'Ce paramètre n\'existe pas.';
         }
 
+        if (isset($setting['format'])) {
+            return is_string($value) ? self::contactError($setting['format'], trim($value)) : 'Entrez un texte.';
+        }
+
         $default = config('express.settings')[$key];
 
         return match (true) {
@@ -122,6 +143,25 @@ class SettingsCatalog
                 ? null : 'Entrez un nom de '.self::MAX_LABEL.' caractères au plus.',
             default => is_int($value) && $value >= $setting['min'] && $value <= $setting['max']
                 ? null : "Entrez un nombre entier entre {$setting['min']} et {$setting['max']}.",
+        };
+    }
+
+    /** Un contact peut rester vide : l'application masque alors le bouton correspondant. */
+    private static function contactError(string $format, string $value): ?string
+    {
+        if ($value === '') {
+            return null;
+        }
+
+        return match ($format) {
+            'phone' => preg_match(self::PHONE, $value) ? null : 'Entrez un numéro de téléphone, par exemple +225 07 00 00 00 00.',
+            'whatsapp' => preg_match('/^[0-9]{8,15}$/', $value) ? null : 'Entrez le numéro avec son indicatif, sans « + » ni espaces.',
+            'email' => filter_var($value, FILTER_VALIDATE_EMAIL) && mb_strlen($value) <= self::MAX_CONTACT ? null : 'Entrez une adresse e-mail valide.',
+            'deposits' => mb_strlen($value) <= self::MAX_DEPOSITS && array_all(
+                explode(',', $value),
+                fn (string $entry) => preg_match('/^\s*[^:,]{1,40}:\s*(\+?[0-9][0-9 ]{7,19})\s*$/', $entry) === 1,
+            ) ? null : 'Écrivez « Nom: numéro », séparés par des virgules.',
+            default => mb_strlen($value) <= self::MAX_CONTACT ? null : 'Entrez '.self::MAX_CONTACT.' caractères au plus.',
         };
     }
 

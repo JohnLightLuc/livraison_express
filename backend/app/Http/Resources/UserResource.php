@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Enums\AccountType;
 use App\Models\User;
 use App\Services\DriverCredit;
+use App\Support\Contacts;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,7 +25,7 @@ class UserResource extends JsonResource
                 'reason' => $this->block_reason,
                 'label' => $this->block_reason->label(),
                 'note' => $this->block_note,
-                'support' => config('express.support'),
+                'support' => Contacts::support(),
             ] : null,
             'driver' => $this->account_type === AccountType::Driver ? [
                 'code' => $this->driverProfile?->code,

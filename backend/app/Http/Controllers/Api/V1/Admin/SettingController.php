@@ -41,6 +41,7 @@ class SettingController extends Controller
                 'default' => $defaults[$name],
                 'min' => $setting['min'] ?? null,
                 'max' => $setting['max'] ?? null,
+                'format' => $setting['format'] ?? null,
             ], $group['settings'], array_keys($group['settings'])),
         ], $groups, array_keys($groups))]);
     }
@@ -85,6 +86,12 @@ class SettingController extends Controller
     {
         $values = $request->validate(['values' => ['sometimes', 'array']])['values'] ?? [];
         $allowed = array_merge(...array_values(array_column($this->groups($request), 'settings')));
+        // Un contact vidé arrive à null (chaînes vides converties par Laravel) : il est enregistré vide.
+        foreach ($values as $key => $value) {
+            if ($value === null && isset($allowed[$key]['format'])) {
+                $values[$key] = '';
+            }
+        }
 
         $errors = [];
         foreach ($values as $key => $value) {
@@ -105,6 +112,11 @@ class SettingController extends Controller
     private function groups(Request $request): array
     {
         $groups = SettingsCatalog::groups();
+        // Les contacts ont leur propre menu : /admin/contacts.
+        if ($request->route('scope') === SettingsCatalog::CONTACTS) {
+            return [SettingsCatalog::CONTACTS => $groups[SettingsCatalog::CONTACTS]];
+        }
+        unset($groups[SettingsCatalog::CONTACTS]);
         if (! $request->user()->allows(Permission::ViewSecurity)) {
             unset($groups[SettingsCatalog::SECURITY]);
         }

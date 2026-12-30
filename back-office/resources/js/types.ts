@@ -189,6 +189,8 @@ export type Setting = {
     default: SettingValue;
     min: number | null;
     max: number | null;
+    /** Contacts seulement : phone, whatsapp, email, text ou deposits. */
+    format?: string | null;
 };
 
 export type SettingGroup = { key: string; label: string; settings: Setting[] };

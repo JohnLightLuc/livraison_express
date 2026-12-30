@@ -8,6 +8,7 @@ use App\Enums\DocumentStatus;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AccountBlocking;
+use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -18,7 +19,7 @@ class AccountBlockingTest extends TestCase
 
     public function test_a_blocked_user_sees_the_reason_and_the_support_contact(): void
     {
-        config(['express.support.phone' => '+2250700000000']);
+        app(Settings::class)->set('contact.phone', '+2250700000000');
         $user = User::factory()->create();
         app(AccountBlocking::class)->block($user, BlockReason::Behaviour, 'Plaintes répétées');
         Sanctum::actingAs($user);

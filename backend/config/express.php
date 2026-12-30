@@ -17,14 +17,6 @@ return [
 
     'documents_disk' => env('DOCUMENTS_DISK', 'local'),
 
-    'support' => [
-        'phone' => env('SUPPORT_PHONE'),
-        'whatsapp' => env('SUPPORT_WHATSAPP'), // Indicatif compris, sans « + » ni espaces
-        'email' => env('SUPPORT_EMAIL'),
-        'hours' => env('SUPPORT_HOURS'),
-        'agency' => env('SUPPORT_AGENCY'),
-    ],
-
     'maps' => [
         'driver' => env('MAPS_DRIVER', 'estimate'), // "estimate" ou "google"
         'google_key' => env('GOOGLE_MAPS_KEY'),
@@ -47,9 +39,6 @@ return [
             'webhook_secret' => env('JEKO_WEBHOOK_SECRET'),
         ],
     ],
-
-    // Numéros Mobile Money d'Express pour une recharge par appel : « Wave:+2250700000000,Orange Money:+2250700000001 »
-    'deposit_numbers' => env('RECHARGE_DEPOSIT_NUMBERS'),
 
     'modes' => ['urgent', 'standard', 'economy'],
 
@@ -86,6 +75,13 @@ return [
     // Valeurs par défaut des paramètres réglables (docs/REGLES.md, section 11).
     // Les valeurs modifiées sont enregistrées dans la table "settings".
     'settings' => [
+        // Coordonnées d'Express (menu Contacts du back-office). Le .env donne la valeur de départ.
+        'contact.phone' => (string) env('SUPPORT_PHONE', ''),
+        'contact.whatsapp' => (string) env('SUPPORT_WHATSAPP', ''), // Indicatif compris, sans « + » ni espaces
+        'contact.email' => (string) env('SUPPORT_EMAIL', ''),
+        'contact.hours' => (string) env('SUPPORT_HOURS', ''),
+        'contact.agency' => (string) env('SUPPORT_AGENCY', ''),
+        'contact.deposit_numbers' => (string) env('RECHARGE_DEPOSIT_NUMBERS', ''), // « Wave: +225…, Orange Money: +225… »
         'base_fare' => 500,
         'per_km' => 100,
         'per_min' => 10,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\HomeController;
@@ -58,6 +59,11 @@ Route::middleware('signed-in')->group(function () {
         Route::get('/', 'index')->name('settings');
         Route::put('/', 'update');
         Route::post('simuler', 'simulate');
+    });
+
+    Route::controller(ContactController::class)->prefix('contacts')->group(function () {
+        Route::get('/', 'index')->name('contacts');
+        Route::put('/', 'update');
     });
 
     Route::get('exports', [ExportController::class, 'index'])->name('exports');

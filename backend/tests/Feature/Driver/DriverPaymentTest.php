@@ -7,6 +7,7 @@ use App\Jobs\CheckPayment;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\DriverCredit;
+use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -282,7 +283,7 @@ class DriverPaymentTest extends TestCase
 
     public function test_the_app_learns_how_to_recharge(): void
     {
-        config(['express.deposit_numbers' => 'Wave: +2250700000000, Orange Money:+2250700000001,invalide,']);
+        app(Settings::class)->set('contact.deposit_numbers', 'Wave: +2250700000000, Orange Money:+2250700000001,invalide,');
 
         $this->getJson('/api/v1/driver/config')->assertOk()
             ->assertJsonPath('recharge.deposit_numbers', [

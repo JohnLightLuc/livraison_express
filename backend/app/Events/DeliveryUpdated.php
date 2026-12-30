@@ -13,8 +13,19 @@ class DeliveryUpdated implements ShouldBroadcast, ShouldDispatchAfterCommit
 {
     use Dispatchable;
 
-    /** @param list<int> $userIds */
-    public function __construct(public readonly string $deliveryId, public readonly DeliveryStatus $status, public readonly array $userIds) {}
+    /** Litige réglé par l'équipe : la course redevient livrée, mais les deux parties doivent le savoir. */
+    public const DISPUTE_RESOLVED = 'dispute_resolved';
+
+    /**
+     * @param  list<int>  $userIds
+     * @param  string|null  $context  Précision sur le changement, par exemple self::DISPUTE_RESOLVED
+     */
+    public function __construct(
+        public readonly string $deliveryId,
+        public readonly DeliveryStatus $status,
+        public readonly array $userIds,
+        public readonly ?string $context = null,
+    ) {}
 
     /** @return list<PrivateChannel> */
     public function broadcastOn(): array
