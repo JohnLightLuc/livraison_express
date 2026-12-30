@@ -10,6 +10,7 @@ use App\Jobs\SendSms;
 use App\Models\AuditLog;
 use App\Models\DriverDocument;
 use App\Models\User;
+use App\Services\Push\AccountNotifier;
 use Closure;
 use Illuminate\Support\Facades\DB;
 
@@ -42,6 +43,7 @@ class DocumentReview
         $this->review($document, function (DriverDocument $document) use ($reason) {
             $document->update(['status' => DocumentStatus::Rejected, 'rejection_reason' => $reason, 'reviewed_at' => now()]);
             AuditLog::record('document.rejected', $document, ['type' => $document->type->value, 'reason' => $reason]);
+            app(AccountNotifier::class)->documentRejected($document, $reason);
         });
     }
 
@@ -84,5 +86,6 @@ class DocumentReview
         AuditLog::record('account.activated', $driver);
 
         SendSms::dispatch($driver->phone, 'Express : vos documents sont validés, votre compte livreur est actif.')->afterCommit();
+        app(AccountNotifier::class)->activated($driver);
     }
 }

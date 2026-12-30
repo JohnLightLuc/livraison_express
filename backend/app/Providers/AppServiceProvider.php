@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(PushSender::class, fn () => match ($driver = config('express.push.driver')) {
             'log' => new LogPushSender,
-            'fcm' => FcmPushSender::fromFile(config('express.push.firebase_credentials') ?: throw new RuntimeException('FIREBASE_CREDENTIALS est vide')),
+            'fcm' => FcmPushSender::fromConfig(config('express.push.firebase_credentials') ?: throw new RuntimeException('FIREBASE_CREDENTIALS est vide')),
             default => throw new RuntimeException("Pilote de notifications inconnu : {$driver}"),
         });
 

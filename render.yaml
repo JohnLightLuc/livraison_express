@@ -41,7 +41,15 @@ envVarGroups:
       - key: SMS_DRIVER
         value: log
       - key: MAPS_DRIVER
-        value: estimate
+        value: google
+      # Clé Google (Routes API et Places API) : tracé routier, distances, recherche de lieux
+      - key: GOOGLE_MAPS_KEY
+        sync: false
+      # Notifications push : contenu du compte de service Firebase (JSON ou base64)
+      - key: PUSH_DRIVER
+        value: fcm
+      - key: FIREBASE_CREDENTIALS
+        sync: false
       - key: REVERB_APP_ID
         value: express
       # Clé publique, connue des applications mobiles

@@ -32,7 +32,7 @@ return [
 
     'push' => [
         'driver' => env('PUSH_DRIVER', 'log'), // "log" (journaux) ou "fcm" (Firebase)
-        'firebase_credentials' => env('FIREBASE_CREDENTIALS'), // Chemin du compte de service JSON
+        'firebase_credentials' => env('FIREBASE_CREDENTIALS'), // Compte de service : chemin, JSON ou JSON en base64
     ],
 
     'modes' => ['urgent', 'standard', 'economy'],
