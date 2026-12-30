@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 import '../../../domain/entities/order/geo_point.dart';
 import '../../../domain/entities/order/order_draft.dart';
 import '../../../domain/entities/order/order_field.dart';
+import '../../../domain/usecases/contact/pick_contact_phone_use_case.dart';
 import '../../../domain/usecases/order/compute_price_range_use_case.dart';
 import '../../../domain/usecases/order/get_current_place_use_case.dart';
 import '../../../domain/usecases/order/get_quote_params.dart';
@@ -34,6 +35,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     this._placeOrder,
     this._computeRange,
     this._validate,
+    this._pickContact,
   ) : super(const OrderState()) {
     on<OrderStarted>(_onStarted, transformer: restartable());
     on<OrderQueryChanged>(_onQueryChanged, transformer: restartable());
@@ -57,6 +59,8 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
           emit(state.copyWith(recipientPhone: e.value, errors: const {})),
       transformer: sequential(),
     );
+    // Un nouvel appui remplace un sélecteur fermé sans réponse du système.
+    on<OrderContactRequested>(_onContactRequested, transformer: restartable());
     on<OrderDetailsSubmitted>(_onDetailsSubmitted, transformer: sequential());
     on<OrderPriceStepped>(_onPriceStepped, transformer: sequential());
     on<OrderSubmitted>(_onSubmitted, transformer: droppable());
@@ -72,6 +76,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final PlaceOrderUseCase _placeOrder;
   final ComputePriceRangeUseCase _computeRange;
   final ValidateOrderUseCase _validate;
+  final PickContactPhoneUseCase _pickContact;
 
   Future<void> _onStarted(OrderStarted event, Emitter<OrderState> emit) async {
     // La position se cherche pendant l'affichage des lieux populaires
@@ -228,6 +233,30 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     emit(
       state.copyWith(mode: event.mode, range: range, price: range.recommended),
     );
+  }
+
+  Future<void> _onContactRequested(
+    OrderContactRequested event,
+    Emitter<OrderState> emit,
+  ) async {
+    final result = await _pickContact(const NoParams());
+    if (emit.isDone) return;
+    switch (result) {
+      case Success(value: null):
+        break;
+      case Success(value: final phone?):
+        // Un numéro étranger ou incomplet s'affiche, à corriger par le client.
+        emit(
+          state.copyWith(
+            recipientPhone: phone,
+            errors: _validate.recipient(phone),
+          ),
+        );
+      case ErrorResult(:final failure):
+        // Repasse par « editing » pour qu'un second échec soit aussi signalé.
+        emit(state.copyWith(status: OrderStatus.editing));
+        emit(state.copyWith(status: OrderStatus.failure, failure: failure));
+    }
   }
 
   void _onDetailsSubmitted(

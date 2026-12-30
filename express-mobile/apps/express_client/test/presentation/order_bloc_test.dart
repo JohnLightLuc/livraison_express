@@ -9,6 +9,7 @@ import 'package:express_client/domain/entities/order/place_suggestion.dart';
 import 'package:express_client/domain/entities/order/placed_order.dart';
 import 'package:express_client/domain/entities/order/price_range.dart';
 import 'package:express_client/domain/entities/order/route_quote.dart';
+import 'package:express_client/domain/usecases/contact/pick_contact_phone_use_case.dart';
 import 'package:express_client/domain/usecases/order/compute_price_range_use_case.dart';
 import 'package:express_client/domain/usecases/order/get_current_place_use_case.dart';
 import 'package:express_client/domain/usecases/order/get_quote_params.dart';
@@ -32,6 +33,8 @@ class MockCurrent extends Mock implements GetCurrentPlaceUseCase {}
 class MockResolve extends Mock implements ResolvePlaceUseCase {}
 
 class MockQuote extends Mock implements GetQuoteUseCase {}
+
+class MockPickContact extends Mock implements PickContactPhoneUseCase {}
 
 class MockPlace extends Mock implements PlaceOrderUseCase {}
 
@@ -63,6 +66,7 @@ void main() {
   late MockResolve resolve;
   late MockQuote getQuote;
   late MockPlace placeOrder;
+  late MockPickContact pickContact;
 
   setUpAll(() {
     registerFallbackValue(sa);
@@ -87,6 +91,7 @@ void main() {
     when(() => current(any())).thenAnswer((_) async => const Success(null));
     getQuote = MockQuote();
     placeOrder = MockPlace();
+    pickContact = MockPickContact();
     when(() => search(any())).thenAnswer((_) async => const Success([sa, sb]));
     when(() => resolve(sa)).thenAnswer((_) async => const Success(a));
     when(() => resolve(sb)).thenAnswer((_) async => const Success(b));
@@ -101,6 +106,64 @@ void main() {
     placeOrder,
     const ComputePriceRangeUseCase(),
     const ValidateOrderUseCase(),
+    pickContact,
+  );
+
+  void contactReturns(Result<String?> result) =>
+      when(() => pickContact(any())).thenAnswer((_) async => result);
+
+  blocTest<OrderBloc, OrderState>(
+    'contact choisi : son numéro remplace la saisie',
+    build: () {
+      contactReturns(const Success('07 08 09 10 11'));
+      return build();
+    },
+    seed: () => const OrderState(
+      recipientPhone: '05',
+      errors: {OrderFormError.recipientInvalid},
+    ),
+    act: (b) => b.add(const OrderContactRequested()),
+    expect: () => const [OrderState(recipientPhone: '07 08 09 10 11')],
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'contact étranger : numéro affiché avec une erreur',
+    build: () {
+      contactReturns(const Success('+33612345678'));
+      return build();
+    },
+    act: (b) => b.add(const OrderContactRequested()),
+    expect: () => const [
+      OrderState(
+        recipientPhone: '+33612345678',
+        errors: {OrderFormError.recipientInvalid},
+      ),
+    ],
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'répertoire refermé sans choix : la saisie reste',
+    build: () {
+      contactReturns(const Success(null));
+      return build();
+    },
+    seed: () => const OrderState(recipientPhone: '0708'),
+    act: (b) => b.add(const OrderContactRequested()),
+    expect: () => <OrderState>[],
+  );
+
+  blocTest<OrderBloc, OrderState>(
+    'répertoire indisponible : échec signalé, saisie gardée',
+    build: () {
+      contactReturns(const ErrorResult(UnknownFailure()));
+      return build();
+    },
+    seed: () => const OrderState(recipientPhone: '0708'),
+    act: (b) => b.add(const OrderContactRequested()),
+    verify: (b) {
+      expect(b.state.status, OrderStatus.failure);
+      expect(b.state.recipientPhone, '0708');
+    },
   );
 
   Future<void> pickRoute(OrderBloc bloc) async {
