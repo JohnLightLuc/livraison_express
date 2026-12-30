@@ -5,11 +5,12 @@ import 'phone_digits.dart';
 ///
 /// Un numéro court ou étranger est rendu tel quel.
 String displayCiPhone(String phone) {
-  final digits = phoneDigits(phone).replaceFirst(RegExp('^00'), '');
+  final raw = phoneDigits(phone);
+  // « +… » ou « 00… » : numéro international, ivoirien seulement après 225.
+  final international = phone.trim().startsWith('+') || raw.startsWith('00');
+  final digits = raw.startsWith('00') ? raw.substring(2) : raw;
   if (digits.length == 13 && digits.startsWith('225')) {
     return formatCiPhone(digits.substring(3));
   }
-  return digits.length == 10 && !phone.trim().startsWith('+')
-      ? formatCiPhone(digits)
-      : phone;
+  return digits.length == 10 && !international ? formatCiPhone(digits) : phone;
 }
